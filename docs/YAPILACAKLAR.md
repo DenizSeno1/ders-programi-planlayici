@@ -50,8 +50,13 @@ python -m planlayici.degerlendirme --set yorumlama --yontem zincir             #
   - ⚠️ `deneyler/` içindeki test cümlelerini istemlere örnek olarak **koyma**. Aksi halde
     ölçüm şişer ve sonuç geçersiz olur. Yeni örnekleri kendin uydur.
 - [ ] Denediğin modelleri ve skorlarını YEREL_LLM.md'deki **"Denenen modeller"** tablosuna yaz.
+      `python -m planlayici.degerlendirme.rapor` bu tabloyu sonuç dosyalarından üretir.
+- [ ] Her istem değişikliğinde koşuya ad ver: `--etiket istem-v2`. Sonuç dosyası model, istem
+      sürümü ve commit'i zaten kaydeder; etiket hangi denemenin ne olduğunu hatırlatır.
 - [ ] Doğrulayıcının LLM öz-kontrolü çok yavaşlatıyorsa `--llm-kontrol-yok` ile kıyasla.
       Yalnızca referans kontrolüyle de yeterli olabilir; bu da raporda bir bulgu olur.
+- [ ] Düşünen bir model kullanıyorsan `LLM_DUSUNME=none` ile düşünmeyi kapatıp kıyasla
+      (hız ve doğruluk). Bkz. [YEREL_LLM.md](YEREL_LLM.md#3-yapılandırılmış-json-çıktı).
 
 ## 4. Asıl deney: bizim sistem vs sadece LLM
 
@@ -64,7 +69,8 @@ python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm
 python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst sınır, LLM'siz
 ```
 
-- [ ] Sonuçları rapor ekibine şu tabloyla ver:
+- [ ] Sonuçları rapor ekibine şu tabloyla ver. `python -m planlayici.degerlendirme.rapor
+      --model <model> --cikti tablo.md` tabloyu en son sonuç dosyalarından doldurur:
 
 | Metrik | Zincir (bizim) | Sadece LLM | Altın (üst sınır) |
 |--------|----------------|------------|-------------------|
@@ -73,6 +79,10 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
 | Tam uyumlu çözüm oranı | | | 1.0 |
 | Ortalama koşul uyumu | | | 1.0 |
 | Çözülemez senaryoda yine de program verme | | | 0.0 |
+| Çelişki tespiti: doğru küme oranı (`celiski_dogru_orani`) | | – | 1.0 |
+| LLM çağrısı / senaryo | | | – |
+
+- [ ] Ölçümleri 3 kez tekrarla; yerel modeller sıcaklık 0'da bile biraz oynayabilir.
 
 - [ ] Rapor için 1-2 çarpıcı örnek seç: sadece LLM'in çakışmalı ürettiği bir program ve
       uzlaştırıcının bir çelişkiyi açıkladığı bir çıktı.
@@ -88,8 +98,8 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
 
 ## İsteğe bağlı (vakit kalırsa)
 
-- Çelişki tespiti metriği: zincirin bulduğu çelişki ile senaryolardaki `beklenen_celiski`
-  karşılaştırması (şu an deney komutunda yok).
+- ~~Çelişki tespiti metriği~~: eklendi. Senaryo deneyinin özetinde `celiski_tespit_orani` ve
+  `celiski_dogru_orani`; her senaryoda `celiski` alanı.
 - Program kalitesi: aynı dersin aynı derslikte ve toplu işlenmesi için çözücüye hafif tercih
   cezaları.
 - Genelleme: test seti tek bölüm verisine dayanıyor. İkinci bir bölüm verisiyle denenebilir.

@@ -52,7 +52,9 @@ Bir üniversite bölümünün **haftalık ders programı** hazırlanır:
 ```
 
 **Kıyas yöntemi (sadece LLM):** Alan verisi ve Türkçe istekler doğrudan LLM'e verilir. LLM
-programı JSON olarak kendisi yazar, araya ajan zinciri ya da çözücü girmez.
+programı JSON olarak kendisi yazar, araya ajan zinciri ya da çözücü girmez. Kıyasın adil olması
+için LLM'e "çözüm yok" deme imkânı da verilir (`cozum_var=false` + açıklama). Yoksa çelişkili
+senaryolarda program uydurmaya zorlanırdı.
 
 **Denetleyici:** Bir programın temel kurallara ve koşullara uyup uymadığını sayar. Çözücüden
 **bağımsızdır**. İki yöntemin çıktısı da aynı denetleyiciyle ölçülür. Böylece çözücü kendi
@@ -65,7 +67,7 @@ kendini notlamaz.
 | Yorumlama doğruluğu | Test setindeki her Türkçe istek için üretilen koşul ↔ beklenen (altın) koşul eşleşmesi. Tam eşleşme ve alan bazında kısmi eşleşme |
 | Koşul uyumu | Denetleyici: ihlal edilen temel kural sayısı ve sağlanan koşul oranı |
 | Çözüm bulma oranı | Çözülebilir senaryolarda geçerli program üretilen senaryoların oranı |
-| Çelişki tespiti | Çözülemez senaryolarda doğru çelişki kümesinin bulunma oranı |
+| Çelişki tespiti | Çözülemez senaryolarda doğru çelişki kümesinin bulunma oranı. Yöntemin bildirdiği çelişen koşullar `kanonik()` ile altın koşullara eşlenir ve `beklenen_celiski` ile karşılaştırılır |
 
 Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'ı eşleşmeleri,
 çözülebilir ve kasıtlı çelişkili senaryolar.

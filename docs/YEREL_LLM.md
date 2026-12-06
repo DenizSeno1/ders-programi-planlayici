@@ -24,6 +24,21 @@ yalnızca `.env` ayarlanır.
 **düzgün JSON üretme**. Makinenin RAM/VRAM'ine sığan en büyük talimat (instruct) modelini
 seçin. Birkaç modeli test seti üzerinde deneyip sonucu aşağıdaki tabloya yazın.
 
+### Bağlam penceresi (önemli)
+
+Ollama, 24 GB'tan az VRAM'de varsayılan olarak **4K token** bağlam kullanır. Ayrıştırıcının
+sistem istemi tek başına ~2–2,5K token tutar; doğrulayıcının geri bildirim turları ve düşünen
+modellerin düşünce metni eklenince 4K aşılabilir. Ollama bu durumda hata vermez, istemi
+**sessizce kırpar** ve skorlar açıklanamayan biçimde düşer. Bağlamı en az 8K yapın:
+
+```powershell
+setx OLLAMA_CONTEXT_LENGTH 8192   # sonra Ollama'yı sistem tepsisinden kapatıp açın
+```
+
+Ya da Ollama uygulamasında **Settings → Context length**. OpenAI uyumlu uç noktada bağlam istek
+başına ayarlanamaz. `python -m planlayici.llm.dene` istemin token sayısını gösterir; deney
+komutu, uzunluk sınırında kesilen cevap olursa uyarır.
+
 ## 2. `.env` ayarı
 
 ```ini
@@ -32,6 +47,9 @@ LLM_BASE_URL=http://localhost:11434/v1
 LLM_API_KEY=ollama        # Ollama yok sayar ama istemci boş kabul etmez
 LLM_MODEL=<ollama list'teki tam ad>
 LLM_SICAKLIK=0
+LLM_JSON_MODU=sema        # sema | json_object | kapali (bkz. 3)
+LLM_DUSUNME=              # düşünen modellerde: none | low | medium | high; boş = model varsayılanı
+LLM_ZAMAN_ASIMI_SN=300    # tek çağrı için en uzun bekleme
 ```
 
 LLM başka bir makinede çalışıyorsa `LLM_BASE_URL` içindeki `localhost` yerine o makinenin
@@ -41,8 +59,22 @@ adresini yazın.
 
 Ollama'nın OpenAI uyumlu uç noktası `response_format` ile **JSON Schema** kabul eder ve
 çıktıyı bu şemaya göre kısıtlar. İstemci, koşul şemasının (`planlayici/kosullar.py`) JSON
-Schema'sını buraya verecek. Böylece model geçersiz yapı üretemez. Anlam hatalarını yine
+Schema'sını buraya verir. Böylece model geçersiz yapı üretemez. Anlam hatalarını yine
 doğrulayıcı ajan yakalar.
+
+`LLM_JSON_MODU` ile değiştirilebilir:
+
+| Değer | Ne gönderilir | Ne zaman |
+|-------|---------------|----------|
+| `sema` (varsayılan) | `response_format: json_schema` | Çoğu model ve sunucu |
+| `json_object` | `response_format: json_object` | Model/sunucu karmaşık şemada zorlanıyor ya da 400 hatası veriyor |
+| `kapali` | hiçbiri; JSON serbest metinden ayıklanır | Yapılandırılmış çıktıyı desteklemeyen sunucu |
+
+**Düşünen modeller** (ör. Qwen3.5, Gemma 4, gpt-oss) cevaptan önce uzun bir düşünce metni
+üretebilir: daha yavaştır ve bağlamı doldurur. `LLM_DUSUNME=none` düşünmeyi kapatır (Ollama'da
+`reasoning_effort`; gpt-oss tamamen kapatmaz, en düşük düzeye iner). Cevaba karışan
+`<think>...</think>` bölümleri JSON ayıklanırken atılır. Düşünme açık/kapalı kıyası raporda
+bir bulgu olabilir.
 
 ## 4. Bağlantı testi
 
@@ -50,9 +82,11 @@ doğrulayıcı ajan yakalar.
 python -m planlayici.llm.dene
 ```
 
-Bu komut kısa bir Türkçe soru ve JSON şemalı küçük bir istek gönderir; cevapları ve süreyi
-yazdırır. Mock moddaysanız bunu söyler. Bağlantı/model hatalarında ne yapılacağını Türkçe
-olarak gösterir.
+Bu komut üç adım çalıştırır: kısa bir Türkçe soru, JSON şemalı küçük bir istek ve
+ayrıştırıcı ajanın **gerçek istemiyle** test setinde olmayan örnek bir isteğin koşula
+çevrilmesi. Her adımın süresini ve token sayısını, son adımda koşulun beklenenle aynı olup
+olmadığını yazdırır. Mock moddaysanız bunu söyler. Bağlantı/model hatalarında ne yapılacağını
+Türkçe olarak gösterir.
 
 Sonra zinciri gerçek LLM ile deneyin:
 
@@ -66,10 +100,14 @@ python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların ders
   burada. Test setindeki (`deneyler/`) cümleleri istemlere **koymayın**; ölçüm şişer.
 - **Doğrulayıcı döngüsü:** `planlayici/ajanlar/yorumlayici.py` (`max_deneme`).
 - **Şema sorunları:** Küçük modeller `$defs`/`anyOf` içeren karmaşık şemada zorlanabilir.
-  O zaman `OpenAIUyumluIstemci` içinde `response_format` olarak `{"type": "json_object"}`
-  denenebilir; şema kontrolünü yine doğrulayıcı yapar.
+  O zaman `.env`'de `LLM_JSON_MODU=json_object` denenebilir; şema kontrolünü yine
+  doğrulayıcı yapar.
 
 ## Denenen modeller
+
+`python -m planlayici.degerlendirme.rapor` bu tablonun ayrıntılı hâlini (model, JSON modu,
+düşünme, LLM kontrolü, F1, zorluk kırılımı, ilk denemede geçerli oranı, süre) sonuç
+dosyalarından üretir.
 
 | Model | Boyut | Yorumlama doğruluğu | JSON hatası | Not |
 |-------|-------|---------------------|-------------|-----|
