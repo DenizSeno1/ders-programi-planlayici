@@ -86,6 +86,10 @@ python -m planlayici.degerlendirme --set yorumlama --yontem zincir --etiket iste
 # Sonuçları Markdown tabloya dök (yöntem kıyası + model bazında yorumlama)
 python -m planlayici.degerlendirme.rapor
 python -m planlayici.degerlendirme.rapor --model qwen3.5:9b --cikti tablo.md
+
+# Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
+python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
+python -m planlayici.degerlendirme.hatalar sonuclar/X.json --ornekler
 ```
 
 Her sonuç dosyası model, LLM ayarları, istem sürümü (`istemler.py` özeti) ve git commit'ini

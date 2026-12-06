@@ -1,0 +1,107 @@
+"""Yorumlama hata türleri: metrikler.hata_turleri ve `python -m planlayici.degerlendirme.hatalar`.
+
+Örnekler elle uyduruldu; test setindeki cümlelerle ilgisi yok.
+"""
+
+import json
+
+from planlayici.degerlendirme import hatalar
+from planlayici.degerlendirme.metrikler import (
+    HATA_TURLERI, hata_turleri, yorumlama_karsilastir, yorumlama_ozeti,
+)
+from planlayici.kosullar import kosullari_ayristir
+
+
+def K(*kosullar: dict) -> list:
+    return kosullari_ayristir(list(kosullar))
+
+
+def ZY(hedef="H1", gunler=("Salı",), saatler=None, zorunlu=True, turu="hoca"):
+    return {"tip": "zaman_yasak", "hedef_turu": turu, "hedef_id": hedef,
+            "gunler": list(gunler) if gunler else None, "saatler": list(saatler) if saatler else None,
+            "zorunlu": zorunlu}
+
+
+def MAX(hedef="H5", max_saat=3):
+    return {"tip": "gunluk_max_saat", "hedef_turu": "hoca", "hedef_id": hedef, "max_saat": max_saat}
+
+
+def DD(ders="BMT101", derslik="D101", zorunlu=True):
+    return {"tip": "ders_derslik", "ders_id": ders, "derslik_id": derslik, "zorunlu": zorunlu}
+
+
+def AGO(*dersler):
+    return {"tip": "ayni_gun_olmasin", "ders_idler": list(dersler)}
+
+
+def test_tam_eslesmede_hata_yok():
+    assert hata_turleri(K(ZY(), MAX()), K(MAX(), ZY())) == {}
+    assert hata_turleri(K(), K()) == {}
+
+
+def test_alan_farklari():
+    assert hata_turleri(K(ZY(gunler=("Cuma",))), K(ZY())) == {"gun_saat": 1}
+    assert hata_turleri(K(ZY(saatler=(14, 15, 16))), K(ZY(saatler=(15, 16)))) == {"gun_saat": 1}
+    # Bir çiftte birden fazla tür olabilir
+    assert hata_turleri(K(ZY(gunler=("Cuma",), zorunlu=False)), K(ZY())) == {"gun_saat": 1, "zorunlu_tercih": 1}
+    assert hata_turleri(K(MAX(max_saat=4)), K(MAX())) == {"deger": 1}
+    assert hata_turleri(K(DD(derslik="AMFI")), K(DD())) == {"deger": 1}
+
+
+def test_yanlis_tip_ve_yanlis_hedef():
+    # Aynı hoca, farklı tip (ör. "perşembe gelemiyor" -> günlük en fazla saat)
+    assert hata_turleri(K(MAX(hedef="H3", max_saat=8)), K(ZY(hedef="H3", gunler=("Perşembe",)))) == {"yanlis_tip": 1}
+    # Aynı tip, farklı ders
+    assert hata_turleri(K(DD(ders="BMT201")), K(DD())) == {"yanlis_hedef": 1}
+    # Önce tip+hedef eşleşmesi aranır: doğru hocaya ait koşul yanlış hocaya eşlenmez
+    assert hata_turleri(K(ZY(hedef="H2"), ZY(hedef="H1", gunler=("Cuma",))), K(ZY(hedef="H1"))) == {
+        "gun_saat": 1, "fazla_kosul": 1,
+    }
+
+
+def test_eksik_ve_fazla_kosul():
+    assert hata_turleri(K(), K(ZY(), MAX())) == {"eksik_kosul": 2}
+    assert hata_turleri(K(ZY(), DD()), K(ZY())) == {"fazla_kosul": 1}
+    # Ne tip ne hedef ortak: biri eksik, biri fazla
+    assert hata_turleri(K(DD()), K(MAX())) == {"eksik_kosul": 1, "fazla_kosul": 1}
+
+
+def test_ikiserli_ayni_gun_olmasin_hata_gorunur():
+    # Anlamca eşdeğer ama kanonik değil: kanonik eşleşmenin bilinen sınırı
+    tahmin = K(AGO("BMT101", "BMT103"), AGO("BMT101", "BMT105"), AGO("BMT103", "BMT105"))
+    assert hata_turleri(tahmin, K(AGO("BMT101", "BMT103", "BMT105"))) == {"yanlis_hedef": 1, "fazla_kosul": 2}
+
+
+def test_karsilastirma_ve_ozet_hata_turlerini_tasir():
+    r = yorumlama_karsilastir(K(ZY(gunler=("Cuma",))), K(ZY()))
+    assert r["hata_turleri"] == {"gun_saat": 1}
+    s1 = {"zorluk": "kolay", "karsilastirma": r}
+    s2 = {"zorluk": "zor", "karsilastirma": yorumlama_karsilastir(K(), K(MAX()))}
+    ozet = yorumlama_ozeti([s1, s2])
+    assert list(ozet["hata_turleri"]) == list(HATA_TURLERI)  # sıfırlar dahil hepsi
+    assert ozet["hata_turleri"]["gun_saat"] == 1 and ozet["hata_turleri"]["eksik_kosul"] == 1
+    assert ozet["zorluga_gore"]["zor"]["hata_turleri"]["eksik_kosul"] == 1
+    assert ozet["zorluga_gore"]["kolay"]["hata_turleri"]["eksik_kosul"] == 0
+    # Eski özetlerde alan yoktu: toplama yine çalışır
+    assert yorumlama_ozeti([{"karsilastirma": {k: v for k, v in r.items() if k != "hata_turleri"}}])["hata_turleri"]["gun_saat"] == 0
+
+
+def test_hatalar_komutu_eski_dosyada_calisir(tmp_path, capsys):
+    def ornek(i, tahmin, altin):
+        return {"id": f"T{i}", "istek": f"istek {i}", "zorluk": "kolay",
+                "tahmin": [k.model_dump() for k in K(*tahmin)], "altin": [k.model_dump() for k in K(*altin)],
+                "karsilastirma": {"tam_eslesme": tahmin == altin}}  # hata_turleri alanı yok (eski dosya)
+
+    veri = {
+        "ornekler": [ornek(1, [ZY()], [ZY()]), ornek(2, [ZY(gunler=("Cuma",))], [ZY()]), ornek(3, [], [MAX()])],
+        "ortam": {"llm": {"model": "deneme-model", "json_modu": "sema"}, "git_commit": "abcdef123"},
+    }
+    yol = tmp_path / "yorumlama_zincir_20260101_000000.json"
+    yol.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    hatalar.main([str(yol), "--ornekler"])
+    cikti = capsys.readouterr().out
+    assert "deneme-model" in cikti and "abcdef1" in cikti and "3 örnek, 1 tam eşleşme" in cikti
+    assert "gun_saat          1" in cikti and "eksik_kosul       1" in cikti and "yanlis_tip        0" in cikti
+    assert "[gun_saat] T2" in cikti and "[eksik_kosul] T3" in cikti and "T1" not in cikti
+    # Dosya verilmezse klasördeki en son yorumlama sonucu alınır
+    assert hatalar.en_son_yorumlama(tmp_path) == yol
