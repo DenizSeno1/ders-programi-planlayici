@@ -66,9 +66,9 @@ Cevap:
 Cevap:
 {"kosullar": [{"tip": "gunluk_max_saat", "hedef_turu": "hoca", "hedef_id": "H5", "max_saat": 3, "zorunlu": true, "agirlik": 5, "kaynak_metin": "Emre Hoca günde en fazla 3 saat ders versin"}, {"tip": "bos_gun", "hedef_turu": "hoca", "hedef_id": "H5", "zorunlu": true, "agirlik": 5, "kaynak_metin": "haftada bir günü boş olsun"}]}
 
-İstek: Matematik I ile Fizik I aynı gün olmasın, Matematik I'in öğleden sonra olması tercihimdir. Cuma günü 1. sınıf boş kalsın.
+İstek: Sayısal Tasarım ile Olasılık ve İstatistik aynı gün olmasın, Sayısal Tasarım'ın öğleden sonra olması tercihimdir. Cuma günü 2. sınıf boş kalsın.
 Cevap:
-{"kosullar": [{"tip": "ayni_gun_olmasin", "ders_idler": ["MAT101", "FIZ101"], "zorunlu": true, "agirlik": 5, "kaynak_metin": "Matematik I ile Fizik I aynı gün olmasın"}, {"tip": "zaman_zorunlu", "hedef_turu": "ders", "hedef_id": "MAT101", "gunler": null, "saatler": [13, 14, 15, 16], "zorunlu": false, "agirlik": 5, "kaynak_metin": "Matematik I'in öğleden sonra olması tercihimdir"}, {"tip": "zaman_yasak", "hedef_turu": "grup", "hedef_id": "G1", "gunler": ["Cuma"], "saatler": null, "zorunlu": true, "agirlik": 5, "kaynak_metin": "Cuma günü 1. sınıf boş kalsın"}]}
+{"kosullar": [{"tip": "ayni_gun_olmasin", "ders_idler": ["BMT205", "BMT207"], "zorunlu": true, "agirlik": 5, "kaynak_metin": "Sayısal Tasarım ile Olasılık ve İstatistik aynı gün olmasın"}, {"tip": "zaman_zorunlu", "hedef_turu": "ders", "hedef_id": "BMT205", "gunler": null, "saatler": [13, 14, 15, 16], "zorunlu": false, "agirlik": 5, "kaynak_metin": "Sayısal Tasarım'ın öğleden sonra olması tercihimdir"}, {"tip": "zaman_yasak", "hedef_turu": "grup", "hedef_id": "G2", "gunler": ["Cuma"], "saatler": null, "zorunlu": true, "agirlik": 5, "kaynak_metin": "Cuma günü 2. sınıf boş kalsın"}]}
 """
 
 

@@ -497,6 +497,24 @@ def test_gelistirme_seti_test_setinden_ayri():
             assert oran < 0.8, (g["id"], t["id"], oran)
 
 
+def test_istemlerde_set_cumlesi_yok(bolum):
+    """Test, geliştirme ve senaryo setlerindeki istekler istemlere örnek olarak girmemeli: girerse
+    o örnekler ezberden doğru çıkar ve ölçüm iyimser olur. Dört ve daha uzun kelimelik her yan
+    cümle, bütün sistem istemlerinde aranır."""
+    from planlayici.ajanlar import istemler as ist
+
+    metin = " ".join(getattr(ist, ad)(bolum) for ad in dir(ist) if ad.endswith("_sistem_istemi"))
+    istemler = f" {_normal(metin)} "
+    istekler = [(k["id"], k["istek"]) for yol in (YORUMLAMA_SETI, GELISTIRME_SETI) for k in _yorumlama_kayitlari(yol)]
+    istekler += [(s["id"], i) for s in json.loads(SENARYOLAR.read_text(encoding="utf-8")) for i in s["istekler"]]
+    assert len(istekler) > 100
+    for kimlik, istek in istekler:
+        for parca in re.split(r"[.;,:]", istek):
+            p = _normal(parca)
+            if len(p.split()) >= 4:
+                assert f" {p} " not in istemler, (kimlik, parca)
+
+
 def test_senaryolar_gecerli(bolum):
     senaryolar = json.loads(SENARYOLAR.read_text(encoding="utf-8"))
     assert len(senaryolar) == 8
