@@ -1,0 +1,12 @@
+{
+  "kosullar": [
+    {"tip": "zaman_yasak", "hedef_turu": "hoca", "hedef_id": "H1", "gunler": ["Cuma"], "saatler": null,
+     "zorunlu": true, "agirlik": 5, "kaynak_metin": "Ahmet Hoca cuma günleri gelemiyor"},
+    {"tip": "zaman_zorunlu", "hedef_turu": "grup", "hedef_id": "G2", "gunler": null, "saatler": [9, 10, 11, 12],
+     "zorunlu": false, "agirlik": 5, "kaynak_metin": "2. sınıfların dersleri mümkünse sabah olsun"},
+    {"tip": "ders_blok", "ders_id": "BMT301", "blok_uzunlugu": 2,
+     "zorunlu": true, "agirlik": 5, "kaynak_metin": "Algoritma Analizi ikişer saat blok halinde işlensin"},
+    {"tip": "bos_gun", "hedef_turu": "grup", "hedef_id": "G3",
+     "zorunlu": false, "agirlik": 8, "kaynak_metin": "3. sınıfların bir günü boş olsun"}
+  ]
+}
