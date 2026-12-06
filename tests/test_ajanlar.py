@@ -31,6 +31,17 @@ def test_json_ayikla():
         json_ayikla("hiç json yok")
 
 
+def test_json_ayikla_dusunce_bolumunu_atar():
+    # Düşüncedeki JSON benzeri metin cevap sanılmamalı
+    assert json_ayikla('<think>önce {"yanlis": 1} deneyeyim</think>\n{"a": 1}') == {"a": 1}
+    assert json_ayikla('<THINKING>{"x": 0}</THINKING> ```json\n{"a": 2}\n```') == {"a": 2}
+    # Açılış etiketi istemde kalmış: cevapta yalnızca kapanış var
+    assert json_ayikla('akıl yürütme {"x": 2}\n</think>\n{"a": 3}') == {"a": 3}
+    # Yarıda kesilmiş düşünce: cevap yok sayılır, düşüncedeki JSON alınmaz
+    with pytest.raises(ValueError):
+        json_ayikla('<think>yarım kaldı {"x": 1}')
+
+
 def test_ayristirici_gecerli():
     ist = MockIstemci([json.dumps(IYI)])
     kosullar = Ayristirici(ist, BOLUM).ayristir("Ayşe Hoca salı gelemiyor")
@@ -93,6 +104,21 @@ def test_program_uret():
     assert s.program is None and s.hata and s.ham_cevap == "saçma cevap"
     s = program_uret(MockIstemci(['{"atamalar": [{"ders_id": "X"}]}']), BOLUM, [])
     assert s.program is None and s.hata
+
+
+def test_program_uret_cozum_yok_diyebilir():
+    ist = MockIstemci([json.dumps({"cozum_var": False, "aciklama": "Ayşe Hoca'nın saatleri sığmıyor.",
+                                   "atamalar": []})])
+    s = program_uret(ist, BOLUM, ["Ayşe Hoca yalnızca salı gelebilir", "günde en fazla 2 saat"])
+    assert s.program is None and s.cozum_yok_dedi and s.hata is None
+    assert "sığmıyor" in s.aciklama
+    # LLM'e verilen şema karar alanını zorunlu kılar; istem de bu imkânı anlatır
+    sema = ist.cagrilar[0]["json_semasi"]
+    assert {"cozum_var", "aciklama", "atamalar"} <= set(sema["required"])
+    assert "cozum_var=false" in ist.cagrilar[0]["mesajlar"][0]["content"]
+    # Çözüm var ama atama yok: program sayılmaz, çözüm yok beyanı da sayılmaz
+    s = program_uret(MockIstemci(['{"cozum_var": true, "aciklama": "", "atamalar": []}']), BOLUM, [])
+    assert s.program is None and not s.cozum_yok_dedi and "boş" in s.hata
 
 
 def test_istemci_olustur_mock(monkeypatch):
