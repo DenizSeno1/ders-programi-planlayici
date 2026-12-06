@@ -1,0 +1,40 @@
+{
+  "ad": "Bilgisayar Mühendisliği (örnek veri, kişiler kurgusaldır)",
+  "hocalar": [
+    {"id": "H1", "ad": "Prof. Dr. Ahmet Yılmaz"},
+    {"id": "H2", "ad": "Doç. Dr. Ayşe Kaya"},
+    {"id": "H3", "ad": "Dr. Öğr. Üyesi Mehmet Demir"},
+    {"id": "H4", "ad": "Dr. Öğr. Üyesi Zeynep Çelik"},
+    {"id": "H5", "ad": "Öğr. Gör. Emre Şahin"},
+    {"id": "H6", "ad": "Dr. Öğr. Üyesi Elif Arslan"}
+  ],
+  "derslikler": [
+    {"id": "D101", "ad": "D-101", "kapasite": 70, "tur": "sinif"},
+    {"id": "D102", "ad": "D-102", "kapasite": 50, "tur": "sinif"},
+    {"id": "AMFI", "ad": "Amfi", "kapasite": 120, "tur": "sinif"},
+    {"id": "LAB1", "ad": "Bilgisayar Laboratuvarı", "kapasite": 60, "tur": "lab"}
+  ],
+  "gruplar": [
+    {"id": "G1", "ad": "1. Sınıf", "ogrenci_sayisi": 60},
+    {"id": "G2", "ad": "2. Sınıf", "ogrenci_sayisi": 55},
+    {"id": "G3", "ad": "3. Sınıf", "ogrenci_sayisi": 45}
+  ],
+  "dersler": [
+    {"id": "BMT101", "ad": "Programlamaya Giriş", "hoca_id": "H3", "grup_id": "G1", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "BMT103", "ad": "Programlama Laboratuvarı", "hoca_id": "H5", "grup_id": "G1", "haftalik_saat": 2, "derslik_turu": "lab"},
+    {"id": "MAT101", "ad": "Matematik I", "hoca_id": "H1", "grup_id": "G1", "haftalik_saat": 4, "derslik_turu": "sinif"},
+    {"id": "FIZ101", "ad": "Fizik I", "hoca_id": "H6", "grup_id": "G1", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "BMT105", "ad": "Bilgisayar Mühendisliğine Giriş", "hoca_id": "H2", "grup_id": "G1", "haftalik_saat": 2, "derslik_turu": "sinif"},
+
+    {"id": "BMT201", "ad": "Veri Yapıları", "hoca_id": "H3", "grup_id": "G2", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "BMT203", "ad": "Veri Yapıları Laboratuvarı", "hoca_id": "H5", "grup_id": "G2", "haftalik_saat": 2, "derslik_turu": "lab"},
+    {"id": "MAT201", "ad": "Diferansiyel Denklemler", "hoca_id": "H1", "grup_id": "G2", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "BMT205", "ad": "Sayısal Tasarım", "hoca_id": "H4", "grup_id": "G2", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "BMT207", "ad": "Olasılık ve İstatistik", "hoca_id": "H6", "grup_id": "G2", "haftalik_saat": 3, "derslik_turu": "sinif"},
+
+    {"id": "BMT301", "ad": "Algoritma Analizi", "hoca_id": "H2", "grup_id": "G3", "haftalik_saat": 4, "derslik_turu": "sinif"},
+    {"id": "BMT303", "ad": "Veritabanı Sistemleri", "hoca_id": "H4", "grup_id": "G3", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "BMT305", "ad": "Veritabanı Laboratuvarı", "hoca_id": "H5", "grup_id": "G3", "haftalik_saat": 2, "derslik_turu": "lab"},
+    {"id": "BMT307", "ad": "Yapay Zekaya Giriş", "hoca_id": "H2", "grup_id": "G3", "haftalik_saat": 3, "derslik_turu": "sinif"}
+  ]
+}
