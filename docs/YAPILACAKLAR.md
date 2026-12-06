@@ -92,3 +92,4 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
   karşılaştırması (şu an deney komutunda yok).
 - Program kalitesi: aynı dersin aynı derslikte ve toplu işlenmesi için çözücüye hafif tercih
   cezaları.
+- Genelleme: test seti tek bölüm verisine dayanıyor. İkinci bir bölüm verisiyle denenebilir.

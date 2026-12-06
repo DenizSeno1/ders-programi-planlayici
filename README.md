@@ -111,27 +111,6 @@ tests/                 # pytest testleri
 docs/                  # rehber dokümanlar
 ```
 
-## Durum
-
-| # | Adım | Sorumlu | Durum |
-|---|------|---------|-------|
-| 1 | Repo iskeleti, ortam, rehberler | Deniz | ✅ |
-| 2 | Alan modeli + koşul şeması + örnek veri | Deniz | ✅ |
-| 3 | CP-SAT çözücü + çelişki tespiti | Deniz | ✅ |
-| 4 | Ajanlar + LLM arayüzü (mock + Ollama istemcisi) + sadece-LLM kıyası | Deniz | ✅ (gerçek LLM ile denenmedi) |
-| 5 | Test setleri + denetleyici + metrikler + deney komutu | Deniz | ✅ |
-| 6 | Yerel LLM bağlantısı, istemlerin (prompt) iyileştirilmesi | Samet | ⏳ |
-| 7 | Deneylerin koşturulması (zincir vs sadece LLM), sonuç tablosu | Ekip | ⏳ |
-
-**Açık işler / fikirler**
-
-- Çelişki tespiti metriği: zincirin bulduğu çelişki kümesi ile `beklenen_celiski` karşılaştırması
-  henüz deney komutunda yok.
-- Program kalitesi: şu an yalnızca kurallar ve koşullar gözetiliyor. Bir dersin saatleri günlere
-  dağınık düşebiliyor ve derslik değişebiliyor. Bunlar için çözücüye hafif tercih cezaları
-  eklenebilir (ör. aynı ders aynı derslikte, gün içinde boşluk az).
-- Test seti tek bölüm verisi üzerinde; ikinci bir bölüm verisiyle genelleme denenebilir.
-
 ## Dokümanlar
 
 - **[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md): sıradaki işler (LLM bağlantısı, istemler, deneyler); buradan başla**
