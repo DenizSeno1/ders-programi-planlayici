@@ -82,7 +82,8 @@ class ZamanZorunlu(_ZamanKumesi):
 class DersBlok(_KosulTemel):
     """Dersin işlendiği her gün tam `blok_uzunlugu` saat art arda işlenir.
 
-    Haftalık saat blok uzunluğuna tam bölünmelidir (4 saat → 2+2 veya 4).
+    Haftalık saat blok uzunluğuna tam bölünmelidir. 4 saatlik ders: blok 2 → iki ayrı günde
+    2+2 (aynı gün 4 saat art arda OLMAZ); blok 4 → tek günde 4 saat.
     Örnek: "Algoritma Analizi ikişer saat blok halinde işlensin" → blok_uzunlugu=2
     """
 

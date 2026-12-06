@@ -1,34 +1,92 @@
 # Koşul Şeması
 
-> **TASLAK:** Bu belge 2. adımda (alan modeli + şema) kesinleşecek. Şimdilik planlanan
-> koşul tiplerini gösterir. Kesinleşince kaynak `planlayici/kosullar.py` olacak, bu belge
-> onu açıklayacak.
+Kaynak kod: [`planlayici/kosullar.py`](../planlayici/kosullar.py). Bu belge o dosyayı açıklar;
+ikisi çelişirse **kod geçerlidir**.
 
-LLM'in Türkçe isteği çevirdiği ve çözücünün girdi olarak aldığı yapı budur. Projedeki
-bileşenler arasındaki **tek sözleşme** bu şemadır.
+LLM'in Türkçe isteği çevirdiği, çözücünün girdi olarak aldığı ve değerlendirmenin altın
+koşullarla karşılaştırdığı yapı budur. Projedeki bileşenler arasındaki **tek sözleşme**
+bu şemadır. Değişirse aynı PR'da istemler, çözücü, denetleyici ve test seti güncellenir.
 
-## Ortak alanlar (her koşulda)
+## Zaman ızgarası
 
-| Alan | Açıklama |
-|------|----------|
-| `tip` | Koşul tipi (aşağıdaki listeden) |
-| `zorunlu` | `true` → sağlanmazsa çözüm yok sayılır; `false` → tercih |
-| `agirlik` | Tercihse önemi (ör. 1–10); zorunluysa yok sayılır |
-| `kaynak_metin` | Koşulun çıkarıldığı Türkçe ifade (izlenebilirlik ve uzlaşma mesajı için) |
+- Günler: `Pazartesi`, `Salı`, `Çarşamba`, `Perşembe`, `Cuma`
+- Saatler: `9`–`16`. Her değer bir saatlik dilimin başlangıcıdır (`9` = 09:00–10:00,
+  `16` = 16:00–17:00).
 
-## Planlanan koşul tipleri
+## Ortak alanlar
 
-| Tip | Örnek Türkçe istek | Parametreler (taslak) |
-|-----|--------------------|-----------------------|
-| `hoca_musait_degil` | "Ahmet Hoca cuma günleri gelemiyor" | hoca, gün(ler), saat aralığı (ops.) |
-| `hoca_tercih_zaman` | "Ayşe Hoca sabah derslerini tercih ediyor" | hoca, gün(ler), saat aralığı |
-| `ders_zaman_yasak` | "Fizik öğleden sonra olmasın" | ders, gün(ler), saat aralığı |
-| `ders_zaman_zorunlu` | "Lab dersi perşembe olsun" | ders, gün(ler), saat aralığı |
-| `ders_blok` | "Algoritma 2 saat art arda işlensin" | ders, blok uzunluğu |
-| `ders_derslik` | "Veri tabanı lab salonunda yapılsın" | ders, derslik |
-| `gunluk_max_ders` | "1. sınıfların günde en fazla 3 dersi olsun" | grup veya hoca, sayı |
-| `bos_gun` | "2. sınıfların bir günü tamamen boş olsun" | grup veya hoca, gün (ops.) |
-| `dersler_ayni_gun_olmasin` | "Matematik ile fizik aynı gün olmasın" | ders listesi |
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `tip` | metin | Koşul tipi (aşağıda) |
+| `zorunlu` | bool | `true`: kesin kural, sağlanmazsa çözüm yok. `false`: tercih |
+| `agirlik` | 1–10 | Tercihin önemi (varsayılan 5); zorunlu koşulda yok sayılır |
+| `kaynak_metin` | metin | Koşulun çıkarıldığı Türkçe ifade (uzlaşma mesajları için) |
 
-Gün ve saat değerleri sabit sözlükten seçilir (ör. `Pazartesi` … `Cuma`, saat `9`–`16`
-dilim başlangıçları). Böylece LLM serbest metin üretmez.
+Hedef alanları: `hedef_turu` ∈ `hoca` / `ders` / `grup`, `hedef_id` bölüm verisindeki id
+(ör. `H1`, `BMT201`, `G2`). Hedef bir hoca ya da grupsa koşul **onun tüm derslerine** uygulanır.
+
+## Koşul tipleri
+
+| Tip | Anlamı | Alanlar |
+|-----|--------|---------|
+| `zaman_yasak` | Hedefin hiçbir dersi bu dilimlere konmaz | `hedef_turu`, `hedef_id`, `gunler`, `saatler` |
+| `zaman_zorunlu` | Hedefin tüm dersleri yalnızca bu dilimlerde olur | `hedef_turu`, `hedef_id`, `gunler`, `saatler` |
+| `ders_blok` | Dersin işlendiği her gün tam N saat art arda işlenir | `ders_id`, `blok_uzunlugu` |
+| `ders_derslik` | Dersin tüm saatleri bu derslikte yapılır | `ders_id`, `derslik_id` |
+| `gunluk_max_saat` | Hoca/grubun bir günde en fazla N saat dersi olur | `hedef_turu` (hoca/grup), `hedef_id`, `max_saat` |
+| `bos_gun` | Hoca/grubun en az bir günü tamamen boş olur | `hedef_turu` (hoca/grup), `hedef_id` |
+| `ayni_gun_olmasin` | Listelenen derslerden hiçbir ikisi aynı gün olmaz | `ders_idler` (en az 2) |
+
+`gunler` / `saatler` için `null` "hepsi" demektir. İkisi birden `null` olamaz, boş liste de
+verilemez.
+
+## Kanonik yazım kuralları
+
+Aynı anlam her zaman aynı JSON'la yazılır. Yorumlama doğruluğu (`kanonik()` karşılaştırması)
+buna dayanır:
+
+| Türkçe | Kanonik |
+|--------|---------|
+| "sabah" | `saatler: [9, 10, 11, 12]` |
+| "öğleden sonra" | `saatler: [13, 14, 15, 16]` |
+| "Cuma günü hiç dersi olmasın" (belirli gün boş) | `zaman_yasak`, `gunler: ["Cuma"]`, `saatler: null` |
+| "Haftada bir günü boş olsun" (gün belirtilmeden) | `bos_gun` |
+| "gelemiyor / kesinlikle / olmasın / zorunda" | `zorunlu: true` |
+| "tercihen / mümkünse / olursa iyi olur" | `zorunlu: false` |
+
+Karşılaştırmada `kaynak_metin` ve `agirlik` dikkate alınmaz, listeler sıralanır.
+
+## Örnek
+
+İstek: *"Ahmet Hoca cuma günleri gelemiyor, 2. sınıfların dersleri de mümkünse sabah olsun."*
+
+```json
+{
+  "kosullar": [
+    {"tip": "zaman_yasak", "hedef_turu": "hoca", "hedef_id": "H1",
+     "gunler": ["Cuma"], "saatler": null,
+     "zorunlu": true, "agirlik": 5, "kaynak_metin": "Ahmet Hoca cuma günleri gelemiyor"},
+    {"tip": "zaman_zorunlu", "hedef_turu": "grup", "hedef_id": "G2",
+     "gunler": null, "saatler": [9, 10, 11, 12],
+     "zorunlu": false, "agirlik": 5, "kaynak_metin": "2. sınıfların dersleri de mümkünse sabah olsun"}
+  ]
+}
+```
+
+## Yardımcı fonksiyonlar
+
+| Fonksiyon | Ne yapar |
+|-----------|----------|
+| `llm_json_semasi()` | LLM yapılandırılmış çıktısı için JSON Schema (tüm alanlar zorunlu) |
+| `kosullari_ayristir(veri)` | JSON metni/sözlük → doğrulanmış koşul listesi |
+| `referans_hatalari(kosul, bolum)` | Bölümde olmayan id, bölünemeyen blok, uygunsuz derslik gibi hatalar |
+| `kanonik(kosul)` | Anlamsal karşılaştırma anahtarı |
+
+## Yeni koşul tipi eklemek
+
+1. `kosullar.py`: yeni sınıf, `Kosul` birliğine ve `KOSUL_TIPLERI`'ne ekle. Gerekirse
+   `referans_hatalari`'na da ekle.
+2. `cozucu/`: kısıtını yaz.
+3. `degerlendirme/denetleyici.py`: `kosul_saglaniyor_mu`'ya ekle.
+4. `ajanlar/istemler.py`: tip açıklaması ve bir örnek ekle.
+5. Test seti ve bu belge.

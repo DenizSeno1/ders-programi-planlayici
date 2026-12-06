@@ -46,8 +46,28 @@ doğrulayıcı ajan yakalar.
 
 ## 4. Bağlantı testi
 
-> 4. adımda (ajan iskeleti + LLM arayüzü) bağlantıyı tek komutla test eden bir betik
-> eklenecek. Komut buraya yazılacak.
+```bash
+python -m planlayici.llm.dene
+```
+
+Bu komut kısa bir Türkçe soru ve JSON şemalı küçük bir istek gönderir; cevapları ve süreyi
+yazdırır. Mock moddaysanız bunu söyler. Bağlantı/model hatalarında ne yapılacağını Türkçe
+olarak gösterir.
+
+Sonra zinciri gerçek LLM ile deneyin:
+
+```bash
+python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun"
+```
+
+## 5. Nereden iyileştirilir?
+
+- **İstemler:** `planlayici/ajanlar/istemler.py`. Tüm istemler ve az-örnekli (few-shot) örnekler
+  burada. Test setindeki (`deneyler/`) cümleleri istemlere **koymayın**; ölçüm şişer.
+- **Doğrulayıcı döngüsü:** `planlayici/ajanlar/yorumlayici.py` (`max_deneme`).
+- **Şema sorunları:** Küçük modeller `$defs`/`anyOf` içeren karmaşık şemada zorlanabilir.
+  O zaman `OpenAIUyumluIstemci` içinde `response_format` olarak `{"type": "json_object"}`
+  denenebilir; şema kontrolünü yine doğrulayıcı yapar.
 
 ## Denenen modeller
 
