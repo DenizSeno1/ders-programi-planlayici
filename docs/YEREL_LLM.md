@@ -62,6 +62,12 @@ Ollama'nın OpenAI uyumlu uç noktası `response_format` ile **JSON Schema** kab
 Schema'sını buraya verir. Böylece model geçersiz yapı üretemez. Anlam hatalarını yine
 doğrulayıcı ajan yakalar.
 
+**Alan sırası önemli.** Kısıtlı üretimde model alanları şemadaki sırayla yazar. Pydantic'in
+sırasında `tip` bazı türlerde sonda kaldığı için `zaman_yasak`/`zaman_zorunlu` seçilemiyor,
+"perşembe gelemiyor" gibi bir istek `gunluk_max_saat`'e dönüşüyordu. Ayrıştırıcı bu yüzden
+şemayı gönderirken her türde `tip`'i başa alır (`ayristirici.llm_cikti_semasi`). Şemanın
+kendisi değişmez.
+
 `LLM_JSON_MODU` ile değiştirilebilir:
 
 | Değer | Ne gönderilir | Ne zaman |

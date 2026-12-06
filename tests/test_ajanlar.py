@@ -8,9 +8,10 @@ import pytest
 from planlayici.ajanlar import (
     AyristirmaHatasi, Ayristirici, Dogrulayici, Uzlastirici, yorumla,
 )
+from planlayici.ajanlar.ayristirici import llm_cikti_semasi
 from planlayici.ajanlar.yardimci import json_ayikla
 from planlayici.alan import Bolum
-from planlayici.kosullar import ZamanYasak
+from planlayici.kosullar import KOSUL_TIPLERI, ZamanYasak, llm_json_semasi
 from planlayici.llm.istemci import MockIstemci, istemci_olustur
 from planlayici.sadece_llm.uretici import program_uret
 
@@ -46,7 +47,24 @@ def test_ayristirici_gecerli():
     ist = MockIstemci([json.dumps(IYI)])
     kosullar = Ayristirici(ist, BOLUM).ayristir("Ayşe Hoca salı gelemiyor")
     assert isinstance(kosullar[0], ZamanYasak) and kosullar[0].hedef_id == "H2"
-    assert ist.cagrilar[0]["json_semasi"] is not None
+    assert ist.cagrilar[0]["json_semasi"] == llm_cikti_semasi()
+
+
+def test_llm_cikti_semasinda_tip_basta():
+    # Kısıtlı üretim alanları şema sırasıyla yazdırır. tip sonda kalınca model "tip" yazdığı
+    # anda zaman_yasak/zaman_zorunlu seçilemez oluyordu (gerçek modelde görüldü).
+    sema, asil = llm_cikti_semasi(), llm_json_semasi()
+    turler = {ad: t for ad, t in sema["$defs"].items() if "tip" in t.get("properties", {})}
+    assert len(turler) == len(KOSUL_TIPLERI)
+    for ad, tanim in turler.items():
+        alanlar = list(tanim["properties"])
+        assert alanlar[0] == "tip", ad
+        assert alanlar[-3:] == ["zorunlu", "agirlik", "kaynak_metin"], ad
+        assert tanim["required"] == alanlar, ad
+        # Yalnızca sıra değişir: alanlar ve tanımları kosullar.py'deki şemayla aynı
+        assert tanim["properties"] == asil["$defs"][ad]["properties"], ad
+        assert set(tanim["required"]) == set(asil["$defs"][ad]["required"]), ad
+    assert list(asil["$defs"]["ZamanYasak"]["properties"])[0] != "tip"  # asıl şemaya dokunulmadı
 
 
 def test_kaynak_metin_bossa_istek_yazilir():

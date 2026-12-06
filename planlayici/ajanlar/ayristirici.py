@@ -27,6 +27,35 @@ def _pydantic_hatalari(e: ValidationError) -> list[str]:
     ]
 
 
+_ORTAK_ALANLAR = ("zorunlu", "agirlik", "kaynak_metin")
+
+
+def llm_cikti_semasi() -> dict:
+    """Ayrıştırıcının LLM'e verdiği JSON Schema: koşul şeması, alan sırası düzenlenmiş.
+
+    Kısıtlı üretimde (Ollama/llama.cpp) model alanları şemadaki sırayla yazar. Pydantic
+    kalıtılan alanları öne aldığı için `tip`, zaman_yasak/zaman_zorunlu'da en sonda, diğer
+    türlerde ortak alanlardan sonra kalıyordu. Model ortak alanlardan sonra "tip" yazınca zaman
+    koşulları seçilemez oluyordu: "perşembe gelemiyor" gibi bir istek gunluk_max_saat'e
+    dönüşüyordu. Burada her türde önce `tip`, sonra türe özgü alanlar, en sonda ortak alanlar
+    gelir (istemdeki örneklerle aynı sıra). Alanlar ve doğrulama değişmez; şema kosullar.py'de.
+    """
+    sema = llm_json_semasi()
+    for tanim in sema.get("$defs", {}).values():
+        alanlar = tanim.get("properties", {})
+        if "tip" not in alanlar:
+            continue
+        sira = (
+            ["tip"]
+            + [a for a in alanlar if a != "tip" and a not in _ORTAK_ALANLAR]
+            + [a for a in _ORTAK_ALANLAR if a in alanlar]
+        )
+        tanim["properties"] = {a: alanlar[a] for a in sira}
+        if "required" in tanim:
+            tanim["required"] = [a for a in sira if a in tanim["required"]]
+    return sema
+
+
 class Ayristirici:
     def __init__(self, istemci: LLMIstemci, bolum: Bolum):
         self.istemci = istemci
@@ -49,7 +78,7 @@ class Ayristirici:
             mesajlar.append(
                 {"role": "user", "content": istemler.ayristirici_geri_bildirim_istemi(geri_bildirim)}
             )
-        ham = self.istemci.sohbet(mesajlar, llm_json_semasi())
+        ham = self.istemci.sohbet(mesajlar, llm_cikti_semasi())
         self.son_ham_cevap = ham
         try:
             kosullar = kosullari_ayristir(json_ayikla(ham))
