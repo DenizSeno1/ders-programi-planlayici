@@ -38,7 +38,8 @@ Kanonik yazım kuralları (mutlaka uy):
 - "sabah" -> saatler [9, 10, 11, 12]; "öğleden sonra" -> saatler [13, 14, 15, 16].
 - Saat aralığında bitiş saati dilime dahil değildir: "13:00 ile 15:00 arası" -> saatler [13, 14].
 - Yön: olumsuz ifade ("olmasın", "kalmasın", "konmasın", "gelemiyor") -> zaman_yasak; olumlu ifade
-  ("olsun", "yalnızca ... olabilir") -> zaman_zorunlu. Aynı isteği kalan saatlerle tersinden yazma.
+  ("olsun", "yalnızca ... olabilir") -> zaman_zorunlu. Her iki tipte de gunler/saatler istekte ADI GEÇEN
+  dilimlerdir; kalan dilimleri yazma.
 - İstisna: kısıt yalnızca belirli bir günün içindeyse ("perşembe günleri yalnızca öğleden sonra gelebiliyor")
   o günün kalan saatlerini yasakla: zaman_yasak, gunler=["Perşembe"], saatler=[9, 10, 11, 12].
   Burada zaman_zorunlu kullanma; zaman_zorunlu hedefin BÜTÜN derslerini o gün ve saatlere toplar.
@@ -119,29 +120,15 @@ def dogrulayici_sistem_istemi(bolum: Bolum) -> str:
     return (
         "Sen bir ders programı planlama sisteminin doğrulayıcı ajanısın. "
         "Sana bir Türkçe istek ve ondan çıkarılmış JSON koşullar verilecek. "
-        "Koşullar ayrıştırıcıya verilen şu şema ve kurallara göre yazılır; şemadaki her tip geçerli bir kuraldır.\n\n"
-        + _KOSUL_TIPLERI
-        + "\n"
-        + _KANONIK_KURALLAR
-        + "\n"
-        + _ZORUNLU_TERCIH
-        + "\nKoşulların isteği EKSİKSİZ ve DOĞRU karşılayıp karşılamadığını yalnızca şu açılardan kontrol et:\n"
+        "Koşulların isteği EKSİKSİZ ve DOĞRU karşılayıp karşılamadığını kontrol et:\n"
         "- İstekte olup koşullarda olmayan (eksik) koşul var mı?\n"
         "- İstekte olmayan (fazla) koşul var mı?\n"
         "- Yanlış kişi/ders/grup/derslik mi seçilmiş?\n"
-        "- Zorunlu/tercih yanlış mı?\n"
-        "- Gün/saat yanlış mı?\n\n"
-        "Dikkat:\n"
-        "- Hocalar istekte yalnız adıyla, yalnız soyadıyla, unvanıyla ya da \"Hoca/Bey/Hanım\" ekiyle anılabilir. "
-        "Bölüm verisindeki biriyle eşleşiyorsa yanlış kişi sayma.\n"
-        "- Hangi dersi kimin verdiğini ve hangi grubun aldığını yalnızca bölüm verisinden oku; bilgi uydurma.\n"
-        "- İstekte geçmeyen bilgiyi (derslik, kapasite, ders saati) eksik sayma.\n"
-        "- id'lerin varlığını, blok uzunluğunun haftalık saate bölünmesini ve dersliğin tür/kapasite uygunluğunu "
-        "kod ayrıca denetler; bunları sorun olarak yazma.\n"
-        "- Emin olmadığın şeyi sorun olarak yazma.\n\n"
+        "- Zorunlu/tercih yanlış mı? (\"tercihen/mümkünse\" -> zorunlu=false; \"gelemiyor/kesinlikle/olmasın\" -> zorunlu=true)\n"
+        "- Gün/saat yanlış mı? (sabah = 9-12, öğleden sonra = 13-16)\n\n"
         "Bölüm verisi:\n" + bolum.ozet() + "\n\n"
         'SADECE JSON döndür: {"uygun": true|false, "sorunlar": ["kısa Türkçe sorun açıklaması", ...]}. '
-        "Her sorun tek kısa cümle olsun, en fazla 3 sorun yaz. Uygunsa sorunlar boş liste olsun."
+        "Uygunsa sorunlar boş liste olsun."
     )
 
 

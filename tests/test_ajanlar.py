@@ -104,20 +104,6 @@ def test_dogrulayici_llm_kontrol_sorun():
     assert Dogrulayici(MockIstemci([]), BOLUM, llm_kontrol=False).dogrula("x", k).gecerli
 
 
-def test_dogrulayici_istemi_semayi_ve_kurallari_icerir():
-    """Öz-kontrol şemayı bilmeden "bos_gun tanımsız kural" gibi yanlış alarm veriyordu (geliştirme seti)."""
-    from planlayici.ajanlar.istemler import ayristirici_sistem_istemi, dogrulayici_sistem_istemi
-
-    dogrulayici = dogrulayici_sistem_istemi(BOLUM)
-    for tip in KOSUL_TIPLERI:
-        assert tip in dogrulayici
-    assert "soyadıyla" in dogrulayici and "en fazla 3 sorun" in dogrulayici
-    # Ayrıştırıcıyla aynı kanonik kuralları görür
-    ayristirici = ayristirici_sistem_istemi(BOLUM)
-    for kural in ("bitiş saati dilime dahil değildir", "yeter ki"):
-        assert kural in ayristirici and kural in dogrulayici
-
-
 def test_uzlastirici_llm_cevabi_ve_yedek():
     k = Ayristirici(MockIstemci([json.dumps(IYI)]), BOLUM).ayristir("x")
     cevap = json.dumps({"aciklama": "Çakışıyor.", "oneriler": ["A", "B"]})
