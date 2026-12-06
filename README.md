@@ -134,6 +134,7 @@ docs/                  # rehber dokümanlar
 
 ## Dokümanlar
 
+- **[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md): sıradaki işler (LLM bağlantısı, istemler, deneyler); buradan başla**
 - [docs/MIMARI.md](docs/MIMARI.md): bileşenler, veri akışı, tasarım kararları
 - [docs/KOSUL_SEMASI.md](docs/KOSUL_SEMASI.md): koşul tipleri ve JSON formatı
 - [docs/YEREL_LLM.md](docs/YEREL_LLM.md): Ollama ile yerel LLM bağlama
