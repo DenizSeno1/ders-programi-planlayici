@@ -1,0 +1,40 @@
+# --- Ortam ve gizli bilgiler ---
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Notebook ---
+.ipynb_checkpoints/
+
+# --- Deney çıktıları (yalnızca klasör tutulur) ---
+sonuclar/*
+!sonuclar/.gitkeep
+*.log
+
+# --- Yerel model dosyaları (repoya asla girmez) ---
+modeller/
+*.gguf
+*.safetensors
+*.bin
+
+# --- Editör / işletim sistemi ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,86 @@
+# Mimari
+
+## Problem
+
+Bir üniversite bölümünün **haftalık ders programı** hazırlanır:
+
+- **Zaman:** 5 gün × 8 saatlik dilim (Pazartesi–Cuma, 09:00–17:00)
+- **Varlıklar:** dersler (haftalık saat, hoca, öğrenci grubu), hocalar, derslikler (kapasite, tür),
+  öğrenci grupları (ör. 1. sınıf, 2. sınıf)
+- **Temel kurallar** (her zaman geçerli, kullanıcı söylemese de):
+  - Bir hoca aynı anda tek derste olur
+  - Bir derslikte aynı anda tek ders olur
+  - Bir öğrenci grubunun aynı anda tek dersi olur
+  - Derslik kapasitesi ve türü (lab/sınıf) derse uygun olur
+  - Her ders haftalık saatini tam alır
+- **Kullanıcı koşulları:** Türkçe istekten çıkarılır. Ya **zorunlu** olur (sağlanmazsa çözüm yok)
+  ya da **tercih** olur (ağırlıklı; mümkün olduğunca sağlanır).
+
+## Bileşenler ve veri akışı
+
+```
+                ┌──────────────────────────────────────────────────────────────┐
+ Türkçe istek ─►│ 1. Ayrıştırıcı ajan (LLM)                                    │
+                │    girdi : istek metni + alan verisi (hoca/ders/derslik adları)│
+                │    çıktı : koşul listesi (JSON, şemaya uygun)                 │
+                └──────────────────────────────┬───────────────────────────────┘
+                                               ▼
+                ┌──────────────────────────────────────────────────────────────┐
+                │ 2. Doğrulayıcı ajan                                          │
+                │    a) Şema kontrolü (pydantic): alanlar/tipler doğru mu?      │
+                │    b) Referans kontrolü: adı geçen hoca/ders/derslik var mı?  │
+                │    c) LLM öz-kontrolü: koşul, isteğin anlamını karşılıyor mu? │
+                │    hata → ayrıştırıcıya geri bildirimle tekrar (en fazla N kez)│
+                └──────────────────────────────┬───────────────────────────────┘
+                                               ▼
+                ┌──────────────────────────────────────────────────────────────┐
+                │ 3. Çözücü (OR-Tools CP-SAT), LLM YOK, deterministik          │
+                │    temel kurallar + zorunlu koşullar → kısıt                  │
+                │    tercihler → amaç fonksiyonunda ağırlıklı ceza              │
+                └───────────────┬──────────────────────────────┬───────────────┘
+                     çözüm var  ▼                              ▼  çözüm yok
+                         ders programı        ┌──────────────────────────────────────┐
+                                              │ 4. Çelişki tespiti (çözücü tarafında)  │
+                                              │    birlikte sağlanamayan zorunlu       │
+                                              │    koşul kümesi bulunur                │
+                                              ├──────────────────────────────────────┤
+                                              │ 5. Uzlaştırıcı ajan (LLM)             │
+                                              │    çelişen koşullar → Türkçe açıklama  │
+                                              │    + uzlaşma önerileri (hangisi        │
+                                              │    gevşetilirse çözüm çıkar)           │
+                                              └──────────────────────────────────────┘
+```
+
+**Kıyas yöntemi (sadece LLM):** Alan verisi ve Türkçe istekler doğrudan LLM'e verilir. LLM
+programı JSON olarak kendisi yazar, araya ajan zinciri ya da çözücü girmez.
+
+**Denetleyici:** Bir programın temel kurallara ve koşullara uyup uymadığını sayar. Çözücüden
+**bağımsızdır**. İki yöntemin çıktısı da aynı denetleyiciyle ölçülür. Böylece çözücü kendi
+kendini notlamaz.
+
+## Değerlendirme
+
+| Metrik | Nasıl ölçülür |
+|--------|---------------|
+| Yorumlama doğruluğu | Test setindeki her Türkçe istek için üretilen koşul ↔ beklenen (altın) koşul eşleşmesi. Tam eşleşme ve alan bazında kısmi eşleşme |
+| Koşul uyumu | Denetleyici: ihlal edilen temel kural sayısı ve sağlanan koşul oranı |
+| Çözüm bulma oranı | Çözülebilir senaryolarda geçerli program üretilen senaryoların oranı |
+| Çelişki tespiti | Çözülemez senaryolarda doğru çelişki kümesinin bulunma oranı |
+
+Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'ı eşleşmeleri,
+çözülebilir ve kasıtlı çelişkili senaryolar.
+
+## Tasarım kararları
+
+- **Saf Python, framework yok.** Ajanlar sıradan sınıflar/fonksiyonlar. Zincir açıkça
+  `boru_hatti.py` içinde yazılır. Böylece yerel LLM ile uyum sorunu çıkmaz ve okunması kolay olur.
+- **LLM tek arayüzün arkasında.** Ajanlar yalnızca `LLMIstemci` arayüzünü bilir. `mock`
+  istemcisi testlerde ve LLM kurulmadan geliştirmede kullanılır. `openai_uyumlu` istemcisi
+  Ollama'ya ya da başka bir sunucuya bağlanır. Seçim `.env` üzerinden yapılır.
+- **Koşul şeması sözleşmedir.** LLM çıktısı ile çözücü girdisi aynı pydantic modelidir. Şema
+  değişirse ajan istemleri, çözücü ve test seti birlikte güncellenir (bkz. KOSUL_SEMASI.md).
+- **Yapılandırılmış çıktı.** Mümkünse LLM'den JSON Schema ile kısıtlı çıktı istenir (Ollama
+  `response_format` destekler). Desteklemeyen modelde serbest metinden JSON ayıklanır ve
+  doğrulayıcı yakalar.
+- **Çözücü deterministik.** Aynı koşullar için aynı sonuç alınır. Rastgelelik yalnızca LLM
+  tarafındadır, o da deneylerde sıcaklık 0 ile sınırlanır.

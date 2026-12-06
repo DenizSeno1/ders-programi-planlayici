@@ -1,0 +1,10 @@
+# Optimizasyon (CP-SAT çözücü)
+ortools>=9.15,<10
+# Koşul şeması / veri doğrulama
+pydantic>=2.14,<3
+# OpenAI uyumlu LLM istemcisi (Ollama dahil)
+openai>=3.65,<4
+# .env okuma
+python-dotenv>=1.2,<2
+# Testler
+pytest>=9.2,<10

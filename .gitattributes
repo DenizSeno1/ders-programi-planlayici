@@ -1,0 +1,6 @@
+# Satır sonları repoda LF tutulur (Windows/macOS/Linux karışık ekip)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.docx binary
+*.pdf binary
