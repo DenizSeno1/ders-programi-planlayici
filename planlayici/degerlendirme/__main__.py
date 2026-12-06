@@ -4,23 +4,34 @@
     python -m planlayici.degerlendirme --set senaryo   --yontem zincir
     python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm
     python -m planlayici.degerlendirme --set senaryo   --yontem altin      # üst sınır (LLM'siz)
+    python -m planlayici.degerlendirme --set yorumlama --yontem zincir --etiket istem-v2
 
 Yöntemler:
   zincir      LLM ajanları + CP-SAT çözücü (bu projenin yöntemi)
   sadece_llm  programı doğrudan LLM yazar (kıyas)
   altin       altın koşullar doğrudan çözücüye verilir: kusursuz yorumlamada ulaşılabilecek
               üst sınır; çözücünün ve senaryo etiketlerinin doğruluğunu da sınar
+
+Her sonuç dosyası, tekrarlanabilirlik için "ortam" altında LLM ayarlarını (model, sıcaklık,
+JSON modu, düşünme), istem sürümünü (istemler.py özeti), git commit'ini ve LLM kullanımını
+(çağrı/token sayısı) kaydeder. Tablo için: python -m planlayici.degerlendirme.rapor
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
+import re
+import subprocess
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 from planlayici.alan import Bolum
 from planlayici.degerlendirme.calistir import (
+    YontemCiktisi,
     degerlendir_senaryolar,
     degerlendir_yorumlama,
     sonucu_kaydet,
@@ -32,6 +43,7 @@ SETLER = {
     "yorumlama": KOK / "deneyler" / "yorumlama_seti.jsonl",
     "senaryo": KOK / "deneyler" / "senaryolar.json",
 }
+ISTEM_DOSYASI = KOK / "planlayici" / "ajanlar" / "istemler.py"
 
 
 def _kirp(set_adi: str, sinir: int | None) -> Path:
@@ -49,6 +61,40 @@ def _kirp(set_adi: str, sinir: int | None) -> Path:
     return gecici
 
 
+def istem_surumu() -> str:
+    """istemler.py içeriğinin kısa özeti: istem değişince değişir (commit edilmemiş olsa da)."""
+    icerik = ISTEM_DOSYASI.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(icerik).hexdigest()[:10]
+
+
+def _git(*arg: str) -> str | None:
+    try:
+        cikti = subprocess.run(
+            ["git", "-C", str(KOK), *arg], capture_output=True, text=True, timeout=10, check=True
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return cikti.stdout.strip()
+
+
+def ortam_bilgisi(istemci=None) -> dict:
+    degisiklik = _git("status", "--porcelain", "--untracked-files=no")
+    return {
+        "zaman": datetime.now().isoformat(timespec="seconds"),
+        "python": platform.python_version(),
+        "git_commit": _git("rev-parse", "--short", "HEAD"),
+        "git_degisiklik_var": bool(degisiklik) if degisiklik is not None else None,
+        "istem_surumu": istem_surumu(),
+        "llm": istemci.bilgi() if istemci is not None else None,
+    }
+
+
+def _uzlasma_metni(uzlasma) -> str | None:
+    if uzlasma is None:
+        return None
+    return "\n".join([uzlasma.aciklama, *(f"- {o}" for o in uzlasma.oneriler)])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m planlayici.degerlendirme")
     ap.add_argument("--set", choices=list(SETLER), required=True)
@@ -57,12 +103,14 @@ def main() -> None:
     ap.add_argument("--sinir", type=int, help="yalnızca ilk N örnek")
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--zaman-siniri", type=float, default=30.0, help="çözücü süre sınırı (sn)")
+    ap.add_argument("--etiket", help="deneyi adlandırır (ör. istem-v2); dosya adına ve kayda girer")
     args = ap.parse_args()
 
     bolum = Bolum.yukle(args.veri)
     set_yolu = _kirp(args.set, args.sinir)
     llm_kontrol = not args.llm_kontrol_yok
 
+    istemci = None
     if args.yontem in ("zincir", "sadece_llm"):
         from planlayici.llm.istemci import istemci_olustur
 
@@ -73,23 +121,38 @@ def main() -> None:
             ap.error("yorumlama seti yalnızca --yontem zincir ile ölçülür (sadece_llm koşul üretmez)")
         from planlayici.boru_hatti import isteklerden_kosullar
 
-        sonuc = degerlendir_yorumlama(
-            set_yolu,
-            lambda istek: isteklerden_kosullar([istek], bolum, istemci, llm_kontrol=llm_kontrol)[0],
-        )
+        def yorumlayici(istek):
+            kosullar, yorumlar, uyarilar = isteklerden_kosullar(
+                [istek], bolum, istemci, llm_kontrol=llm_kontrol
+            )
+            y = yorumlar[0]
+            return kosullar, {"deneme_sayisi": y.deneme_sayisi, "gecerli": y.gecerli, "uyarilar": uyarilar}
+
+        sonuc = degerlendir_yorumlama(set_yolu, yorumlayici)
     else:
         if args.yontem == "zincir":
             from planlayici.boru_hatti import planla
 
             def yontem(istekler):
                 s = planla(istekler, bolum, istemci, llm_kontrol=llm_kontrol, zaman_siniri_sn=args.zaman_siniri)
-                return s.cozum.program, s.kosullar
+                celisen = [s.kosullar[i] for i in s.cozum.celisen_kosullar]
+                return YontemCiktisi(
+                    s.cozum.program,
+                    s.kosullar,
+                    celisen_kosullar=celisen,
+                    aciklama=_uzlasma_metni(s.uzlasma),
+                    ek={"durum": s.durum, "uyarilar": s.uyarilar},
+                )
 
         elif args.yontem == "sadece_llm":
             from planlayici.sadece_llm.uretici import program_uret
 
             def yontem(istekler):
-                return program_uret(istemci, bolum, istekler).program, []
+                r = program_uret(istemci, bolum, istekler)
+                ek = {"cozum_yok_dedi": r.cozum_yok_dedi, "hata": r.hata}
+                if r.program is None:  # başarısız ya da "çözüm yok": ham cevap analiz için saklanır
+                    ek["ham_cevap"] = r.ham_cevap
+                return YontemCiktisi(r.program, [], None, r.aciklama or r.hata, ek)
 
         else:  # altin
             from planlayici.cozucu import coz
@@ -101,13 +164,29 @@ def main() -> None:
 
             def yontem(istekler):
                 kosullar = altinlar[tuple(istekler)]
-                return coz(bolum, kosullar, zaman_siniri_sn=args.zaman_siniri).program, kosullar
+                c = coz(bolum, kosullar, zaman_siniri_sn=args.zaman_siniri)
+                celisen = [kosullar[i] for i in c.celisen_kosullar]
+                return YontemCiktisi(c.program, kosullar, celisen_kosullar=celisen, ek={"durum": c.durum})
 
         sonuc = degerlendir_senaryolar(set_yolu, bolum, yontem)
 
     sonuc["ayarlar"] = {k: v for k, v in vars(args).items()}
-    yol = sonucu_kaydet(sonuc, f"{args.set}_{args.yontem}")
+    sonuc["ortam"] = ortam_bilgisi(istemci)
+    if istemci is not None:
+        sonuc["ortam"]["llm_kullanim"] = istemci.kullanim()
+    ad = f"{args.set}_{args.yontem}"
+    if args.etiket:
+        ad += "_" + re.sub(r"[^\w.-]+", "-", args.etiket).strip("-")
+    yol = sonucu_kaydet(sonuc, ad)
     print(json.dumps(sonuc["ozet"], ensure_ascii=False, indent=2))
+    if istemci is not None:
+        k = istemci.kullanim()
+        print(f"\nLLM: {k['cagri_sayisi']} çağrı, {k['prompt_token']} + {k['cevap_token']} token")
+        if k["kesilen_cevap"]:
+            print(
+                f"UYARI: {k['kesilen_cevap']} cevap uzunluk sınırında kesildi. Bağlam penceresi "
+                "küçük olabilir (bkz. docs/YEREL_LLM.md, 'Bağlam penceresi')."
+            )
     print(f"\nAyrıntılı sonuç: {yol}")
 
 
