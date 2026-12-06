@@ -7,9 +7,11 @@ Kullanım:
 Türler, dosyadaki tahmin ve altın koşullardan yeniden hesaplanır; bu yüzden bu komuttan önce
 kaydedilmiş sonuç dosyalarında da çalışır. Türlerin tanımı: `metrikler.hata_turleri`.
 
-Not: Hatalı örneklere bakarak istem düzeltilirken test cümleleri istemlere örnek olarak
-konmaz (bkz. docs/YAPILACAKLAR.md). Örneklerden hata TÜRÜ çıkarılır, düzeltme genel kural
-ya da yeni uydurulmuş örnekle yapılır.
+Not: İstemler geliştirme setinin (`--set gelistirme`) hatalarına bakılarak düzeltilir. Test
+setinin (`--set yorumlama`) hatalarına bakıp istem değiştirmek skoru iyimser yapar; test seti
+yalnızca son istemle bir kez ölçülür (bkz. docs/YAPILACAKLAR.md). Örneklerden hata TÜRÜ
+çıkarılır; düzeltme genel kural ya da yeni uydurulmuş örnekle yapılır, set cümlesi istemlere
+konmaz.
 """
 
 from __future__ import annotations
@@ -52,7 +54,9 @@ def _sade(kosullar: list[dict]) -> str:
 
 
 def en_son_yorumlama(klasor: str | Path = SONUC_KLASORU) -> Path:
-    dosyalar = sorted(Path(klasor).glob("yorumlama_*.json"), key=lambda p: p.stat().st_mtime)
+    """Klasördeki en son yorumlama sonucu (test ya da geliştirme seti)."""
+    dosyalar = [p for desen in ("yorumlama_*.json", "gelistirme_*.json") for p in Path(klasor).glob(desen)]
+    dosyalar.sort(key=lambda p: p.stat().st_mtime)
     if not dosyalar:
         raise SystemExit(f"{klasor} içinde yorumlama sonucu yok. Önce deney komutunu çalıştırın.")
     return dosyalar[-1]

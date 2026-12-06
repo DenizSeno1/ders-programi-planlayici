@@ -4,6 +4,7 @@
 """
 
 import json
+import os
 
 from planlayici.degerlendirme import hatalar
 from planlayici.degerlendirme.metrikler import (
@@ -103,5 +104,11 @@ def test_hatalar_komutu_eski_dosyada_calisir(tmp_path, capsys):
     assert "deneme-model" in cikti and "abcdef1" in cikti and "3 örnek, 1 tam eşleşme" in cikti
     assert "gun_saat          1" in cikti and "eksik_kosul       1" in cikti and "yanlis_tip        0" in cikti
     assert "[gun_saat] T2" in cikti and "[eksik_kosul] T3" in cikti and "T1" not in cikti
-    # Dosya verilmezse klasördeki en son yorumlama sonucu alınır
+    # Dosya verilmezse klasördeki en son yorumlama sonucu alınır (test ya da geliştirme seti)
     assert hatalar.en_son_yorumlama(tmp_path) == yol
+    gelistirme = tmp_path / "gelistirme_zincir_20260102_000000.json"
+    gelistirme.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    os.utime(gelistirme, (yol.stat().st_mtime + 10, yol.stat().st_mtime + 10))
+    assert hatalar.en_son_yorumlama(tmp_path) == gelistirme
+    (tmp_path / "senaryo_zincir_20260103_000000.json").write_text("{}", encoding="utf-8")
+    assert hatalar.en_son_yorumlama(tmp_path) == gelistirme

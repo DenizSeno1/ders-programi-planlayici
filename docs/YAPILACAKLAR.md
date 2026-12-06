@@ -38,17 +38,21 @@ Rehber: [YEREL_LLM.md](YEREL_LLM.md)
 İş döngüsü: **ölç → hatalı örneklere bak → istemi düzelt → tekrar ölç.**
 
 ```bash
-python -m planlayici.degerlendirme --set yorumlama --yontem zincir --sinir 5   # hızlı deneme
-python -m planlayici.degerlendirme --set yorumlama --yontem zincir             # 40 örneğin hepsi
+python -m planlayici.degerlendirme --set gelistirme --yontem zincir --sinir 5   # hızlı deneme
+python -m planlayici.degerlendirme --set gelistirme --yontem zincir             # 40 örneğin hepsi
+python -m planlayici.degerlendirme.hatalar --ornekler                           # hata türleri
 ```
 
 - [ ] Çıkan özetteki `mikro_f1` ve `tam_eslesme_orani`'yı not et (ilk ölçüm = başlangıç noktası).
-- [ ] `sonuclar/yorumlama_zincir_*.json` içinde `tam_eslesme: false` olan örneklerde
+- [ ] `sonuclar/gelistirme_zincir_*.json` içinde `tam_eslesme: false` olan örneklerde
       `tahmin` ile `altin`'ı karşılaştır: model neyi yanlış anlıyor?
 - [ ] Düzeltmeleri **yalnızca** [`planlayici/ajanlar/istemler.py`](../planlayici/ajanlar/istemler.py)
       içinde yap (talimatlar, kurallar, örnekler).
   - ⚠️ `deneyler/` içindeki test cümlelerini istemlere örnek olarak **koyma**. Aksi halde
     ölçüm şişer ve sonuç geçersiz olur. Yeni örnekleri kendin uydur.
+  - ⚠️ Bu döngü **geliştirme setinde** (`--set gelistirme`) döner. Test setinin
+    (`--set yorumlama`) hatalarına bakıp istem değiştirmek de skoru iyimser yapar. Test setini
+    istemler bittiğinde bir kez ölç ve o sayıyı raporla.
 - [ ] Denediğin modelleri ve skorlarını YEREL_LLM.md'deki **"Denenen modeller"** tablosuna yaz.
       `python -m planlayici.degerlendirme.rapor` bu tabloyu sonuç dosyalarından üretir.
 - [ ] Her istem değişikliğinde koşuya ad ver: `--etiket istem-v2`. Sonuç dosyası model, istem

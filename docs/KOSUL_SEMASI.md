@@ -51,8 +51,14 @@ buna dayanır:
 | "öğleden sonra" | `saatler: [13, 14, 15, 16]` |
 | "Cuma günü hiç dersi olmasın" (belirli gün boş) | `zaman_yasak`, `gunler: ["Cuma"]`, `saatler: null` |
 | "Haftada bir günü boş olsun" (gün belirtilmeden) | `bos_gun` |
+| "saat 11'den önce" | `saatler: [9, 10]` (11'den önce başlayan dilimler) |
+| "saat 15'ten sonra" | `saatler: [15, 16]` (15 ve sonrasında başlayan dilimler) |
+| "10:00 ile 14:00 arası" | `saatler: [10, 11, 12, 13]` |
+| "olmasın / gelemiyor" ↔ "olsun / yalnızca … olabilir" | `zaman_yasak` ↔ `zaman_zorunlu`: istek hangi yönde söylüyorsa o |
+| "Salı günleri yalnızca sabah gelebiliyor" | `zaman_yasak`, `gunler: ["Salı"]`, `saatler: [13, 14, 15, 16]` (`zaman_zorunlu` tüm dersleri salı sabahına toplardı) |
 | "gelemiyor / kesinlikle / olmasın / zorunda" | `zorunlu: true` |
 | "tercihen / mümkünse / olursa iyi olur" | `zorunlu: false` |
+| Zorunlu/tercih ifadesi yoksa ("… olsun") | `zorunlu: true` |
 
 Karşılaştırmada `kaynak_metin` ve `agirlik` dikkate alınmaz, listeler sıralanır.
 
