@@ -1,0 +1,421 @@
+[
+  {
+    "id": "S1",
+    "aciklama": "COZULEMEZ. Ayşe Hoca (H2) haftada 9 saat ders verir (BMT105 2 + BMT301 4 + BMT307 3). Yalnızca salı ve çarşamba gelebiliyor (2 gün) ve günde en fazla 4 saat: en çok 2x4=8 saat < 9. İki koşuldan biri tek başına kaldırılırsa çözülür (yalnız gün kısıtı: 16 dilim; yalnız günlük sınır: 5x4=20). Üçüncü koşul alakasız yem.",
+    "istekler": [
+      "Ayşe Hoca sadece salı ve çarşamba günleri gelebiliyor.",
+      "Ayşe Hoca günde en fazla 4 saat ders versin.",
+      "Zeynep Hoca cuma günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H2",
+        "gunler": [
+          "Salı",
+          "Çarşamba"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H2",
+        "max_saat": 4
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H4",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "S2",
+    "aciklama": "COZULEMEZ. 3. sınıfın dört dersi (BMT301, BMT303, BMT305, BMT307) birbirinden farklı günlerde olmalı (en az 4 ayrı gün), ama 3. sınıf yalnızca salı ve çarşamba günleri ders görebilir (2 gün): güvercin yuvası. Biri kaldırılırsa çözülür (5 gün 4 dersi taşır; 2 gün 12 saati taşır). Üçüncü koşul alakasız yem.",
+    "istekler": [
+      "3. sınıfın Algoritma Analizi, Veritabanı Sistemleri, Veritabanı Laboratuvarı ve Yapay Zekaya Giriş dersleri hiçbir ikisi aynı gün olmasın.",
+      "3. sınıf öğrencileri sadece salı ve çarşamba günleri okula gelebiliyor.",
+      "Emre Bey pazartesi sabahları gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "ayni_gun_olmasin",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_idler": [
+          "BMT301",
+          "BMT303",
+          "BMT305",
+          "BMT307"
+        ]
+      },
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "G3",
+        "gunler": [
+          "Salı",
+          "Çarşamba"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H5",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": [
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "S3",
+    "aciklama": "COZULEMEZ. Programlamaya Giriş (BMT101) 1. sınıfın dersidir ve zorunlu olarak yalnızca pazartesi sabahı işlenecek; ama 1. sınıfın pazartesi günü hiçbir dersi olmayacak. Zorunlu 'yalnızca pazartesi sabahı' ile zorunlu 'pazartesi hiç ders yok' doğrudan çelişir. Biri kaldırılırsa çözülür. Üçüncü koşul alakasız yem.",
+    "istekler": [
+      "Programlamaya Giriş dersi kesinlikle sadece pazartesi sabahı olsun.",
+      "1. sınıfın pazartesi günü hiçbir dersi olmasın.",
+      "Elif Hoca çarşamba günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "ders",
+        "hedef_id": "BMT101",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": [
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "G1",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H6",
+        "gunler": [
+          "Çarşamba"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "S4",
+    "aciklama": "COZULEMEZ. Matematik I (MAT101, 1. sınıf) 4 saatlik tek blok halinde işlenmeli: işlendiği gün 1. sınıfın o günkü ders saati en az 4. Ama 1. sınıf günde en fazla 3 saat ders görecek. Biri kaldırılırsa çözülür. Üçüncü koşul alakasız yem.",
+    "istekler": [
+      "Matematik I dersi kesinlikle 4 saat kesintisiz tek blok olarak işlensin.",
+      "1. sınıf günde en fazla 3 saat ders görsün, bu zorunlu.",
+      "Elif Hoca perşembe günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "ders_blok",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "MAT101",
+        "blok_uzunlugu": 4
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "G1",
+        "max_saat": 3
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H6",
+        "gunler": [
+          "Perşembe"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "S5",
+    "aciklama": "COZULEBILIR, rahat. Ahmet Hoca (7 saat) pazartesi-perşembe 32 dilim içinde rahatça yerleşir; Elif Hoca (6 saat) perşembe öğleden sonra hariç tüm dilimleri kullanabilir; Algoritma Analizi 4 saat = 2+2 blok, 3. sınıfın toplam 12 saatinde sorun yok. Koşullar birbirini kısıtlamıyor.",
+    "istekler": [
+      "Ahmet Hoca cuma günleri gelemiyor.",
+      "Elif Hoca perşembe öğleden sonra gelemiyor.",
+      "Algoritma Analizi dersi kesinlikle ikişer saatlik bloklar halinde işlensin."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H1",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H6",
+        "gunler": [
+          "Perşembe"
+        ],
+        "saatler": [
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "tip": "ders_blok",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "BMT301",
+        "blok_uzunlugu": 2
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  },
+  {
+    "id": "S6",
+    "aciklama": "COZULEBILIR, rahat. Tek zorunlu koşul BMT303 ile BMT305'in farklı günde olması (5 gün var). Diğer üç koşul tercih; sağlanamasa bile çözüm bulunur. 2. sınıfın 13 saati günde 5 saat sınırıyla en az 3 güne yayılır, Zeynep Hoca'nın 6 saati 4 güne sığar.",
+    "istekler": [
+      "Veritabanı Sistemleri dersi ile Veritabanı Laboratuvarı aynı güne gelmesin.",
+      "Zeynep Hoca'nın haftada bir günü tercihen boş olsun.",
+      "2. sınıflar mümkünse günde en fazla 5 saat ders görsün.",
+      "Veri Yapıları labı tercihen perşembe günü olsun."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "ayni_gun_olmasin",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_idler": [
+          "BMT303",
+          "BMT305"
+        ]
+      },
+      {
+        "tip": "bos_gun",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H4"
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "G2",
+        "max_saat": 5
+      },
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "ders",
+        "hedef_id": "BMT203",
+        "gunler": [
+          "Perşembe"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  },
+  {
+    "id": "S7",
+    "aciklama": "COZULEBILIR, rahat. Derslik atamaları uygun ve çakışmasız: Veri Yapıları D-101'de (70 kişilik, 55 öğrenci), Matematik I Amfi'de (120, 60 öğrenci), Veritabanı Sistemleri D-102'de (50 kişilik, 45 öğrenci). Üç ders farklı gruplarda/hocalarda ve her biri kendi dersliğinde; Emre Bey salı hariç 4 günde 6 lab saatini rahat yerleştirir.",
+    "istekler": [
+      "Veri Yapıları dersi mutlaka D-101 sınıfında yapılmak zorunda.",
+      "Matematik I dersi Amfi'de yapılmak zorunda.",
+      "Veritabanı Sistemleri dersi D-102'de olmak zorunda.",
+      "Emre Bey salı günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "ders_derslik",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "BMT201",
+        "derslik_id": "D101"
+      },
+      {
+        "tip": "ders_derslik",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "MAT101",
+        "derslik_id": "AMFI"
+      },
+      {
+        "tip": "ders_derslik",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "BMT303",
+        "derslik_id": "D102"
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H5",
+        "gunler": [
+          "Salı"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  },
+  {
+    "id": "S8",
+    "aciklama": "COZULEBILIR, karma ama rahat. Mehmet Hoca'nın 6 saati pazartesi+çarşamba 16 dilimde yerleşir (Programlamaya Giriş 3 saatlik tek blok bir günde, Veri Yapıları 3 saat); Ayşe Hoca 9 saati günde 4 sınırıyla 3+ güne yayılır; 3. sınıfın cuma boş olması tercih ve 12 saat 4 güne sığar. Farklı grup/hocalar nedeniyle çakışma baskısı yok.",
+    "istekler": [
+      "Mehmet Hoca'nın dersleri sadece pazartesi ve çarşamba günleri olsun, kesinlikle.",
+      "Programlamaya Giriş dersi kesinlikle 3 saat kesintisiz işlensin.",
+      "Ayşe Hoca günde kesinlikle en fazla 4 saat ders versin.",
+      "3. sınıfın dersleri tercihen cuma günü olmasın."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H3",
+        "gunler": [
+          "Pazartesi",
+          "Çarşamba"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "ders_blok",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "BMT101",
+        "blok_uzunlugu": 3
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "H2",
+        "max_saat": 4
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "G3",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  }
+]
