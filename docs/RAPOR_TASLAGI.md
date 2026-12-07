@@ -49,7 +49,7 @@ yorumlama doğruluğu 0,25 ile 0,97 arasında değişti ve qwen3.5:9b ikinci bö
      isteklik yorumlama seti ve 8 + 6 senaryo (beklenen çelişki kümeleriyle).
   4. Önceden kaydedilmiş protokolle iki deney: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
      bölüme genelleme ve dört yerel modelin kıyası (Faz 4).
-  5. Açık kod: tek komutla tekrarlanan deneyler, 121 test, sunum için HTML demo.
+  5. Açık kod: tek komutla tekrarlanan deneyler, 127 test, sunum için HTML demo.
 
 ## 2. İlgili çalışmalar
 
@@ -262,7 +262,7 @@ Rapor için örnekler (ayrıntısı ANA_DENEY.md'de):
 
 - **S7, sadece LLM:** 40 ders saati yerine 65 atama, 53 temel kural ihlali. Ayşe Hoca pazartesi,
   salı ve çarşamba 11:00'de aynı anda iki derste. Zincir aynı senaryoda üç tekrarda da tam uyumlu
-  program verdi.
+  program verdi (aynı koşullarla kurulan program Şekil 4'te).
 - **S4, uzlaştırıcı:** "Matematik I 4 saatlik tek blok olsun" ve "1. sınıf günde en fazla 3 saat ders
   görsün" birlikte sağlanamıyor. Zincir çelişen çifti doğru buldu; açıklama "4 saatlik bir ders bloğu,
   günlük maksimum 3 saat limitini aşar" diyor ve dersi 2 + 2 saate bölmeyi öneriyor.
@@ -327,7 +327,8 @@ Bulgular:
 
 1. **gemma4:12b iki bölümde de en iyisi**, istemler onunla ayarlanmadığı halde. Tek hatası iki sette
    de aynı izin cümlesi ("... sabaha konmasa da olur"). Bu cümleyi dört model de yanlış çıkardı; etiketi
-   ekipçe gözden geçirilmeli. Öz-kontrol gemma4:12b'de hiçbir isteği reddetmedi.
+   ekipçe gözden geçirilmeli. Seçenekler ve sonuçlara etkileri:
+   [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md#karar-bekleyen-y33-ve-ey18). Öz-kontrol gemma4:12b'de hiçbir isteği reddetmedi.
 2. **Model boyutu tek başına belirleyici değil.** 2b her yerde en düşük; ama bölüm 2'de 4b 9b'yi geçti.
    Kimlik kırpma 9b'ye (ve 2b'ye) özgü; 4b ve gemma4:12b'de hiç görülmedi.
 3. **Kötü yorumlamada zincirin güvencesi daralıyor.** 2b ile zincirin programları temel kurallara uyuyor
@@ -354,6 +355,31 @@ Kaynak: [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md). LLM'siz, altın koşullarla 
 Yan etki: sınıfların gün içindeki boşlukları azaldı ama 5 vakada bir sınıfın bir günü 7 saate çıktı
 (kapalıyken en çok 6). Ceza ağırlıkları keyfî ve süre sınırı senaryo vakalarına bakılarak seçildi.
 
+Şekil 4'te S7'nin koşullarıyla kurulan bir program var. Faz 3'te zincir bu senaryonun dört koşulunu
+altı koşunun hepsinde (iki öz-kontrol ayarı × üç tekrar) altınla aynı çıkardı ve altısında da aynı
+program çıktı. Faz 3 ölçümleri kalite aşaması kapalıyken yapıldı; o program dersleri güne dağıtıyordu:
+Programlamaya Giriş üç ayrı günde birer saat, Matematik I'in dört saati üç güne bölünmüş (kalite cezası
+44; 38'i tek saatlik parça). Şekil 4 aynı koşullarla kalite aşaması açıkken kuruldu: ceza 0, süre 0,4 sn.
+
+| Saat | Pazartesi | Salı | Çarşamba | Perşembe | Cuma |
+|---|---|---|---|---|---|
+| 09:00 | BMT205 (D101) |  |  | FIZ101 (D101) |  |
+| 10:00 | BMT205 (D101) |  | BMT103 (LAB1) | FIZ101 (D101) |  |
+| 11:00 | BMT205 (D101) |  | BMT103 (LAB1) | FIZ101 (D101)<br>BMT307 (AMFI) |  |
+| 12:00 | BMT105 (AMFI) |  | BMT301 (D101) | BMT307 (AMFI) | BMT201 (D101) |
+| 13:00 | BMT105 (AMFI) |  | BMT301 (D101) | BMT307 (AMFI) | BMT201 (D101) |
+| 14:00 | BMT101 (AMFI) | MAT201 (D101)<br>BMT303 (D102) | MAT101 (AMFI)<br>BMT301 (D101) | BMT207 (AMFI)<br>BMT305 (LAB1) | BMT201 (D101) |
+| 15:00 | BMT101 (AMFI) | MAT201 (D101)<br>BMT303 (D102) | MAT101 (AMFI)<br>BMT301 (D101) | BMT207 (AMFI)<br>BMT305 (LAB1) | MAT101 (AMFI)<br>BMT203 (LAB1) |
+| 16:00 | BMT101 (AMFI) | MAT201 (D101)<br>BMT303 (D102) |  | BMT207 (AMFI) | MAT101 (AMFI)<br>BMT203 (LAB1) |
+
+Şekil 4. S7: "Veri Yapıları D-101'de, Matematik I Amfi'de, Veritabanı Sistemleri D-102'de olsun; Emre
+Bey salı gelemiyor." Hücrede ders kodu ve derslik. 1. sınıf: BMT101 Programlamaya Giriş, BMT103
+Programlama Laboratuvarı, BMT105 Bilgisayar Mühendisliğine Giriş, FIZ101 Fizik I, MAT101 Matematik I.
+2. sınıf: BMT201 Veri Yapıları, BMT203 Veri Yapıları Laboratuvarı, BMT205 Sayısal Tasarım, BMT207
+Olasılık ve İstatistik, MAT201 Diferansiyel Denklemler. 3. sınıf: BMT301 Algoritma Analizi, BMT303
+Veritabanı Sistemleri, BMT305 Veritabanı Laboratuvarı, BMT307 Yapay Zekaya Giriş. Emre Bey'in dersleri
+BMT103, BMT203 ve BMT305. Aynı sayfa: `python -m planlayici.demo --senaryo S7 --altin --ac`.
+
 ### 5.6 Anlamsal ölçüt
 
 Kaynak: [ANLAMSAL_METRIK.md](ANLAMSAL_METRIK.md). Faz 3'te kanonik ve anlamsal tam eşleşme neredeyse
@@ -368,9 +394,11 @@ hatalarından geliyor.
 - **Küçük setler.** Faz 3'te tek bir senaryo oranı 0,25, Faz 4'ün ikinci senaryo setinde 0,33
   değiştiriyor. ± değerleri yalnızca tekrarlar arası oynamayı gösteriyor; senaryo seçiminden gelen
   belirsizlik çok daha büyük.
-- **Etiketler bağımsız değil.** Setleri ve altın etiketleri ekip yazdı; ikinci bölümün verisini ve
-  setlerini istemleri ayarlayan araç (Claude Code) yazdı ve ekipten biri henüz gözden geçirmedi.
-  Etiketler çözücüyle sınanıyor ama istek ile koşulun anlamca örtüşmesini ancak bir insan denetler.
+- **Etiketler bağımsız değil.** Bölüm 1'in test setini ve senaryolarını ekip yazdı. Geliştirme setini,
+  ikinci bölümün verisini ve setlerini ise istemleri ayarlayan araç (Claude Code) yazdı ve ekipten biri
+  henüz gözden geçirmedi. Etiketler çözücüyle sınanıyor ama istek ile koşulun anlamca örtüşmesini ancak
+  bir insan denetler. Kontrol formu: [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md). **[EKİP]** Kontrol
+  yapılınca bu maddeyi sonucuyla güncelleyin.
 - **Paralel biçimler.** Senaryo seti 2 ilk senaryo setinin paralel biçimi; bölüm 2'deki fark çoğunlukla
   yeni veriden geliyor, yeni cümle kalıplarına genelleme kısmen ölçülüyor.
 - **İstemler tek modelle ayarlandı** (qwen3.5:9b). Diğer modellerin sonuçları "bu istemlerle" diye
@@ -421,16 +449,19 @@ Gelecek çalışmalar:
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 123 test
+pytest                                                                     # 127 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10  # program kalitesi
 python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4             # anlamsal ölçüt
 python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4    # atılan koşullar (Faz 4)
 python -m planlayici.demo --senaryo S4 --altin --ac                        # demo sayfası
+python -m planlayici.degerlendirme.yeniden_puanla --etiket faz3,faz4       # etiket düzelirse
 ```
 
-Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe ayrıca iletilir.
+Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe `sonuclar_yedek_2026-12-07.zip` olarak iletildi.
+Zip repo kökünde açılınca yukarıdaki komutlar bu taslaktaki tabloları verir. Kurulum ve bütün komutlar:
+[EKIP_REHBERI.md](EKIP_REHBERI.md).
 
 ### B. Kaynakça
 
@@ -486,3 +517,27 @@ Yazılım ve modeller:
   Ollama: https://ollama.com/library/qwen3.5
 - Gemma 4 (gemma4:12b). Model kartı: https://ai.google.dev/gemma/docs/core/model_card_4 · Ollama:
   https://ollama.com/library/gemma4
+
+### C. Yapay zekâ araçlarının kullanımı
+
+**[EKİP]** Bu bölümü dersin yapay zekâ kullanım kuralına göre düzenleyin ve kendi kullandığınız araçları
+ekleyin. Aşağıdaki liste repo geçmişinden (commit'ler ve PR'lar) çıkarıldı.
+
+Projede yapay zekâ iki ayrı rolde kullanıldı:
+
+1. **Yöntemin parçası olarak.** Yerel LLM'ler (Qwen3.5 ve Gemma 4, Ollama ile) Türkçe istekleri koşullara
+   çeviriyor ve çelişkileri açıklıyor (Bölüm 3). Bütün ölçümlerde modeller ekibin bilgisayarında koştu.
+2. **Geliştirme aracı olarak.** Anthropic'in kodlama aracı Claude Code (Claude Opus 5.5 modeli) projenin
+   bir kısmını bir ekip üyesinin yönlendirmesiyle yazdı:
+   - 6 Aralık'taki ilk sürümü ekip ekledi: alan modeli ve koşul şeması, CP-SAT çözücü ve çelişki
+     tespiti, denetleyici ve ölçütler, LLM ajanları ve sadece LLM yöntemi, bölüm 1 verisi, test seti ve
+     8 senaryo. **[EKİP]** Bu sürümün nasıl yazıldığını (araç kullanıldıysa hangisi) siz belirtin.
+   - 6–8 Aralık arasında Claude Code şunları yazdı ve koştu: LLM istemcisinin ayarları ve deney
+     altyapısı (çelişki ölçütü, hata türü analizi, tekrarlı ölçüm, rapor komutları), geliştirme seti ve
+     istem ayarı (Faz 2), Faz 3 ve Faz 4'ün protokolleri, ölçümleri ve sonuç belgeleri, ikinci bölümün
+     verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, yeniden puanlama komutu, etiket
+     kontrol formu, bu rapor ve sunum taslağı. Değişiklikler ekip üyesinin hesabıyla commit edildi ve
+     PR'larla ekibin incelemesine sunuldu.
+   - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti (Ek B).
+   - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil
+     (Bölüm 6).
