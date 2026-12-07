@@ -11,6 +11,10 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
 
 ## 1. Neredeyiz?
 
+> **Durum (8 Aralık 2026):** Faz 1–4 bitti; rapor ve sunum taslağı hazır (PR #2–#10). Teslime kadar
+> kalan işler, kimin ne yapacağı ve her şeyin nasıl kurulup çalıştırılacağı:
+> [EKIP_REHBERI.md](EKIP_REHBERI.md).
+
 **Bitenler** (main, 6 Aralık 2026):
 
 - [x] Alan modeli ve koşul şeması (7 koşul tipi, kanonik yazım kuralları)
@@ -25,13 +29,18 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
       beklenen sonucu veriyor. Çözücünün bulduğu çelişki kümeleri 4 çelişkili senaryonun
       hepsinde etiketle aynı.
 
-**Kalanlar:**
+**Sonra yapılanlar** (6–8 Aralık 2026):
 
-- [ ] Gerçek LLM bağlantısı ve ilk ölçüm
-- [ ] İstem iyileştirme döngüsü ve model seçimi
-- [ ] Ana deney: zincir ↔ sadece LLM ↔ altın, çelişki tespiti metriği dahil
-- [ ] (İsteğe bağlı) Program kalitesi, ikinci bölüm verisi, anlamsal eşleşme metriği
-- [ ] Rapor ve sunum
+- [x] Gerçek LLM bağlantısı ve ilk ölçüm (PR #2)
+- [x] İstem iyileştirme döngüsü ve model seçimi: geliştirme seti, qwen3.5:9b (PR #3)
+- [x] Ana deney: zincir ↔ sadece LLM ↔ altın, çelişki tespiti metriği dahil (PR #4,
+      [ANA_DENEY.md](ANA_DENEY.md))
+- [x] İkinci bölüm verisi ve dört modelin kıyası (PR #5, [GENELLEME.md](GENELLEME.md)); program
+      kalitesi (PR #6); anlamsal eşleşme metriği (PR #7)
+- [x] Demo (PR #8); rapor ve sunum taslağı (PR #9, #10)
+
+**Kalanlar:** etiket kontrolü, raporun ve sunumun son hâli, demo provası. Ayrıntı ve görev dağılımı:
+[EKIP_REHBERI.md](EKIP_REHBERI.md).
 
 ---
 
@@ -99,6 +108,9 @@ uzunsa Windows'un 260 karakter sınırı aşılır ve ortools yüklenirken
 ---
 
 ## 3. Takvim
+
+> Gerçekleşen: Faz 1–4 öngörülenden erken, 6–7 Aralık'ta bitti; rapor taslağı 8 Aralık'ta hazırdı.
+> Aşağıdaki takvim ilk plan olarak duruyor.
 
 ```mermaid
 gantt
@@ -277,10 +289,11 @@ denetleyici ve test seti şemaya bağlı. Branch ve PR düzeni için [KATKI.md](
 
 ## 8. Kilometre taşları
 
-- [ ] **M1:** Herkeste kurulum tamam, testler yeşil
-- [ ] **M2:** Gerçek LLM ile ilk yorumlama ölçümü (başlangıç skoru)
-- [ ] **M3:** Model ve istemler donduruldu (`deney-v1` etiketi)
-- [ ] **M4:** Ana deney sonuçları ve tablo hazır
-- [ ] **M5:** Rapor taslağı
+- [ ] **M1:** Herkeste kurulum tamam, testler yeşil ([EKIP_REHBERI.md](EKIP_REHBERI.md), bölüm 2)
+- [x] **M2:** Gerçek LLM ile ilk yorumlama ölçümü (başlangıç skoru): 6 Aralık, PR #2
+- [x] **M3:** Model ve istemler donduruldu (`deney-v1` etiketi): 7 Aralık. Etiket Faz 3 protokolünün
+      commit'ini (2f0e60b) gösteriyor; Faz 4'ünki `deney-v1-faz4` (f9329de)
+- [x] **M4:** Ana deney sonuçları ve tablo hazır: 7 Aralık, PR #4 (Faz 4: PR #5)
+- [x] **M5:** Rapor taslağı: 7–8 Aralık, PR #9 ve #10
 - [ ] **M6:** Sunum ve demo provası
 - [ ] **Teslim:** ____ (tarih ekipçe yazılacak)
