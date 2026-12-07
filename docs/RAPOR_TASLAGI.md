@@ -23,8 +23,11 @@ Sistem, programın tamamını LLM'e yazdıran bir yöntemle aynı yerel modelle 
 Ölçümler önceden kaydedilmiş bir protokolle ve 3 tekrarla yapıldı. 40 isteklik test setinde istekler
 %95 oranında altın koşullarla birebir eşleşti. Dört çözülebilir senaryoda zincirin verdiği 24 programın
 (iki ayar × 3 tekrar) hepsi temel kurallara uydu; dört çözülemez senaryonun hepsinde çelişen koşullar
-doğru bulundu. Sadece LLM'in verdiği 18 programın hiçbiri geçerli değildi. [FAZ 4: ikinci bölüm ve model kıyasının tek cümlelik
-özeti, ölçüm bitince.]
+doğru bulundu. Sadece LLM'in verdiği 18 programın hiçbiri geçerli değildi. İkinci bir bölümde ve dört
+yerel modelde (qwen3.5 2b, 4b, 9b ve gemma4:12b) de zincirin 205 programının hepsi geçerli, sadece
+LLM'in 141 programının hiçbiri geçerli çıktı. Ancak isteklerin doğru uygulanması modele bağlı:
+yorumlama doğruluğu 0,25 ile 0,97 arasında değişti ve qwen3.5:9b ikinci bölümde kimlikleri kırparak
+0,55'e düştü.
 
 ## 1. Giriş ve motivasyon
 
@@ -262,18 +265,78 @@ Rapor için örnekler (ayrıntısı ANA_DENEY.md'de):
   görsün" birlikte sağlanamıyor. Zincir çelişen çifti doğru buldu; açıklama "4 saatlik bir ders bloğu,
   günlük maksimum 3 saat limitini aşar" diyor ve dersi 2 + 2 saate bölmeyi öneriyor.
 - Şekil önerisi: `python -m planlayici.demo --senaryo S4 --altin --ac` ve
-  `python -m planlayici.demo --senaryo S7 --kiyas --ac` sayfalarının ekran görüntüleri.
+  `python -m planlayici.demo --senaryo S7 --kiyas --ac` sayfalarının ekran görüntüleri. Canlı koşuda
+  sadece LLM'in sayıları modele ve koşuya göre değişiyor ([SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)).
 
 ### 5.3 Genelleme: ikinci bölüm (Faz 4)
 
-[FAZ 4: ölçüm sürüyor. Sonuçlar [GENELLEME.md](GENELLEME.md#sonuçlar)'ye yazılınca buraya qwen3.5:9b'nin
-iki bölümdeki yorumlama ve senaryo sonuçları ile önceden yazılan dört beklentinin tutup tutmadığı
-eklenecek.]
+Kaynak: [GENELLEME.md](GENELLEME.md#sonuçlar). qwen3.5:9b, 3 tekrar; bölüm 1'in sayıları Faz 3'ten.
+"Kapalı / açık" öz-kontrolün iki ayarı.
+
+| Ölçüt | Bölüm 1 | Bölüm 2 |
+|---|---|---|
+| Yorumlama tam eşleşme, kapalı / açık | 0.95 / 0.94 | 0.55 / 0.62 |
+| Tam uyumlu program, zincir kapalı / açık | 0.75 / 1.00 | 1.00 / 1.00 |
+| Doğru çelişki kümesi, zincir kapalı / açık | 1.00 / 1.00 | 0.67 / 0.67 |
+| Tam uyumlu program, sadece LLM | 0.00 | 0.00 |
+| Çözülemezde yine de program verme, sadece LLM | 0.50 | 0.67 |
+
+1. **Yorumlama ikinci bölümde belirgin düştü; düşüşün çoğu tek bir hatadan.** Model bölüm 2'nin
+   kimliklerini başı kırpılmış yazdı (EH7 yerine H7). Doğrulayıcı "hoca 'H7' bölümde yok" diye geri
+   bildirim verdi ama model üç denemede de düzeltmedi; 20 isteğin 5'i boş kaldı. Bu analiz ölçümden
+   sonra yapıldı, protokolde yoktu. Olası neden istem örneklerinin bölüm 1'in kimliklerini kullanması;
+   sınanmadı. Geliştirme seti tek bölümden olduğu için bu zaaf istem ayarında görünmedi.
+2. **Senaryo sonuçları bu düşüşü göstermiyor.** Senaryolarda atılan iki koşuldan biri çelişkiyle
+   ilgisizdi, öbürünü çözücünün programı şans eseri sağladı. Bölüm 2 için yorumlama sonucu daha doğru
+   bir gösterge.
+3. **Önceden yazılan dört beklenti:**
+   - bölüm 2'de yorumlamanın düşmesi: tuttu, beklenenden büyük;
+   - zincirin programlarının geçerli olması: tuttu; tam uyum ve çelişki kümesinin yorumlamayla birlikte
+     düşmesi: kısmen;
+   - sadece LLM'in bölüm 2'de de geçerli program verememesi: tuttu;
+   - model küçüldükçe yorumlamanın düşmesi: kısmen (bölüm 2'de 4b, 9b'yi geçti).
 
 ### 5.4 Model kıyası (Faz 4)
 
-[FAZ 4: qwen3.5:2b / 4b / 9b ve gemma4:12b; her bölümde yorumlama tam eşleşme, tam uyumlu program,
-doğru çelişki kümesi ve süre.]
+Kaynak: [GENELLEME.md](GENELLEME.md#sonuçlar). Aynı istemler (qwen3.5:9b ile ayarlandı), 3 tekrar.
+Değerler öz-kontrol kapalıyken; açıkken farklıysa parantez içinde. B1 / B2: bölüm 1 / bölüm 2.
+
+| Ölçüt | qwen3.5:2b | qwen3.5:4b | qwen3.5:9b | gemma4:12b |
+|---|---|---|---|---|
+| Yorumlama tam eşleşme, B1 | 0.42 | 0.90 (0.82) | 0.95 (0.94) | 0.97 |
+| Yorumlama tam eşleşme, B2 | 0.25 | 0.90 (0.78) | 0.55 (0.62) | 0.95 |
+| Tam uyumlu program, B1 / B2 | 0.25 / 0.67 | 1.00 / 1.00 (0.83 / 1.00) | 0.75 / 1.00 (1.00 / 1.00) | 1.00 / 1.00 |
+| Doğru çelişki kümesi, B1 / B2 | 0.00 / 0.00 | 1.00 / 1.00 (0.75 / 0.56) | 1.00 / 0.67 | 1.00 / 1.00 |
+| Zincir çözülemezde program verdi, B1 / B2 (düşük iyi) | 0.75 / 1.00 | 0.00 / 0.00 (0.00 / 0.22) | 0.00 / 0.00 | 0.00 / 0.00 |
+| Sadece LLM: geçerli / verilen program | 0 / 36 | 0 / 42 | 0 / 33 | 0 / 30 |
+| Süre, zincir (sn / senaryo), B1 / B2 | 5.3 / 2.8 | 3.8 / 4.3 (19.9 / 16.9) | 6.0 / 7.0 (16.4 / 17.9) | 3.7 / 3.9 (5.5 / 6.3) |
+
+```mermaid
+xychart-beta
+    title "Yorumlama tam eşleşme, öz-kontrol kapalı (Faz 4)"
+    x-axis ["2b B1", "2b B2", "4b B1", "4b B2", "9b B1", "9b B2", "gemma B1", "gemma B2"]
+    y-axis "Oran" 0 --> 1
+    bar [0.42, 0.25, 0.90, 0.90, 0.95, 0.55, 0.97, 0.95]
+```
+
+Şekil 3. Bölüm 1'de 40, bölüm 2'de 20 istek; üç tekrarda da aynı.
+
+Bulgular:
+
+1. **gemma4:12b iki bölümde de en iyisi**, istemler onunla ayarlanmadığı halde. Tek hatası iki sette
+   de aynı izin cümlesi ("... sabaha konmasa da olur"). Bu cümleyi dört model de yanlış çıkardı; etiketi
+   ekipçe gözden geçirilmeli. Öz-kontrol gemma4:12b'de hiçbir isteği reddetmedi.
+2. **Model boyutu tek başına belirleyici değil.** 2b her yerde en düşük; ama bölüm 2'de 4b 9b'yi geçti.
+   Kimlik kırpma 9b'ye (ve 2b'ye) özgü; 4b ve gemma4:12b'de hiç görülmedi.
+3. **Kötü yorumlamada zincirin güvencesi daralıyor.** 2b ile zincirin programları temel kurallara uyuyor
+   ama çelişkiler kaçıyor: zincir çözülemez senaryolarda da program verdi, çelişki kümesi hiç doğru
+   çıkmadı. Programların altın zorunlu koşullara uyumu ortalama 0,77–0,78 (öteki modellerde 0,90–1,00).
+4. **Öz-kontrolün etkisi modele bağlı.** 9b'de küçük kazanç, 4b'de zarar, gemma4:12b ve 2b'de etki yok.
+   4b'nin öz-kontrolü bölüm 1'de isteklerin %78'ini üç denemenin sonuna kadar reddetti; her redden sonra
+   model istekte olmayan koşullar ekledi.
+5. **Sadece LLM hiçbir modelde geçerli program vermedi** (141 programın hiçbiri). gemma4:12b bütün
+   saatleri yerleştirdi ama program başına 5–6 temel kural ihlali yaptı (çoğu uygun olmayan derslik ve
+   derslik çakışması); qwen modellerinin programları eksik.
 
 ### 5.5 Program kalitesi
 
@@ -293,7 +356,10 @@ Yan etki: sınıfların gün içindeki boşlukları azaldı ama 5 vakada bir sı
 
 Kaynak: [ANLAMSAL_METRIK.md](ANLAMSAL_METRIK.md). Faz 3'te kanonik ve anlamsal tam eşleşme neredeyse
 aynı: öz-kontrol kapalı 0.95 / 0.95, açık 0.94 / 0.95. Fark yalnızca Y34'ün bir koşusunda (bütün gün
-`null` yerine 9–16 tek tek yazılmış). [FAZ 4: iki ölçütün Faz 4'teki farkı.]
+`null` yerine 9–16 tek tek yazılmış). Faz 4'te de iki ölçüt yalnızca iki satırda ayrılıyor: 2b'de
+Y20 (0.42 → 0.45) ve 4b öz-kontrol açıkken EY11'in bir koşusu (0.78 → 0.80). Kanonik doğru olup anlamca
+yanlış çıkan örnek yok ve modellerin sıralaması değişmiyor: Faz 4'teki farklar gösterimden değil, anlam
+hatalarından geliyor.
 
 ## 6. Tartışma ve sınırlılıklar
 
@@ -307,8 +373,15 @@ aynı: öz-kontrol kapalı 0.95 / 0.95, açık 0.94 / 0.95. Fark yalnızca Y34'�
   yeni veriden geliyor, yeni cümle kalıplarına genelleme kısmen ölçülüyor.
 - **İstemler tek modelle ayarlandı** (qwen3.5:9b). Diğer modellerin sonuçları "bu istemlerle" diye
   okunmalı.
+- **İstemler ilk bölüme bağımlı çıktı.** qwen3.5:9b ikinci bölümün kimliklerini kırptı (sonradan yapılan
+  analiz). Geliştirme seti tek bölümden olduğu için bu zaaf istem ayarında görünmedi; yeni bir bölüm
+  için ayrı bir geliştirme seti gerekir.
+- **Zincirin güvencesi yalnızca anlaşılan koşullar için.** Atılan ya da yanlış çıkarılan koşul programda
+  gözetilmez. Atılan koşul uyarı olarak bildirilir ama program yine kurulur; zayıf bir modelle (2b)
+  çelişkiler de kaçar.
 - **Kanonik eşleşme katı.** Aynı anlamın başka yazılışını hata sayıyor. Anlamsal ölçüt bunun için
-  eklendi ama Faz 3'ten sonra tanımlandı (Faz 4'ten önce sabitlendi).
+  eklendi ama Faz 3'ten sonra tanımlandı (Faz 4 ölçümü sürerken sabitlendi, sonuçlara göre
+  değiştirilmedi).
 - **Kıyas yöntemi tek deneme.** Sadece LLM'e ihlaller geri beslenmedi; zincirin doğrulayıcısı ise 3
   denemeye kadar düzeltiyor. LLM'e CP-SAT kodu yazdırmak gibi daha güçlü kıyaslar denenmedi.
 - **Uzlaştırıcının açıklamaları ölçülmedi.** Okuyarak bakınca bazıları yanlış: S1'de asıl hesap
@@ -324,7 +397,10 @@ aynı: öz-kontrol kapalı 0.95 / 0.95, açık 0.94 / 0.95. Fark yalnızca Y34'�
 LLM'i yalnızca dili koşula çevirmek için kullanıp programı bir kısıt çözücüye bırakmak, bu ölçekte,
 geçerli program üretmeyi yorumlama doğruluğuna indirgiyor: koşullar doğru çıkarsa program hem geçerli
 hem isteklere uygun; çözüm yoksa çelişki kesin olarak bulunuyor. Aynı model programı kendisi yazınca
-geçerli program veremedi. [FAZ 4: genelleme ve model boyutu hakkında bir cümle.]
+geçerli program veremedi. Bu üstünlük ikinci bir bölümde ve dört modelde de sürdü; ama isteklerin doğru
+uygulanması, modele ve bölüme göre çok değişen yorumlama doğruluğuna bağlı kaldı (0,25–0,97). Bu
+istemlerle en iyi sonucu gemma4:12b verdi; sıralama model boyutuyla açıklanamıyor (ikinci bölümde 4b,
+9b'yi geçti).
 
 Gelecek çalışmalar:
 
@@ -333,6 +409,9 @@ Gelecek çalışmalar:
 - Uzlaştırıcının açıklamalarını insan değerlendirmesiyle ölçmek; önerileri çözücüyle sınamak
   (öneri uygulanınca çözüm çıkıyor mu?)
 - Daha güçlü kıyaslar: geri beslemeli sadece LLM, LLM'in CP-SAT modeli yazması
+- Ad → kimlik eşlemesini LLM'e bırakmamak (kodla eşlemek ya da doğrulayıcının geri bildiriminde en yakın
+  kimliği önermek); Faz 4'teki kimlik kırpmasına karşı. Her model için ayrı istem ayarı ve düşünmenin
+  etkisi de ölçülmedi.
 - Etkileşimli arayüz: mevcut programı bozmadan yeni istekle yeniden planlama
 
 ## Ekler
@@ -340,11 +419,12 @@ Gelecek çalışmalar:
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 121 test
+pytest                                                                     # 123 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10  # program kalitesi
 python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4             # anlamsal ölçüt
+python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4    # atılan koşullar (Faz 4)
 python -m planlayici.demo --senaryo S4 --altin --ac                        # demo sayfası
 ```
 
