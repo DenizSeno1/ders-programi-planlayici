@@ -164,7 +164,7 @@ def _olc_ve_kaydet(args: argparse.Namespace, bolum: Bolum, set_yolu: Path, tekra
             y = yorumlar[0]
             return kosullar, {"deneme_sayisi": y.deneme_sayisi, "gecerli": y.gecerli, "uyarilar": uyarilar}
 
-        sonuc = degerlendir_yorumlama(set_yolu, yorumlayici)
+        sonuc = degerlendir_yorumlama(set_yolu, yorumlayici, bolum)
     else:
         if args.yontem == "zincir":
             from planlayici.boru_hatti import planla

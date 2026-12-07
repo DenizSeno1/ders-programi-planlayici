@@ -96,6 +96,9 @@ python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi      
 # Program kalitesi (aynı derslik, toplu saatler): çözücünün isteğe bağlı kalite aşaması, LLM'siz kıyas
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10
 
+# Anlamsal eşleşme (ikincil ölçüt): aynı anlamın farklı yazılışını doğru sayar; kayıtlı sonuçlardan
+python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4
+
 # Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
 python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
 python -m planlayici.degerlendirme.hatalar sonuclar/X.json --ornekler
@@ -151,4 +154,5 @@ docs/                  # rehber dokümanlar
 - [docs/ANA_DENEY.md](docs/ANA_DENEY.md): ana deney (Faz 3): bizim sistem vs sadece LLM
 - [docs/GENELLEME.md](docs/GENELLEME.md): genelleme (ikinci bölüm) ve model kıyası (Faz 4)
 - [docs/PROGRAM_KALITESI.md](docs/PROGRAM_KALITESI.md): çözücünün isteğe bağlı kalite aşaması (`--kalite`)
+- [docs/ANLAMSAL_METRIK.md](docs/ANLAMSAL_METRIK.md): yorumlamada ikincil ölçüt, anlamsal eşleşme
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni

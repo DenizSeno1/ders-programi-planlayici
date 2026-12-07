@@ -75,7 +75,7 @@ def hata_turleri(tahmin: list, altin: list) -> dict[str, int]:
     (2) hedef aynı, tip farklı → yanlis_tip; (3) tip aynı, hedef farklı → yanlis_hedef.
     Eşlenemeyen altın koşul eksik_kosul, eşlenemeyen tahmin fazla_kosul sayılır. Anlamca eşdeğer
     farklı yazımlar (ör. üç ders için ikişerli ayni_gun_olmasin) da hata görünür; bu kanonik
-    eşleşmenin sınırıdır.
+    eşleşmenin sınırıdır; ikincil ölçüt anlamsal eşleşme (anlamsal.py) bunları ayırır.
     """
     t_kalan = list(tahmin)
     t_anahtar = [kanonik(k) for k in t_kalan]

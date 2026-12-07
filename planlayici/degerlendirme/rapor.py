@@ -49,6 +49,7 @@ TEKRAR_SUTUNLARI = (
 ANA_SATIRLAR = (
     ("Yorumlama mikro F1", "yorumlama", "mikro_f1"),
     ("Yorumlama tam eşleşme oranı", "yorumlama", "tam_eslesme_orani"),
+    ("Yorumlama anlamsal tam eşleşme (ikincil)", "yorumlama", "anlamsal_tam_eslesme_orani"),
     ("Çözüm bulma oranı", "senaryo", "cozum_bulma_orani"),
     ("Tam uyumlu çözüm oranı", "senaryo", "tam_uyumlu_cozum_orani"),
     ("Ortalama zorunlu koşul uyumu", "senaryo", "ortalama_zorunlu_uyum"),
@@ -89,6 +90,23 @@ def sonuclari_yukle(klasor: str | Path = SONUC_KLASORU) -> list[dict]:
             veri["_dosya"] = yol.name
             sonuclar.append(veri)
     return sonuclar
+
+
+def _deger(s: dict, alan: str):
+    """Özet alanı. Anlamsal eşleşmeden önceki sonuç dosyalarında bu alan yok; örneklerden yeniden
+    hesaplanır ve bellekteki özete yazılır (dosyaya yazılmaz)."""
+    deger = s["ozet"].get(alan)
+    if deger is not None or alan != "anlamsal_tam_eslesme_orani" or "ornekler" not in s:
+        return deger
+    if "_anlamsal_denendi" not in s:
+        s["_anlamsal_denendi"] = True
+        from planlayici.degerlendirme.anlamsal import sonuc_bolumu, yeniden_hesapla
+
+        try:
+            s["ozet"][alan] = yeniden_hesapla(s, sonuc_bolumu(s))["anlamsal_orani"]
+        except (KeyError, ValueError):
+            return None
+    return s["ozet"].get(alan)
 
 
 def _llm(s: dict) -> dict:
@@ -161,7 +179,7 @@ def ana_tablo(
         hucreler = []
         for yontem, _ in YONTEMLER:
             s = secilen[(set_adi, yontem)]
-            hucreler.append(_bicim(s["ozet"].get(alan)) if s is not None else "–")
+            hucreler.append(_bicim(_deger(s, alan)) if s is not None else "–")
         satirlar.append(f"| {baslik} | " + " | ".join(hucreler) + " |")
     satirlar.append(
         "| LLM çağrısı / senaryo | "
@@ -262,7 +280,7 @@ def tekrar_tablosu(
             satir(
                 baslik,
                 [
-                    _ort_sapma([s["ozet"].get(alan) for s in kosular[(set_adi, y, k)]], basamak)
+                    _ort_sapma([_deger(s, alan) for s in kosular[(set_adi, y, k)]], basamak)
                     for y, k, _ in TEKRAR_SUTUNLARI
                 ],
             )
@@ -367,6 +385,22 @@ def senaryo_tablosu(
 MODEL_KIYAS_SATIRLARI = (
     ("Yorumlama tam eşleşme, öz-kontrol kapalı", "yorumlama", "zincir", True, "tam_eslesme_orani", 2),
     ("Yorumlama tam eşleşme, öz-kontrol açık", "yorumlama", "zincir", False, "tam_eslesme_orani", 2),
+    (
+        "Yorumlama anlamsal tam eşleşme, öz-kontrol kapalı (ikincil)",
+        "yorumlama",
+        "zincir",
+        True,
+        "anlamsal_tam_eslesme_orani",
+        2,
+    ),
+    (
+        "Yorumlama anlamsal tam eşleşme, öz-kontrol açık (ikincil)",
+        "yorumlama",
+        "zincir",
+        False,
+        "anlamsal_tam_eslesme_orani",
+        2,
+    ),
     ("Yorumlama mikro F1, öz-kontrol kapalı", "yorumlama", "zincir", True, "mikro_f1", 2),
     ("Yorumlama mikro F1, öz-kontrol açık", "yorumlama", "zincir", False, "mikro_f1", 2),
     ("Tam uyumlu program, zincir öz-kontrol kapalı", "senaryo", "zincir", True, "tam_uyumlu_cozum_orani", 2),
@@ -439,7 +473,7 @@ def model_kiyas_tablosu(sonuclar: list[dict], etiket: str | None = None, bolum: 
     ]
     for baslik, rol, yontem, kontrol_yok, alan, basamak in MODEL_KIYAS_SATIRLARI:
         hucreler = [
-            _ort_sapma([s["ozet"].get(alan) for s in kosular(m, rol, yontem, kontrol_yok)], basamak)
+            _ort_sapma([_deger(s, alan) for s in kosular(m, rol, yontem, kontrol_yok)], basamak)
             for m in modeller
         ]
         satirlar.append(satir(baslik, hucreler))
