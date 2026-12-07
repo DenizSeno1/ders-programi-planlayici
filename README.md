@@ -30,7 +30,8 @@ Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md)
 
 ## Kurulum
 
-Gereken: **Python 3.12 veya 3.13** ve git.
+Gereken: **Python 3.12, 3.13 veya 3.14** ve git. Kurulacakların tam listesi ve model önerileri:
+[docs/YOL_HARITASI.md](docs/YOL_HARITASI.md#2-kurulacaklar)
 
 **Windows (PowerShell):**
 
@@ -42,6 +43,9 @@ python -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
+
+> Windows'ta repoyu kısa bir yola klonlayın (ör. `C:\projeler\`). Klasör yolu çok uzunsa ortools
+> yüklenirken *"Dosya adı veya uzantısı çok uzun"* hatası alınır.
 
 **macOS / Linux:**
 
@@ -114,6 +118,7 @@ docs/                  # rehber dokümanlar
 ## Dokümanlar
 
 - **[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md): sıradaki işler (LLM bağlantısı, istemler, deneyler); buradan başla**
+- [docs/YOL_HARITASI.md](docs/YOL_HARITASI.md): kurulacaklar, fazlar, takvim, riskler, görev dağılımı
 - [docs/MIMARI.md](docs/MIMARI.md): bileşenler, veri akışı, tasarım kararları
 - [docs/KOSUL_SEMASI.md](docs/KOSUL_SEMASI.md): koşul tipleri ve JSON formatı
 - [docs/YEREL_LLM.md](docs/YEREL_LLM.md): Ollama ile yerel LLM bağlama
