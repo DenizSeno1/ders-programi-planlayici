@@ -1,0 +1,383 @@
+# Ekip rehberi
+
+Kurulum, çalıştırma, deneme ve teslime kadar kalan işler (8 Aralık 2026). Projeyi kendi
+bilgisayarınızda kurmak, komutları denemek, sonuçları yeniden üretmek ve kalan işleri bitirmek için
+gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi okuyun.
+
+## 1. Durum
+
+**Bitenler** (kodda ve açık PR'larda):
+
+- Zincir gerçek yerel LLM'lerle çalışıyor: ayrıştırıcı → doğrulayıcı → CP-SAT çözücü → çözüm yoksa
+  uzlaştırıcı.
+- İstemler geliştirme setinde ayarlandı (Faz 2), sonra donduruldu.
+- Ana deney (Faz 3): zincir, sadece LLM ve altın; qwen3.5:9b, 3 tekrar. [ANA_DENEY.md](ANA_DENEY.md)
+- Genelleme ve model kıyası (Faz 4): ikinci bölüm, dört model (qwen3.5 2b/4b/9b, gemma4:12b).
+  [GENELLEME.md](GENELLEME.md)
+- Ekler: program kalitesi aşaması, anlamsal ölçüt, HTML demo, yeniden puanlama komutu.
+- Rapor ve sunum taslağı; kaynakça doğrulandı. [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md),
+  [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)
+- 127 test geçiyor.
+
+**Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
+
+| # | İş | Kim (öneri) | Ayrıntı |
+|---|---|---|---|
+| 1 | Kurulum; testleri ve LLM'siz demoyu çalıştırmak | Herkes | Bölüm 2 |
+| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #11) | Deniz | Bölüm 5 |
+| 3 | Araçla yazılan setlerin etiket kontrolü; Y33/EY18 kararı | Furkan ve Deniz kontrol eder, karar ekipçe | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
+| 4 | Kaynakçanın bağlantılarını açıp künyeleri istenen biçime çevirmek | Göktuğ | Bölüm 7 |
+| 5 | Raporu kendi cümlelerinizle yazmak, [EKİP] yerlerini doldurmak | Göktuğ: 1–3. bölümler; Furkan: 4–5; herkes: 6–7 ve ekler | Bölüm 7 |
+| 6 | Slaytlar ve demo provası | Furkan: slaytlar; Samet: demo | Bölüm 8 |
+| 7 | Teslim tarihini yol haritasına yazmak; kalan kilometre taşlarını işaretlemek | Deniz | `docs/YOL_HARITASI.md` (PR #11 ile güncellendi) |
+
+Dağılım YOL_HARITASI.md'deki öneriye göre; ekipçe netleştirin. Dört model Samet'in bilgisayarında kurulu
+ve süreler orada ölçüldü; LLM'li ölçüm ve demo için en kolayı o makine.
+
+## 2. Kurulum (Windows)
+
+### 2.1 Gerekenler
+
+| | Sürüm | Not |
+|---|---|---|
+| Git | güncel | `git --version` |
+| Python | 3.12, 3.13 ya da 3.14 | Ölçümler 3.14.10 ile yapıldı. `python --version` |
+| Ollama | 0.40 ya da üstü | Yalnızca LLM'li komutlar için. Ölçümler 0.40.21 ile yapıldı |
+| Disk | ~1 GB; modellerle 9–21 GB | gemma4:12b 8,0 GB, qwen3.5:9b 6,6 GB, qwen3.5:4b 3,3 GB, qwen3.5:2b 2,7 GB |
+| Ekran kartı | isteğe bağlı | Ölçümler RTX 5070 Ti 16 GB ile yapıldı. Daha küçük kartta ya da yalnız işlemciyle de çalışır ama yavaşlar; süreler rapordakinden farklı çıkar |
+
+Repoyu kısa bir klasöre indirin (ör. `C:\projeler`). Yol çok uzunsa ortools kurulurken *"DLL load
+failed ... Dosya adı veya uzantısı çok uzun"* hatası çıkar.
+
+### 2.2 Repo ve Python ortamı
+
+PowerShell'de:
+
+```powershell
+New-Item -ItemType Directory -Force C:\projeler | Out-Null
+cd C:\projeler
+git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
+cd ders-programi-planlayici
+git switch ozellik/teslim-hazirligi
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python -m pytest -q
+```
+
+- Son satırda `127 passed` yazmalı.
+- `ozellik/teslim-hazirligi`, PR'lar birleşene kadar her şeyin bir arada olduğu dal. PR'lar
+  birleşince `git switch main` ve `git pull`.
+- `Activate.ps1` *"running scripts is disabled on this system"* hatası verirse ortamı etkinleştirmeden
+  de çalışabilirsiniz: `python` yerine `.\.venv\Scripts\python.exe` yazın, ör.
+  `.\.venv\Scripts\python.exe -m pytest -q`.
+- Birden çok Python kuruluysa sürümü seçin: `py -3.14 -m venv .venv`.
+- Türkçe karakterler bozuk görünürse ya da `UnicodeEncodeError` çıkarsa oturumda bir kez
+  `$env:PYTHONUTF8 = "1"` yazın.
+- macOS / Linux: aynı adımlar; etkinleştirme `source .venv/bin/activate`, kopya
+  `cp .env.example .env` (README'de).
+
+### 2.3 LLM'siz deneme
+
+`.env`'de `LLM_SAGLAYICI=mock` kaldıkça model gerekmez. Bu komutlar internetsiz çalışır:
+
+| Komut | Ne görürsünüz |
+|---|---|
+| `python -m planlayici --kosullar veriler/ornek_kosullar.json --kalite` | Dört örnek koşul, `Durum: cozuldu` ve üç sınıfın haftalık tablosu (`MAT101@AMFI`: ders@derslik) |
+| `python -m planlayici.demo --senaryo S7 --altin --ac` | Tarayıcıda S7'nin programı (raporun Şekil 4'ü); koşulların hepsi sağlanmış |
+| `python -m planlayici.demo --senaryo S1 --altin --ac` | "Çözüm yok", çelişen koşullar ve kural tabanlı açıklama (LLM'siz kipte uzlaştırıcının yedeği) |
+| `python -m planlayici.demo --senaryo ES4 --altin --ac` | İkinci bölümden (Elektrik-Elektronik) bir program |
+| `python -m planlayici.degerlendirme --set senaryo --yontem altin --etiket deneme` | Altın koşullarla 8 senaryo: çözülebilirlerde tam uyum, çözülemezlerde doğru çelişki kümesi. Sonuç `sonuclar/` altına JSON olarak yazılır |
+
+### 2.4 Yerel LLM (Ollama)
+
+Ayrıntı: [YEREL_LLM.md](YEREL_LLM.md). Kısaca:
+
+1. Ollama'yı kurun: https://ollama.com/download ya da `winget install --id Ollama.Ollama -e`. Kurulunca
+   sistem tepsisinde çalışır.
+2. Bağlam penceresini 8192 yapın, sonra Ollama'yı sistem tepsisinden kapatıp yeniden açın. Bu adım
+   atlanırsa Ollama uzun istemi hata vermeden kırpar ve sonuçlar açıklanamayan biçimde düşer.
+
+   ```powershell
+   setx OLLAMA_CONTEXT_LENGTH 8192
+   ```
+
+3. Modeli indirin. Demo ve günlük kullanım için gemma4:12b (Faz 4'ün en doğrusu). İstemler qwen3.5:9b
+   ile ayarlandı. Ölçümleri tekrarlayacak olan dört modeli de indirmeli (Bölüm 6).
+
+   ```powershell
+   ollama pull gemma4:12b
+   ollama pull qwen3.5:9b
+   ollama list
+   ```
+
+4. `.env`'de şu üç satırı değiştirin; diğerleri `.env.example`'daki gibi kalsın (adres
+   `http://localhost:11434/v1`, sıcaklık 0, `LLM_JSON_MODU=sema`). Ölçümler bu ayarlarla yapıldı.
+
+   ```ini
+   LLM_SAGLAYICI=openai_uyumlu
+   LLM_MODEL=gemma4:12b
+   LLM_DUSUNME=none
+   ```
+
+5. Bağlantıyı deneyin: `python -m planlayici.llm.dene`. gemma4:12b ile beklenen çıktı (süreler kısaltıldı):
+
+   ```text
+   1) Serbest cevap (...): Ankara.
+   2) Şemalı cevap (...): {"sehir": "Ankara", "nufus_milyon": 5.8}
+   3) Ayrıştırıcı (...): 'Mehmet Hoca perşembe günleri gelemiyor.' -> [{'zorunlu': True, 'hedef_turu': 'hoca', 'hedef_id': 'H3', 'gunler': ['Perşembe'], 'saatler': None, 'tip': 'zaman_yasak'}]
+      Beklenen koşulla: AYNI
+   ```
+
+   İlk çağrı modeli belleğe yükler; yarım dakikayı bulabilir.
+
+**Model değiştirmek:** Ortam değişkeni `.env`'i ezer. `$env:LLM_MODEL = "qwen3.5:9b"` yazarsanız o
+PowerShell penceresinde bu model kullanılır; pencere kapanınca `.env`'deki değere dönülür. Kalıcı bir
+`LLM_MODEL` ortam değişkeni tanımlanmışsa `.env`'deki değer hiç okunmaz.
+
+### 2.5 LLM'li deneme
+
+| Komut | Ne görürsünüz |
+|---|---|
+| `python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --kalite` | Çıkarılan iki koşul ve program |
+| `python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların dersleri mümkünse sabah olsun" --ac` | Aynısı HTML sayfada |
+| `python -m planlayici.demo --senaryo S4 --ac` | Çelişkili istekler: "Çözüm yok", çelişen çift ve LLM'in açıklaması |
+| `python -m planlayici.demo --senaryo S7 --kiyas --ac` | Zincirin programı ve yanında sadece LLM'in programı, ihlal listesiyle |
+| `python -m planlayici.degerlendirme --set yorumlama2 --yontem zincir --sinir 5 --etiket deneme` | İkinci bölüm setinin ilk 5 isteğinde yorumlama doğruluğu |
+
+Komutların tam listesi README'de. Demo sayfaları gemma4:12b ile Samet'in bilgisayarında 8–18 sn sürdü
+(SUNUM_TASLAGI.md).
+
+## 3. Kısa sözlük
+
+- **Zincir:** bizim yöntem. LLM istekleri koşula çevirir, programı çözücü kurar.
+- **Sadece LLM:** kıyas yöntemi. Programı doğrudan LLM yazar.
+- **Altın:** setteki doğru koşullar. `--yontem altin` LLM'siz, altın koşullarla çözer (üst sınır).
+- **Öz-kontrol:** doğrulayıcının koşulu LLM'e yeniden sorması. `--llm-kontrol-yok` kapatır.
+- **Tam eşleşme:** bir isteğin bütün koşulları altınla aynı (ağırlık ve kaynak metin sayılmaz).
+- **Anlamsal ölçüt:** aynı anlamın başka yazılışını da doğru sayan ikincil ölçüt.
+- **Kalite aşaması:** çözücünün programı toplu saatlerde ve aynı derslikte tutmaya çalıştığı isteğe
+  bağlı ikinci aşama (`--kalite`; demoda varsayılan açık).
+- **"Etiket" iki anlamda geçiyor.** *Altın etiket:* setteki doğru cevap (ETIKET_KONTROLU.md). *Koşu
+  etiketi:* `--etiket faz3` gibi sonuç dosyasına yazılan ad; tablolar bu adla süzülür.
+- **Fazlar:** Faz 2 istem ayarı, Faz 3 ana deney, Faz 4 genelleme ve model kıyası, Faz 5 rapor
+  (YOL_HARITASI.md).
+
+## 4. Sonuçları yeniden üretmek (zip ile)
+
+Sonuç dosyaları repoya girmiyor. Samet `sonuclar_yedek_2026-12-07.zip` dosyasını paylaşacak (0,6 MB):
+145 sonuç JSON'u (`sonuclar/`), gerçek modelle üretilmiş 15 demo sayfası (`demo_sayfalari/`) ve
+`BENIOKU.txt`. Zip'i İndirilenler'e kaydettiyseniz repo kökünde:
+
+```powershell
+Expand-Archive -Path "$HOME\Downloads\sonuclar_yedek_2026-12-07.zip" -DestinationPath C:\projeler\sonuc_yedegi
+New-Item -ItemType Directory -Force sonuclar | Out-Null
+Copy-Item C:\projeler\sonuc_yedegi\sonuclar\* -Destination sonuclar\
+```
+
+Raporun tabloları LLM'siz, saniyeler içinde yeniden çıkar:
+
+| Komut | Raporda |
+|---|---|
+| `python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli` | 5.2: Faz 3 tablosu |
+| `python -m planlayici.degerlendirme.rapor --etiket faz4 --tekrarli --bolum 2 --model qwen3.5:9b` | 5.3: ikinci bölüm |
+| `python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4` | 5.3: atılan koşullar |
+| `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi` | 5.4: model kıyası |
+| `python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10` | 5.5: program kalitesi (zip gerekmez; birkaç dakika sürebilir) |
+| `python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4` | 5.6: anlamsal ölçüt |
+
+`--cikti tablo.md` eklerseniz tablo dosyaya da yazılır. `demo_sayfalari/` içindeki sayfalar tarayıcıda
+açılır; canlı demo çalışmazsa yedek olarak kullanılabilir (Bölüm 8).
+
+## 5. PR'ları birleştirme
+
+Açık PR'lar bir yığın: her biri bir öncekinin üstüne kurulu.
+
+| PR | Dal → hedef | İçerik |
+|---|---|---|
+| #4 | `ozellik/ana-deney` → `main` | Faz 3: ana deney |
+| #5 | `ozellik/genelleme` → #4 | Faz 4: ikinci bölüm ve model kıyası |
+| #6 | `ozellik/program-kalitesi` → #5 | Program kalitesi aşaması |
+| #7 | `ozellik/anlamsal-metrik` → #6 | Anlamsal ölçüt |
+| #8 | `ozellik/demo` → #7 | HTML demo |
+| #9 | `ozellik/rapor-taslagi` → #8 | Rapor ve sunum taslağı |
+| #10 | `ozellik/teslim-hazirligi` → #9 | Kaynakça, yeniden puanlama, etiket formu, bu rehber |
+| #11 | `dokuman/durum-guncelleme` → `main` | Yol haritasının durumu ve kilometre taşları; README'deki eski "buradan başla" satırı. Yığından ayrı; bağlantıları #10'daki belgelere gittiği için **en son** birleştirin |
+
+Sırayla, birer birer:
+
+1. PR'ı açın ve **Files changed** sekmesinde değişikliklere bakın. Sorunuz varsa PR'a yorum yazın.
+2. **Merge pull request** düğmesinin yanındaki oktan **Create a merge commit**'i seçip birleştirin.
+   *Squash* ya da *Rebase* seçmeyin: sonraki PR'lar bu commit'lerin üstüne kurulu, commit'ler
+   değişirse sonraki PR'larda çakışma çıkar. main'deki önceki PR'lar da merge commit ile birleştirildi.
+3. **Delete branch** düğmesine basın. GitHub sıradaki PR'ın hedefini kendiliğinden `main` yapar;
+   sıradaki PR'ın sayfasında hedefin `main` olduğunu görün.
+4. Sıradaki PR'a geçin.
+
+Bitince kendi bilgisayarınızda:
+
+```powershell
+git switch main
+git pull
+python -m pytest -q
+```
+
+`127 passed` görmelisiniz. Yığının tamamı main'le birleştirilerek önceden denendi: çakışma çıkmadı ve
+testler geçti.
+
+## 6. Ölçümleri yeniden koşmak
+
+Raporun sayıları zip'teki sonuçlardan geliyor; gerekmedikçe yeniden koşmayın. Gerekir: bir senaryo
+etiketi düzeltildiyse ya da bir ölçümü kendiniz görmek istiyorsanız. Yorumlama etiketi düzeltildiyse
+yeniden koşmak gerekmez: `yeniden_puanla` yeter ([ETIKET_KONTROLU.md](ETIKET_KONTROLU.md)).
+
+Kurallar:
+
+- İstemlere (`planlayici/ajanlar/istemler.py`) dokunmayın. Sonuç dosyasında `ortam.istem_surumu`
+  `ca80d8a1cf` olmalı; değilse istemler değişmiştir ve sonuç raporla kıyaslanamaz.
+- Ayarlar: `LLM_DUSUNME=none`, sıcaklık 0, bağlam 8192, `LLM_JSON_MODU=sema`.
+- Tercihen Samet'in bilgisayarında koşun: dört model orada kurulu ve süreler orada ölçüldü.
+- Sıcaklık 0'da bile tekrarlar arasında küçük oynama olur (Faz 3'te ±0,01; qwen3.5:4b öz-kontrol
+  açıkken ±0,05–0,06). Sayılar rapordakinden biraz farklı çıkabilir.
+- Tablolar koşu etiketine göre süzülür. Aynı etiketle yeniden koşarsanız yeni dosyalar eskilerle
+  karışır ve ortalamalar değişir. Önce eski dosyaları taşıyın (silmeyin):
+
+  ```powershell
+  New-Item -ItemType Directory -Force sonuclar_eski | Out-Null
+  Move-Item sonuclar\*_faz3_*.json sonuclar_eski\     # Faz 3'ü yeniden koşacaksanız
+  Move-Item sonuclar\senaryo2_*_faz4_*.json sonuclar_eski\     # yalnız bölüm 2 senaryolarını koşacaksanız
+  ```
+
+**Faz 3** (yalnızca qwen3.5:9b; Samet'in bilgisayarında ~45 dk):
+
+```powershell
+$env:LLM_MODEL = "qwen3.5:9b"; $env:LLM_DUSUNME = "none"
+python -m planlayici.degerlendirme --set senaryo   --yontem altin                    --tekrar 3 --etiket faz3
+python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm               --tekrar 3 --etiket faz3
+python -m planlayici.degerlendirme --set senaryo   --yontem zincir --llm-kontrol-yok --tekrar 3 --etiket faz3
+python -m planlayici.degerlendirme --set senaryo   --yontem zincir                   --tekrar 3 --etiket faz3
+python -m planlayici.degerlendirme --set yorumlama --yontem zincir --llm-kontrol-yok --tekrar 3 --etiket faz3
+python -m planlayici.degerlendirme --set yorumlama --yontem zincir                   --tekrar 3 --etiket faz3
+python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli
+```
+
+**Faz 4, ikinci bölüm** (dört model; model başına 15–45 dk):
+
+```powershell
+$env:LLM_DUSUNME = "none"
+python -m planlayici.degerlendirme --set senaryo2 --yontem altin --tekrar 3 --etiket faz4
+foreach ($m in "qwen3.5:2b", "qwen3.5:4b", "qwen3.5:9b", "gemma4:12b") {
+    $env:LLM_MODEL = $m
+    python -m planlayici.degerlendirme --set senaryo2   --yontem sadece_llm               --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set senaryo2   --yontem zincir --llm-kontrol-yok --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set senaryo2   --yontem zincir                   --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set yorumlama2 --yontem zincir --llm-kontrol-yok --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set yorumlama2 --yontem zincir                   --tekrar 3 --etiket faz4
+    ollama stop $m
+}
+```
+
+**Faz 4, birinci bölüm** (qwen3.5:9b'ninki Faz 3'ten gelir; diğer üç model):
+
+```powershell
+foreach ($m in "qwen3.5:2b", "qwen3.5:4b", "gemma4:12b") {
+    $env:LLM_MODEL = $m
+    python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm               --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set senaryo   --yontem zincir --llm-kontrol-yok --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set senaryo   --yontem zincir                   --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set yorumlama --yontem zincir --llm-kontrol-yok --tekrar 3 --etiket faz4
+    python -m planlayici.degerlendirme --set yorumlama --yontem zincir                   --tekrar 3 --etiket faz4
+    ollama stop $m
+}
+```
+
+Sonra tabloları Bölüm 4'teki komutlarla yeniden üretin. Yalnızca bir seti koşuyorsanız döngüden o setin
+satırlarını bırakın.
+
+**Deney etiketleri (git tag).** `deney-v1` Faz 3'ün protokol commit'ini (2f0e60b), `deney-v1-faz4`
+Faz 4'ünkini (f9329de) gösterir. Ölçümler bu commit'lerde, değişiklik olmayan bir çalışma ağacında
+yapıldı; sonuç dosyalarındaki `ortam.git_commit` ve `ortam.git_degisiklik_var` alanları bunu kaydeder.
+İstemler o günden beri değişmedi; yeniden ölçüm için main yeter.
+
+## 7. Rapor
+
+Taslak: [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md). Sayılar belgelerdeki tablolardan alındı; her bölümde
+kaynak belge yazılı.
+
+1. **[EKİP] yerlerini doldurun.** Listelemek için:
+   `Select-String -Path docs\RAPOR_TASLAGI.md, docs\SUNUM_TASLAGI.md -Pattern "EKİP"`. Raporda 7,
+   sunumda 4 yer var: ders adı, dönem, üyeler, danışman; raporun biçimi; kaynakça kontrolü; etiket
+   kontrolünün sonucu; Ek C'deki yapay zekâ beyanı; sunum süresi ve konuşmacılar; demo provası.
+2. **Metni kendi cümlelerinizle yazın.** Taslağı bir yapay zekâ aracı derledi (Ek C). Bölümleri
+   paylaşın (Bölüm 1'deki tablo). Sayıları değiştirmeyin; bir sayı yanlışsa önce kaynak belgedeki
+   tabloyu düzeltin.
+3. **Kaynakça.** Ek B'deki 15 künyenin bağlantısını açın, bilgileri karşılaştırın ve dersin istediği
+   biçime (APA, IEEE vb.) çevirin. Künyeleri bir yapay zekâ aracı web aramasıyla kontrol etti; bir
+   insanın da bakması gerekiyor.
+4. **Şekiller.**
+   - Şekil 1–3 Mermaid ile yazıldı; GitHub'da dosyayı açınca çizilmiş görünür. Word'e almak için
+     GitHub'daki görüntünün ekran görüntüsünü alın ya da kodu https://mermaid.live'a yapıştırıp PNG/SVG
+     indirin.
+   - Şekil 4 bir tablo: S7'nin programı.
+   - Raporun 5.2'de önerdiği demo ekran görüntüleri: `python -m planlayici.demo --senaryo S4 --altin --ac`
+     (LLM'siz) ve canlı modelle `python -m planlayici.demo --senaryo S7 --kiyas --ac`. Windows'ta ekran
+     görüntüsü için Win+Shift+S.
+5. **Etiket kontrolü bitince** raporun "Etiketler bağımsız değil" maddesini, bir etiket değiştiyse
+   sayıları da güncelleyin (ETIKET_KONTROLU.md'deki adımlar).
+6. **Teslimden önce** sayıları Bölüm 4'teki komutların çıktısıyla bir kez daha karşılaştırın;
+   `EKİP` araması boş dönsün.
+
+## 8. Sunum ve demo provası
+
+Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
+
+Prova listesi (sunumun yapılacağı bilgisayarda):
+
+- [ ] Ollama açık; `ollama ps`'te yalnızca demo modeli yüklü. Başka model varsa `ollama stop <ad>`.
+      İki model birden yüklüyken demo adımları 3–4 kat yavaşladı.
+- [ ] `$env:LLM_MODEL = "gemma4:12b"; $env:LLM_DUSUNME = "none"`
+- [ ] `python -m planlayici.llm.dene`: modeli ısıtır, üç cevap gelmeli.
+- [ ] Yedek sayfalar hazır: zip'teki `demo_sayfalari\` klasöründe demonun üç adımı gemma4:12b ile
+      (`demo_gemma_serbest.html`, `demo_gemma_s4.html`, `demo_gemma_s7.html`) ya da SUNUM_TASLAGI'ndaki
+      komutlarla üretilecek yenileri. LLM'siz yedek: `python -m planlayici.demo --senaryo S4 --altin --ac`.
+- [ ] Üç demo adımını sırayla çalıştırıp süreleri ölçün (Samet'in bilgisayarında gemma4:12b ile
+      8 / 10 / 18 sn).
+- [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı).
+- [ ] Sorulara hazırlık: SUNUM_TASLAGI'ndaki yedek slayt ve raporun 6. bölümü (sınırlılıklar).
+
+Demo internet istemez; model ve kod bilgisayarda.
+
+## 9. Sorun giderme
+
+| Belirti | Neden ve çözüm |
+|---|---|
+| ortools kurulurken "DLL load failed ... çok uzun" | Klasör yolu uzun. Repoyu `C:\projeler` gibi kısa bir yola taşıyın |
+| `Activate.ps1` çalışmıyor | Etkinleştirmeden çalıştırın: `.\.venv\Scripts\python.exe -m ...` |
+| Türkçe karakter bozuk, `UnicodeEncodeError` | `$env:PYTHONUTF8 = "1"` |
+| `python -m planlayici.llm.dene` bağlanamıyor | Ollama açık mı? `ollama list` çalışmalı. `.env`'de `LLM_SAGLAYICI=openai_uyumlu` ve `LLM_BASE_URL=http://localhost:11434/v1` olmalı |
+| Model bulunamadı | `ollama list`'teki adı `LLM_MODEL`'e aynen yazın |
+| Skorlar beklenmedik derecede düşük, cevaplar kesik | Bağlam 4K'da kalmış: `setx OLLAMA_CONTEXT_LENGTH 8192`, sonra Ollama'yı yeniden başlatın |
+| Çok yavaş | `LLM_DUSUNME=none` mı? `ollama ps`'te birden çok model ya da işlemci payı var mı? Daha küçük model ya da `--llm-kontrol-yok` |
+| `.env`'deki model kullanılmıyor | Aynı adda ortam değişkeni `.env`'i ezer: `Get-ChildItem Env:LLM_*` ile bakın, `Remove-Item Env:LLM_MODEL` ile bu pencereden kaldırın |
+| Tablolar rapordakinden farklı | `sonuclar/`'da aynı koşu etiketli başka dosyalar var mı? Yalnızca zip'teki dosyalarla deneyin |
+| Testler geçmiyor | Doğru dalda mısınız (`git status`)? `pip install -r requirements.txt`'i yeniden çalıştırın |
+| Demo sayfasında sarı uyarı kutusu | Doğrulayıcı bir koşulu tam doğrulayamadı ya da koşul atıldı; program o uyarıyla kuruldu (GENELLEME.md, atılan koşullar) |
+
+## 10. Belgeler
+
+| Belge | İçerik |
+|---|---|
+| [README.md](../README.md) | Tanıtım, kurulum, bütün komutlar |
+| [MIMARI.md](MIMARI.md) | Bileşenler ve veri akışı |
+| [KOSUL_SEMASI.md](KOSUL_SEMASI.md) | 7 koşul tipi, JSON biçimi, yazım uzlaşımları |
+| [YEREL_LLM.md](YEREL_LLM.md) | Ollama, `.env`, denenen modeller |
+| [ANA_DENEY.md](ANA_DENEY.md) | Faz 3: protokol ve sonuçlar |
+| [GENELLEME.md](GENELLEME.md) | Faz 4: protokol, sonuçlar ve hata analizi |
+| [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md) | Kalite aşaması |
+| [ANLAMSAL_METRIK.md](ANLAMSAL_METRIK.md) | Anlamsal ölçüt |
+| [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) | Etiket kontrol formu ve Y33/EY18 kararı |
+| [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md), [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md) | Rapor ve sunum taslakları |
+| [KATKI.md](KATKI.md) | Dal, commit ve PR düzeni |
+| [YAPILACAKLAR.md](YAPILACAKLAR.md) | Faz 1–3'ün iş listesi (tamamlandı) |
+| `YOL_HARITASI.md` (main'de) | Fazlar, takvim, görev dağılımı |

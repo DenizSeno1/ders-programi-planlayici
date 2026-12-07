@@ -1,5 +1,9 @@
 # Yapılacaklar: LLM Bağlantısı ve Deneyler (Samet)
 
+> **Durum (8 Aralık 2026): bu listedeki işler bitti.** Sonuçlar: [ANA_DENEY.md](ANA_DENEY.md) (Faz 3)
+> ve [GENELLEME.md](GENELLEME.md) (Faz 4). Aşağıdaki boş tablonun dolu hâli ANA_DENEY.md'de. Kurulum,
+> komutlar ve teslime kadar kalan işler için: [EKIP_REHBERI.md](EKIP_REHBERI.md).
+
 Giriş kısmı bitti. Projenin LLM'siz bütün parçaları yazıldı ve test edildi: koşul şeması,
 çözücü, ajanlar, test setleri ve değerlendirme. Ajanlar şu an **mock** (sahte) LLM ile
 çalışıyor. Senin işin gerçek bir LLM'i bağlamak, istemleri iyileştirmek ve deneyleri
@@ -12,21 +16,21 @@ Projenin ne yaptığını anlamak için önce şunlara 10 dakika göz at:
 
 ## 1. Kurulum (bir kez)
 
-- [ ] GitHub davetini kabul et: https://github.com/DenizSeno1/ders-programi-planlayici/invitations
-- [ ] README'deki **Kurulum** adımlarını uygula (clone → `.venv` → `pip install -r requirements.txt` → `.env`).
-- [ ] `pytest` çalıştır. Tüm testler geçmeli.
-- [ ] LLM'siz demo: `python -m planlayici --kosullar veriler/ornek_kosullar.json`. Üç sınıfın
+- [x] GitHub davetini kabul et: https://github.com/DenizSeno1/ders-programi-planlayici/invitations
+- [x] README'deki **Kurulum** adımlarını uygula (clone → `.venv` → `pip install -r requirements.txt` → `.env`).
+- [x] `pytest` çalıştır. Tüm testler geçmeli.
+- [x] LLM'siz demo: `python -m planlayici --kosullar veriler/ornek_kosullar.json`. Üç sınıfın
       haftalık tablosu çıkmalı.
 
 ## 2. LLM'i bağla
 
 Rehber: [YEREL_LLM.md](YEREL_LLM.md)
 
-- [ ] Ollama'yı kur, makinene uyan bir **instruct** model indir (Türkçe anlama + JSON üretme
+- [x] Ollama'yı kur, makinene uyan bir **instruct** model indir (Türkçe anlama + JSON üretme
       önemli).
-- [ ] `.env`: `LLM_SAGLAYICI=openai_uyumlu`, `LLM_MODEL=<ollama list'teki ad>`
-- [ ] `python -m planlayici.llm.dene` ile iki cevabın da geldiğini gör.
-- [ ] Zinciri dene:
+- [x] `.env`: `LLM_SAGLAYICI=openai_uyumlu`, `LLM_MODEL=<ollama list'teki ad>`
+- [x] `python -m planlayici.llm.dene` ile iki cevabın da geldiğini gör.
+- [x] Zinciri dene:
       `python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"`
 
 > Model yerelde çok yavaşsa, OpenAI uyumlu herhangi bir servis de olur. Yalnızca `.env`'deki
@@ -43,23 +47,23 @@ python -m planlayici.degerlendirme --set gelistirme --yontem zincir             
 python -m planlayici.degerlendirme.hatalar --ornekler                           # hata türleri
 ```
 
-- [ ] Çıkan özetteki `mikro_f1` ve `tam_eslesme_orani`'yı not et (ilk ölçüm = başlangıç noktası).
-- [ ] `sonuclar/gelistirme_zincir_*.json` içinde `tam_eslesme: false` olan örneklerde
+- [x] Çıkan özetteki `mikro_f1` ve `tam_eslesme_orani`'yı not et (ilk ölçüm = başlangıç noktası).
+- [x] `sonuclar/gelistirme_zincir_*.json` içinde `tam_eslesme: false` olan örneklerde
       `tahmin` ile `altin`'ı karşılaştır: model neyi yanlış anlıyor?
-- [ ] Düzeltmeleri **yalnızca** [`planlayici/ajanlar/istemler.py`](../planlayici/ajanlar/istemler.py)
+- [x] Düzeltmeleri **yalnızca** [`planlayici/ajanlar/istemler.py`](../planlayici/ajanlar/istemler.py)
       içinde yap (talimatlar, kurallar, örnekler).
   - ⚠️ `deneyler/` içindeki test cümlelerini istemlere örnek olarak **koyma**. Aksi halde
     ölçüm şişer ve sonuç geçersiz olur. Yeni örnekleri kendin uydur.
   - ⚠️ Bu döngü **geliştirme setinde** (`--set gelistirme`) döner. Test setinin
     (`--set yorumlama`) hatalarına bakıp istem değiştirmek de skoru iyimser yapar. Test setini
     istemler bittiğinde bir kez ölç ve o sayıyı raporla.
-- [ ] Denediğin modelleri ve skorlarını YEREL_LLM.md'deki **"Denenen modeller"** tablosuna yaz.
+- [x] Denediğin modelleri ve skorlarını YEREL_LLM.md'deki **"Denenen modeller"** tablosuna yaz.
       `python -m planlayici.degerlendirme.rapor` bu tabloyu sonuç dosyalarından üretir.
-- [ ] Her istem değişikliğinde koşuya ad ver: `--etiket istem-v2`. Sonuç dosyası model, istem
+- [x] Her istem değişikliğinde koşuya ad ver: `--etiket istem-v2`. Sonuç dosyası model, istem
       sürümü ve commit'i zaten kaydeder; etiket hangi denemenin ne olduğunu hatırlatır.
-- [ ] Doğrulayıcının LLM öz-kontrolü çok yavaşlatıyorsa `--llm-kontrol-yok` ile kıyasla.
+- [x] Doğrulayıcının LLM öz-kontrolü çok yavaşlatıyorsa `--llm-kontrol-yok` ile kıyasla.
       Yalnızca referans kontrolüyle de yeterli olabilir; bu da raporda bir bulgu olur.
-- [ ] Düşünen bir model kullanıyorsan `LLM_DUSUNME=none` ile düşünmeyi kapatıp kıyasla
+- [x] Düşünen bir model kullanıyorsan `LLM_DUSUNME=none` ile düşünmeyi kapatıp kıyasla
       (hız ve doğruluk). Bkz. [YEREL_LLM.md](YEREL_LLM.md#3-yapılandırılmış-json-çıktı).
 
 ## 4. Asıl deney: bizim sistem vs sadece LLM
@@ -73,7 +77,7 @@ python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm
 python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst sınır, LLM'siz
 ```
 
-- [ ] Sonuçları rapor ekibine şu tabloyla ver. `python -m planlayici.degerlendirme.rapor
+- [x] Sonuçları rapor ekibine şu tabloyla ver. `python -m planlayici.degerlendirme.rapor
       --model <model> --cikti tablo.md` tabloyu en son sonuç dosyalarından doldurur:
 
 | Metrik | Zincir (bizim) | Sadece LLM | Altın (üst sınır) |
@@ -86,15 +90,15 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
 | Çelişki tespiti: doğru küme oranı (`celiski_dogru_orani`) | | – | 1.0 |
 | LLM çağrısı / senaryo | | | – |
 
-- [ ] Ölçümleri 3 kez tekrarla; yerel modeller sıcaklık 0'da bile biraz oynayabilir.
+- [x] Ölçümleri 3 kez tekrarla; yerel modeller sıcaklık 0'da bile biraz oynayabilir.
       `--tekrar 3 --etiket faz3` üç koşuyu ayrı dosyalara yazar;
       `python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli` ortalama ± sapmayı ve
       senaryo bazında kaç tekrarda başarılı olunduğunu verir. Sabit ayarlar, komutların tamamı
       ve kurallar: [ANA_DENEY.md](ANA_DENEY.md).
 
-- [ ] Rapor için 1-2 çarpıcı örnek seç: sadece LLM'in çakışmalı ürettiği bir program ve
+- [x] Rapor için 1-2 çarpıcı örnek seç: sadece LLM'in çakışmalı ürettiği bir program ve
       uzlaştırıcının bir çelişkiyi açıkladığı bir çıktı.
-- [ ] Sonuç JSON'ları `sonuclar/` altında ve repoya girmiyor. Rapora girecek olanları ekibe ayrıca ilet.
+- [x] Sonuç JSON'ları `sonuclar/` altında ve repoya girmiyor. Rapora girecek olanları ekibe ayrıca ilet.
 
 ## 5. Çalışma düzeni
 

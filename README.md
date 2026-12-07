@@ -11,6 +11,9 @@ Sistemin başarısı, **yalnızca LLM kullanan** bir yaklaşımla karşılaştı
 - **Yorumlama doğruluğu:** Türkçe isteklerin doğru koşula çevrilme oranı
 - **Koşul uyumu:** üretilen programın belirlenen koşullara uyma oranı
 
+> **Ekip için:** kurulum, komutları deneme, sonuçları yeniden üretme ve teslime kadar kalan işler
+> [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md)'de.
+
 ## Mimari (özet)
 
 ```
@@ -107,6 +110,9 @@ python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4
 # Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
 python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
 python -m planlayici.degerlendirme.hatalar sonuclar/X.json --ornekler
+
+# Altın etiket düzeltilince kayıtlı yorumlama sonuçlarını LLM'siz yeniden puanla (--yaz ile dosyalara yazar)
+python -m planlayici.degerlendirme.yeniden_puanla --etiket faz3,faz4
 ```
 
 Her sonuç dosyası model, LLM ayarları, istem sürümü (`istemler.py` özeti) ve git commit'ini
@@ -123,6 +129,8 @@ koşullar beklenen kümeyle (`beklenen_celiski`) karşılaştırılır.
 | `deneyler/ikinci_bolum/` | **Genelleme setleri** (`--set yorumlama2`, `--set senaryo2`): ikinci bölüm verisi (`veriler/ikinci_bolum.json`) için 20 istek ve 6 senaryo. İstemler bu bölümü hiç görmedi |
 
 Senaryo etiketleri çözücüyle doğrulandı (`--yontem altin` tüm senaryolarda beklenen sonucu verir).
+Geliştirme setini ve ikinci bölümün setlerini bir yapay zekâ aracı yazdı; etiketlerini henüz bir insan
+kontrol etmedi. Kontrol formu: [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md).
 
 İstemler test setinin hatalarına bakılarak düzeltilirse test skoru iyimser çıkar. Bu yüzden
 istem ayarı geliştirme setinde yapılır; test seti istemler bittiğinde bir kez ölçülür.
@@ -163,4 +171,6 @@ docs/                  # rehber dokümanlar
 - [docs/ANLAMSAL_METRIK.md](docs/ANLAMSAL_METRIK.md): yorumlamada ikincil ölçüt, anlamsal eşleşme
 - [docs/RAPOR_TASLAGI.md](docs/RAPOR_TASLAGI.md): rapor taslağı (Faz 5): bölümler, tablolar, aday kaynakça
 - [docs/SUNUM_TASLAGI.md](docs/SUNUM_TASLAGI.md): slaytlar ve 5 dakikalık demo akışı
+- [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md): araçla yazılan setlerin etiket kontrol formu, Y33/EY18 kararı
+- [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md): kurulum, çalıştırma, deneme ve teslime kadar kalan işler
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni
