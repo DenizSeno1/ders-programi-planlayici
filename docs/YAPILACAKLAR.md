@@ -112,3 +112,7 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
   toplu saatler; tercihlerden sonra gelir. Bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md).
 - ~~Genelleme~~: eklendi. İkinci bölüm verisi (`veriler/ikinci_bolum.json`) ve setleri
   (`--set yorumlama2`, `--set senaryo2`); protokol ve model kıyası: [GENELLEME.md](GENELLEME.md).
+- ~~Demo~~: eklendi. `python -m planlayici.demo` istekleri, çıkarılan koşulları (programda
+  sağlanıp sağlanmadığıyla), her sınıfın haftalık programını ve çözüm yoksa çelişkiyle
+  uzlaştırıcının açıklamasını tek HTML sayfada gösterir. `--senaryo S1 --altin` LLM'siz çalışır;
+  `--kiyas` sadece LLM'in programını ve ihlallerini de ekler. Sunumda canlı gösterim için.
