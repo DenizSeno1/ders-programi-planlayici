@@ -87,6 +87,10 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
 | LLM çağrısı / senaryo | | | – |
 
 - [ ] Ölçümleri 3 kez tekrarla; yerel modeller sıcaklık 0'da bile biraz oynayabilir.
+      `--tekrar 3 --etiket faz3` üç koşuyu ayrı dosyalara yazar;
+      `python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli` ortalama ± sapmayı ve
+      senaryo bazında kaç tekrarda başarılı olunduğunu verir. Sabit ayarlar, komutların tamamı
+      ve kurallar: [ANA_DENEY.md](ANA_DENEY.md).
 
 - [ ] Rapor için 1-2 çarpıcı örnek seç: sadece LLM'in çakışmalı ürettiği bir program ve
       uzlaştırıcının bir çelişkiyi açıkladığı bir çıktı.
