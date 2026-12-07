@@ -1,0 +1,353 @@
+[
+  {
+    "id": "ES1",
+    "aciklama": "COZULEMEZ. 1. sınıf (80 öğrenci) ve 2. sınıf (65 öğrenci) sınıf derslerine yalnızca Z-10 (90 kişilik) yetiyor: 1. sınıfın 11, 2. sınıfın 10 sınıf saati = 21 saat; pazartesi + çarşamba = 16 dilim < 21. Koşullardan biri kaldırılırsa çözülür (tek sınıfın 10-11 saati 16 dilime sığar). Çelişkiyi derslik kapasitesi doğuruyor, isteklerde derslik geçmiyor. İlk koşul alakasız yem (Orhan Hoca'nın dersleri zaten pazartesi-çarşambaya bağlı).",
+    "istekler": [
+      "Orhan Hoca salı günleri gelemiyor.",
+      "1. sınıfın bütün dersleri yalnızca pazartesi ve çarşamba günleri olsun.",
+      "2. sınıfın dersleri de sadece pazartesi ve çarşamba günleri yapılsın."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "EH7",
+        "gunler": [
+          "Salı"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG1",
+        "gunler": [
+          "Pazartesi",
+          "Çarşamba"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG2",
+        "gunler": [
+          "Pazartesi",
+          "Çarşamba"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "ES2",
+    "aciklama": "COZULEMEZ, üç koşullu. 4. sınıfın dört dersi (EEM401, EEM403, EEM405, EEM407) dört ayrı gün ister; cuma ve pazartesi yasaklanınca üç gün kalır. Her ikili çözülür: cuma yasak + ayrı günler (pazartesi-perşembe), pazartesi yasak + ayrı günler (salı-cuma), iki gün yasak (11 saat 3 güne sığar). Üçü birlikte çözülmez. İlk koşul alakasız yem (Selin Hanım 4. sınıfa ders vermiyor).",
+    "istekler": [
+      "Selin Hanım cuma öğleden sonra ders veremez.",
+      "4. sınıfın dört dersinin her biri ayrı bir günde olmalı.",
+      "4. sınıflar cuma günü okula gelmeyecek.",
+      "4. sınıfın pazartesi günü de hiç dersi olmasın."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "EH2",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": [
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "tip": "ayni_gun_olmasin",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_idler": [
+          "EEM401",
+          "EEM403",
+          "EEM405",
+          "EEM407"
+        ]
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG4",
+        "gunler": [
+          "Cuma"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG4",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": null
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "ES3",
+    "aciklama": "COZULEMEZ. Sinyaller ve Sistemler (EEM305) Selin Hanım'ın (EH2) dersi: ders yalnızca sabah olacak, hoca sabahları yok. Doğrudan çelişki; biri kaldırılırsa çözülür. İkinci koşul tercih (yem).",
+    "istekler": [
+      "Sinyaller ve Sistemler dersi kesinlikle sabah saatlerinde işlensin.",
+      "3. sınıfın dersleri mümkünse çarşamba günü olmasın.",
+      "Selin Hanım sabahları üniversitede olmuyor."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "ders",
+        "hedef_id": "EEM305",
+        "gunler": null,
+        "saatler": [
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG3",
+        "gunler": [
+          "Çarşamba"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "EH2",
+        "gunler": null,
+        "saatler": [
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [
+      0,
+      2
+    ]
+  },
+  {
+    "id": "ES4",
+    "aciklama": "COZULEBILIR, rahat. Kemal Hoca'nın 8 saati salı-cuma 32 dilime yerleşir; Devre Teorisi 2+2; 1. sınıfın 13 saati 20 sabah dilimine sığar (tercih); Gömülü Sistemler Laboratuvarı (35 öğrenci) Elektronik Laboratuvarı'na (80 kişilik, lab) uyar.",
+    "istekler": [
+      "Kemal Hoca pazartesi günleri gelemiyor.",
+      "Devre Teorisi kesinlikle ikişer saatlik bloklar halinde işlensin.",
+      "1. sınıfın dersleri mümkünse öğleden sonra olmasın.",
+      "Gömülü Sistemler Laboratuvarı Elektronik Laboratuvarı'nda yapılmak zorunda."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "EH1",
+        "gunler": [
+          "Pazartesi"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "ders_blok",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "EEM201",
+        "blok_uzunlugu": 2
+      },
+      {
+        "tip": "zaman_yasak",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG1",
+        "gunler": null,
+        "saatler": [
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "tip": "ders_derslik",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "EEM405",
+        "derslik_id": "ELAB"
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  },
+  {
+    "id": "ES5",
+    "aciklama": "COZULEBILIR, sıkı ama çözülür. 2. sınıfın 10 sınıf saati Z-10'a, 2 lab saati Elektronik Laboratuvarı'na gider ve üç güne (24 dilim) sığar; 1. sınıfın 11 sınıf saati Z-10'un kalan dilimlerine yerleşir. Orhan Hoca'nın 7 saati günde en fazla 3 ile en az 3 güne yayılır. Burak Hoca'nın boş günü tercih.",
+    "istekler": [
+      "2. sınıfın bütün dersleri yalnızca pazartesi, salı ve çarşamba günleri olsun.",
+      "Analiz I ile Fizik I aynı gün olmasın.",
+      "Orhan Hoca günde en fazla 3 saat ders versin.",
+      "Burak Hoca'nın haftada bir günü tercihen boş olsun."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG2",
+        "gunler": [
+          "Pazartesi",
+          "Salı",
+          "Çarşamba"
+        ],
+        "saatler": null
+      },
+      {
+        "tip": "ayni_gun_olmasin",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_idler": [
+          "MAT111",
+          "FIZ111"
+        ]
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "EH7",
+        "max_saat": 3
+      },
+      {
+        "tip": "bos_gun",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "hoca",
+        "hedef_id": "EH3"
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  },
+  {
+    "id": "ES6",
+    "aciklama": "COZULEBILIR, rahat. Mikroişlemciler'in 3 saati 20 öğleden sonra diliminde; Elektromanyetik Alanlar ile Sinyaller ve Sistemler farklı günlere; 4. sınıfın 11 saati günde 3 ile 4 güne yayılır (tercih); Haberleşme Sistemleri (35 öğrenci) Z-11'e (60 kişilik) uyar.",
+    "istekler": [
+      "Mikroişlemciler dersi kesinlikle öğleden sonra işlensin.",
+      "Elektromanyetik Alanlar ile Sinyaller ve Sistemler aynı gün olmasın.",
+      "4. sınıflar mümkünse günde en fazla 3 saat ders görsün.",
+      "Haberleşme Sistemleri Z-11'de yapılmak zorunda."
+    ],
+    "beklenen_kosullar": [
+      {
+        "tip": "zaman_zorunlu",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "ders",
+        "hedef_id": "EEM309",
+        "gunler": null,
+        "saatler": [
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      {
+        "tip": "ayni_gun_olmasin",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_idler": [
+          "EEM307",
+          "EEM305"
+        ]
+      },
+      {
+        "tip": "gunluk_max_saat",
+        "zorunlu": false,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "hedef_turu": "grup",
+        "hedef_id": "EG4",
+        "max_saat": 3
+      },
+      {
+        "tip": "ders_derslik",
+        "zorunlu": true,
+        "agirlik": 5,
+        "kaynak_metin": "",
+        "ders_id": "EEM407",
+        "derslik_id": "Z11"
+      }
+    ],
+    "cozulebilir": true,
+    "beklenen_celiski": []
+  }
+]
