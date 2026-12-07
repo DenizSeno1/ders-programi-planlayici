@@ -47,8 +47,9 @@ Kanonik eşleşme anlamsal eşleşmeyi gerektirir, tersi gerekmez (testte sınan
 - Ağırlık (`agirlik`) karşılaştırılmaz; kanonik ölçütte de karşılaştırılmıyor.
 - Atomlar koşulların kendi anlamına bakar, bölümün başka kısıtlarıyla etkileşimine bakmaz. Örneğin
   hocanın zaten hiç dersi olmayan bir saati yasaklamak programı değiştirmez ama atom farkı sayılır.
-- Ölçüt Faz 3 sonuçlarından **sonra** tanımlandı (Y34'ten yola çıkarak). Tanım bu commit'le, Faz 4
-  sonuçlarına bakılmadan sabitlendi. Ana ölçüt değişmedi; anlamsal ölçüt hep onun yanında verilir.
+- Ölçüt Faz 3 sonuçlarından **sonra** tanımlandı (Y34'ten yola çıkarak). Tanım Faz 4 ölçümü
+  sürerken commit'lendi ve Faz 4 sonuçlarına göre değiştirilmedi. Ana ölçüt değişmedi; anlamsal
+  ölçüt hep onun yanında verilir.
 
 ## Faz 3'e uygulanması
 
