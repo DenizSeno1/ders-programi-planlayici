@@ -100,13 +100,18 @@ def _dogrulama_ozeti(ornekler: list[dict]) -> dict | None:
     }
 
 
-def degerlendir_yorumlama(set_yolu: str | Path, yorumlayici: Callable[[str], list[Kosul]]) -> dict:
+def degerlendir_yorumlama(
+    set_yolu: str | Path, yorumlayici: Callable[[str], list[Kosul]], bolum: Bolum | None = None
+) -> dict:
     """JSONL test setindeki her isteği yorumlayıcıdan geçirip altın koşullarla karşılaştırır.
 
     Yorumlayıcı koşul listesi ya da `(koşullar, ek_bilgi_sözlüğü)` döndürebilir; ek bilgi
     örneğin `ek` alanına yazılır. Exception atarsa o örnek boş tahmin sayılır ve hata mesajı
-    kaydedilir.
+    kaydedilir. Bölüm verilirse ikincil ölçüt anlamsal eşleşme de hesaplanır (anlamsal.py).
     """
+    # Geç içe aktarma: paket yüklenirken anlamsal modülü yüklenmesin (python -m ... anlamsal uyarısı)
+    from planlayici.degerlendirme.anlamsal import anlamsal_karsilastir
+
     ornekler: list[dict] = []
     for satir in Path(set_yolu).read_text(encoding="utf-8").splitlines():
         if not satir.strip():
@@ -130,7 +135,8 @@ def degerlendir_yorumlama(set_yolu: str | Path, yorumlayici: Callable[[str], lis
             "zorluk": kayit.get("zorluk"),
             "tahmin": _dict_listesi(tahmin),
             "altin": _dict_listesi(altin),
-            "karsilastirma": yorumlama_karsilastir(tahmin, altin),
+            "karsilastirma": yorumlama_karsilastir(tahmin, altin)
+            | (anlamsal_karsilastir(tahmin, altin, bolum) if bolum is not None else {}),
             "hata": hata,
             "sure_sn": round(sure, 3),
         }
@@ -138,6 +144,10 @@ def degerlendir_yorumlama(set_yolu: str | Path, yorumlayici: Callable[[str], lis
             ornek["ek"] = ek
         ornekler.append(ornek)
     ozet = yorumlama_ozeti(ornekler)
+    if bolum is not None:
+        ozet["anlamsal_tam_eslesme_orani"] = _ortalama(
+            [1.0 if o["karsilastirma"]["anlamsal_tam_eslesme"] else 0.0 for o in ornekler]
+        )
     ozet["hatali_ornek_sayisi"] = sum(1 for o in ornekler if o["hata"])
     ozet["ortalama_sure_sn"] = _ortalama([o["sure_sn"] for o in ornekler])
     dogrulama = _dogrulama_ozeti(ornekler)
