@@ -161,4 +161,6 @@ docs/                  # rehber dokümanlar
 - [docs/GENELLEME.md](docs/GENELLEME.md): genelleme (ikinci bölüm) ve model kıyası (Faz 4)
 - [docs/PROGRAM_KALITESI.md](docs/PROGRAM_KALITESI.md): çözücünün isteğe bağlı kalite aşaması (`--kalite`)
 - [docs/ANLAMSAL_METRIK.md](docs/ANLAMSAL_METRIK.md): yorumlamada ikincil ölçüt, anlamsal eşleşme
+- [docs/RAPOR_TASLAGI.md](docs/RAPOR_TASLAGI.md): rapor taslağı (Faz 5): bölümler, tablolar, aday kaynakça
+- [docs/SUNUM_TASLAGI.md](docs/SUNUM_TASLAGI.md): slaytlar ve 5 dakikalık demo akışı
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni
