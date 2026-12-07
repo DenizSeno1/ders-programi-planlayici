@@ -84,11 +84,14 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
 python -m planlayici.degerlendirme --set gelistirme --yontem zincir --sinir 5   # hızlı deneme
 python -m planlayici.degerlendirme --set gelistirme --yontem zincir --etiket istem-v2  # adlandırılmış deneme
 python -m planlayici.degerlendirme --set senaryo   --yontem zincir --tekrar 3 --etiket faz3  # 3 tekrar, 3 dosya
+python -m planlayici.degerlendirme --set senaryo2  --yontem zincir      # ikinci bölüm (genelleme)
 
 # Sonuçları Markdown tabloya dök (yöntem kıyası + model bazında yorumlama)
 python -m planlayici.degerlendirme.rapor
 python -m planlayici.degerlendirme.rapor --model qwen3.5:9b --cikti tablo.md
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli --cikti faz3.md   # ortalama ± sapma
+python -m planlayici.degerlendirme.rapor --etiket faz4 --tekrarli --bolum 2          # ikinci bölüm
+python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi           # modeller yan yana
 
 # Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
 python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
@@ -106,6 +109,7 @@ koşullar beklenen kümeyle (`beklenen_celiski`) karşılaştırılır.
 | `deneyler/gelistirme_seti.jsonl` | **Geliştirme seti.** 40 istek ↔ beklenen koşul, test setiyle aynı dağılım (16/14/10; 7 tipin hepsi), cümleler ve altın koşullar farklı. İstemler bu sette ayarlanır |
 | `deneyler/yorumlama_seti.jsonl` | **Test seti.** 40 Türkçe istek ↔ beklenen koşul (16 kolay, 14 orta, 10 zor; 7 tipin hepsi) |
 | `deneyler/senaryolar.json` | 8 senaryo: 4 çözülebilir, 4 kasıtlı çelişkili (beklenen çelişki kümesiyle) |
+| `deneyler/ikinci_bolum/` | **Genelleme setleri** (`--set yorumlama2`, `--set senaryo2`): ikinci bölüm verisi (`veriler/ikinci_bolum.json`) için 20 istek ve 6 senaryo. İstemler bu bölümü hiç görmedi |
 
 Senaryo etiketleri çözücüyle doğrulandı (`--yontem altin` tüm senaryolarda beklenen sonucu verir).
 
@@ -113,6 +117,7 @@ Senaryo etiketleri çözücüyle doğrulandı (`--yontem altin` tüm senaryolard
 istem ayarı geliştirme setinde yapılır; test seti istemler bittiğinde bir kez ölçülür.
 
 Ana deneyin (Faz 3) sabit ayarları, kuralları ve sonuçları: [docs/ANA_DENEY.md](docs/ANA_DENEY.md).
+Genelleme ve model kıyası (Faz 4): [docs/GENELLEME.md](docs/GENELLEME.md).
 
 ## Klasör yapısı
 
@@ -126,8 +131,8 @@ planlayici/            # ana Python paketi
   sadece_llm/          # kıyas yöntemi: programı yalnızca LLM üretir
   degerlendirme/       # bağımsız program denetleyicisi + metrikler
   boru_hatti.py        # uçtan uca zincir
-veriler/               # örnek bölüm verisi (dersler, hocalar, derslikler ...)
-deneyler/              # Türkçe istek ↔ beklenen koşul test seti
+veriler/               # bölüm verileri (dersler, hocalar, derslikler ...): örnek + ikinci bölüm
+deneyler/              # Türkçe istek ↔ beklenen koşul setleri; ikinci_bolum/: genelleme setleri
 sonuclar/              # deney çıktıları (repoya girmez)
 tests/                 # pytest testleri
 docs/                  # rehber dokümanlar
@@ -139,4 +144,6 @@ docs/                  # rehber dokümanlar
 - [docs/MIMARI.md](docs/MIMARI.md): bileşenler, veri akışı, tasarım kararları
 - [docs/KOSUL_SEMASI.md](docs/KOSUL_SEMASI.md): koşul tipleri ve JSON formatı
 - [docs/YEREL_LLM.md](docs/YEREL_LLM.md): Ollama ile yerel LLM bağlama
+- [docs/ANA_DENEY.md](docs/ANA_DENEY.md): ana deney (Faz 3): bizim sistem vs sadece LLM
+- [docs/GENELLEME.md](docs/GENELLEME.md): genelleme (ikinci bölüm) ve model kıyası (Faz 4)
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni

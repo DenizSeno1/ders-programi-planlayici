@@ -1,0 +1,49 @@
+{
+  "ad": "Elektrik-Elektronik Mühendisliği (ikinci örnek veri, kişiler kurgusaldır)",
+  "hocalar": [
+    {"id": "EH1", "ad": "Prof. Dr. Kemal Aydın"},
+    {"id": "EH2", "ad": "Doç. Dr. Selin Yurt"},
+    {"id": "EH3", "ad": "Dr. Öğr. Üyesi Burak Tan"},
+    {"id": "EH4", "ad": "Dr. Öğr. Üyesi Gül Erdem"},
+    {"id": "EH5", "ad": "Öğr. Gör. Murat Kaplan"},
+    {"id": "EH6", "ad": "Dr. Öğr. Üyesi Nihan Ateş"},
+    {"id": "EH7", "ad": "Prof. Dr. Orhan Uslu"},
+    {"id": "EH8", "ad": "Dr. Öğr. Üyesi Sevgi Bulut"}
+  ],
+  "derslikler": [
+    {"id": "Z10", "ad": "Z-10", "kapasite": 90, "tur": "sinif"},
+    {"id": "Z11", "ad": "Z-11", "kapasite": 60, "tur": "sinif"},
+    {"id": "B201", "ad": "B-201", "kapasite": 40, "tur": "sinif"},
+    {"id": "ELAB", "ad": "Elektronik Laboratuvarı", "kapasite": 80, "tur": "lab"},
+    {"id": "OLAB", "ad": "Ölçme Laboratuvarı", "kapasite": 50, "tur": "lab"}
+  ],
+  "gruplar": [
+    {"id": "EG1", "ad": "1. Sınıf", "ogrenci_sayisi": 80},
+    {"id": "EG2", "ad": "2. Sınıf", "ogrenci_sayisi": 65},
+    {"id": "EG3", "ad": "3. Sınıf", "ogrenci_sayisi": 50},
+    {"id": "EG4", "ad": "4. Sınıf", "ogrenci_sayisi": 35}
+  ],
+  "dersler": [
+    {"id": "EEM101", "ad": "Elektrik Mühendisliğine Giriş", "hoca_id": "EH1", "grup_id": "EG1", "haftalik_saat": 2, "derslik_turu": "sinif"},
+    {"id": "MAT111", "ad": "Analiz I", "hoca_id": "EH7", "grup_id": "EG1", "haftalik_saat": 4, "derslik_turu": "sinif"},
+    {"id": "FIZ111", "ad": "Fizik I", "hoca_id": "EH8", "grup_id": "EG1", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM103", "ad": "Programlama Temelleri", "hoca_id": "EH5", "grup_id": "EG1", "haftalik_saat": 2, "derslik_turu": "sinif"},
+    {"id": "EEM105", "ad": "Programlama Laboratuvarı", "hoca_id": "EH5", "grup_id": "EG1", "haftalik_saat": 2, "derslik_turu": "lab"},
+
+    {"id": "EEM201", "ad": "Devre Teorisi", "hoca_id": "EH2", "grup_id": "EG2", "haftalik_saat": 4, "derslik_turu": "sinif"},
+    {"id": "EEM203", "ad": "Devre Laboratuvarı", "hoca_id": "EH6", "grup_id": "EG2", "haftalik_saat": 2, "derslik_turu": "lab"},
+    {"id": "MAT211", "ad": "Diferansiyel Denklemler", "hoca_id": "EH7", "grup_id": "EG2", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM205", "ad": "Sayısal Tasarım", "hoca_id": "EH3", "grup_id": "EG2", "haftalik_saat": 3, "derslik_turu": "sinif"},
+
+    {"id": "EEM301", "ad": "Elektronik I", "hoca_id": "EH4", "grup_id": "EG3", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM303", "ad": "Elektronik Uygulamaları", "hoca_id": "EH4", "grup_id": "EG3", "haftalik_saat": 2, "derslik_turu": "lab"},
+    {"id": "EEM305", "ad": "Sinyaller ve Sistemler", "hoca_id": "EH2", "grup_id": "EG3", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM307", "ad": "Elektromanyetik Alanlar", "hoca_id": "EH1", "grup_id": "EG3", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM309", "ad": "Mikroişlemciler", "hoca_id": "EH3", "grup_id": "EG3", "haftalik_saat": 3, "derslik_turu": "sinif"},
+
+    {"id": "EEM401", "ad": "Kontrol Sistemleri", "hoca_id": "EH6", "grup_id": "EG4", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM403", "ad": "Güç Elektroniği", "hoca_id": "EH1", "grup_id": "EG4", "haftalik_saat": 3, "derslik_turu": "sinif"},
+    {"id": "EEM405", "ad": "Gömülü Sistemler Laboratuvarı", "hoca_id": "EH5", "grup_id": "EG4", "haftalik_saat": 2, "derslik_turu": "lab"},
+    {"id": "EEM407", "ad": "Haberleşme Sistemleri", "hoca_id": "EH3", "grup_id": "EG4", "haftalik_saat": 3, "derslik_turu": "sinif"}
+  ]
+}

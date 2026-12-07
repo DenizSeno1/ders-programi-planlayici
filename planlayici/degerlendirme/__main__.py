@@ -7,6 +7,11 @@
     python -m planlayici.degerlendirme --set senaryo   --yontem altin      # üst sınır (LLM'siz)
     python -m planlayici.degerlendirme --set yorumlama --yontem zincir --etiket istem-v2
     python -m planlayici.degerlendirme --set senaryo   --yontem zincir --tekrar 3 --etiket faz3
+    python -m planlayici.degerlendirme --set senaryo2  --yontem zincir   # ikinci bölüm (genelleme)
+
+Setler: yorumlama, gelistirme ve senaryo ilk bölümün (veriler/ornek_bolum.json) setleridir.
+yorumlama2 ve senaryo2 ikinci bölümün (veriler/ikinci_bolum.json) setleridir; istemler bu
+bölümü hiç görmedi. Her set kendi bölüm verisiyle koşulur; --veri bunu değiştirir.
 
 Yöntemler:
   zincir      LLM ajanları + CP-SAT çözücü (bu projenin yöntemi)
@@ -45,10 +50,19 @@ SETLER = {
     "yorumlama": KOK / "deneyler" / "yorumlama_seti.jsonl",
     "gelistirme": KOK / "deneyler" / "gelistirme_seti.jsonl",
     "senaryo": KOK / "deneyler" / "senaryolar.json",
+    "yorumlama2": KOK / "deneyler" / "ikinci_bolum" / "yorumlama_seti.jsonl",
+    "senaryo2": KOK / "deneyler" / "ikinci_bolum" / "senaryolar.json",
 }
 # İstek ↔ beklenen koşul setleri (JSONL). İstemler "gelistirme" setine bakılarak ayarlanır;
 # "yorumlama" test setidir, istem değişikliklerinden sonra yalnızca son ölçüm için koşulur.
-YORUMLAMA_SETLERI = ("yorumlama", "gelistirme")
+# "yorumlama2" ikinci bölümün test setidir (genelleme); istem ayarında hiç kullanılmaz.
+YORUMLAMA_SETLERI = ("yorumlama", "gelistirme", "yorumlama2")
+VARSAYILAN_VERI = KOK / "veriler" / "ornek_bolum.json"
+# Varsayılan bölüm verisinden farklı veriyle koşulan setler
+SET_VERISI = {
+    "yorumlama2": KOK / "veriler" / "ikinci_bolum.json",
+    "senaryo2": KOK / "veriler" / "ikinci_bolum.json",
+}
 ISTEM_DOSYASI = KOK / "planlayici" / "ajanlar" / "istemler.py"
 
 
@@ -105,7 +119,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m planlayici.degerlendirme")
     ap.add_argument("--set", choices=list(SETLER), required=True)
     ap.add_argument("--yontem", choices=["zincir", "sadece_llm", "altin"], required=True)
-    ap.add_argument("--veri", default=str(KOK / "veriler" / "ornek_bolum.json"))
+    ap.add_argument("--veri", help="bölüm verisi (varsayılan: setin kendi bölümü)")
     ap.add_argument("--sinir", type=int, help="yalnızca ilk N örnek")
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--zaman-siniri", type=float, default=30.0, help="çözücü süre sınırı (sn)")
@@ -119,6 +133,8 @@ def main() -> None:
     if args.tekrar < 1:
         ap.error("--tekrar en az 1 olmalı")
 
+    if args.veri is None:  # sonuç dosyasına hangi verinin kullanıldığı yazılsın
+        args.veri = str(SET_VERISI.get(args.set, VARSAYILAN_VERI))
     bolum = Bolum.yukle(args.veri)
     set_yolu = _kirp(args.set, args.sinir)
     for no in range(1, args.tekrar + 1):

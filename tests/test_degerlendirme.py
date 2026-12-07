@@ -24,11 +24,20 @@ KOK = Path(__file__).resolve().parents[1]
 YORUMLAMA_SETI = KOK / "deneyler" / "yorumlama_seti.jsonl"
 GELISTIRME_SETI = KOK / "deneyler" / "gelistirme_seti.jsonl"
 SENARYOLAR = KOK / "deneyler" / "senaryolar.json"
+# İkinci bölüm (genelleme): istemler bu bölümü ve setlerini hiç görmedi
+IKINCI_VERI = KOK / "veriler" / "ikinci_bolum.json"
+IKINCI_YORUMLAMA = KOK / "deneyler" / "ikinci_bolum" / "yorumlama_seti.jsonl"
+IKINCI_SENARYOLAR = KOK / "deneyler" / "ikinci_bolum" / "senaryolar.json"
 
 
 @pytest.fixture(scope="module")
 def bolum() -> Bolum:
     return Bolum.yukle(KOK / "veriler" / "ornek_bolum.json")
+
+
+@pytest.fixture(scope="module")
+def bolum2() -> Bolum:
+    return Bolum.yukle(IKINCI_VERI)
 
 
 def A(ders, gun, saat, derslik="D101"):
@@ -440,15 +449,29 @@ def test_deney_komutu_altin_celiskileri_dogrular(monkeypatch, tmp_path):
     ortam = sonuc["ortam"]
     assert ortam["llm"] is None and len(ortam["istem_surumu"]) == 10
     assert sonuc["ayarlar"]["etiket"] == "ilk deneme"
+    assert Path(sonuc["ayarlar"]["veri"]).name == "ornek_bolum.json"
     assert next(tmp_path.glob("*.json")).name.startswith("senaryo_altin_ilk-deneme_")
 
 
-@pytest.mark.parametrize("set_adi", ["yorumlama", "gelistirme"])
+def test_deney_komutu_ikinci_bolum_altin(monkeypatch, tmp_path):
+    """senaryo2 kendi bölüm verisiyle koşulur; etiketlerdeki çelişki kümeleri çözücüyle tutarlı."""
+    sonuc = _deney_calistir(monkeypatch, tmp_path, "--set", "senaryo2", "--yontem", "altin")
+    assert Path(sonuc["ayarlar"]["veri"]).name == "ikinci_bolum.json"
+    ozet = sonuc["ozet"]
+    assert ozet["senaryo_sayisi"] == 6
+    assert ozet["cozum_bulma_orani"] == 1.0 and ozet["tam_uyumlu_cozum_orani"] == 1.0
+    assert ozet["cozulemezde_program_orani"] == 0.0
+    assert ozet["celiski_tespit_orani"] == 1.0 and ozet["celiski_dogru_orani"] == 1.0
+
+
+@pytest.mark.parametrize("set_adi", ["yorumlama", "gelistirme", "yorumlama2"])
 def test_deney_komutu_zincir_mock(monkeypatch, tmp_path, set_adi):
     monkeypatch.setenv("LLM_SAGLAYICI", "mock")  # mock LLM her isteğe boş koşul listesi döner
     sonuc = _deney_calistir(monkeypatch, tmp_path, "--set", set_adi, "--yontem", "zincir", "--sinir", "3")
     assert next(tmp_path.glob("*.json")).name.startswith(f"{set_adi}_zincir_")
     assert sonuc["ayarlar"]["set"] == set_adi
+    beklenen_veri = "ikinci_bolum.json" if set_adi == "yorumlama2" else "ornek_bolum.json"
+    assert Path(sonuc["ayarlar"]["veri"]).name == beklenen_veri
     assert sonuc["ozet"]["ornek_sayisi"] == 3
     assert sonuc["ozet"]["dogrulama"]["ortalama_deneme"] == 1.0
     assert sonuc["ornekler"][0]["ek"]["gecerli"] is True
@@ -528,22 +551,32 @@ def test_gelistirme_seti_test_setinden_ayri():
             assert oran < 0.8, (g["id"], t["id"], oran)
 
 
-def test_istemlerde_set_cumlesi_yok(bolum):
+def _set_istekleri(yorumlama_yollari, senaryo_yolu) -> list[tuple[str, str]]:
+    istekler = [(k["id"], k["istek"]) for yol in yorumlama_yollari for k in _yorumlama_kayitlari(yol)]
+    istekler += [(s["id"], i) for s in json.loads(senaryo_yolu.read_text(encoding="utf-8")) for i in s["istekler"]]
+    return istekler
+
+
+def test_istemlerde_set_cumlesi_yok(bolum, bolum2):
     """Test, geliştirme ve senaryo setlerindeki istekler istemlere örnek olarak girmemeli: girerse
     o örnekler ezberden doğru çıkar ve ölçüm iyimser olur. Dört ve daha uzun kelimelik her yan
-    cümle, bütün sistem istemlerinde aranır."""
+    cümle, bütün sistem istemlerinde aranır. İstemler bölüm verisini de içerdiğinden her set kendi
+    bölümünün istemleriyle sınanır."""
     from planlayici.ajanlar import istemler as ist
 
-    metin = " ".join(getattr(ist, ad)(bolum) for ad in dir(ist) if ad.endswith("_sistem_istemi"))
-    istemler = f" {_normal(metin)} "
-    istekler = [(k["id"], k["istek"]) for yol in (YORUMLAMA_SETI, GELISTIRME_SETI) for k in _yorumlama_kayitlari(yol)]
-    istekler += [(s["id"], i) for s in json.loads(SENARYOLAR.read_text(encoding="utf-8")) for i in s["istekler"]]
-    assert len(istekler) > 100
-    for kimlik, istek in istekler:
-        for parca in re.split(r"[.;,:]", istek):
-            p = _normal(parca)
-            if len(p.split()) >= 4:
-                assert f" {p} " not in istemler, (kimlik, parca)
+    denetimler = [
+        (bolum, _set_istekleri((YORUMLAMA_SETI, GELISTIRME_SETI), SENARYOLAR)),
+        (bolum2, _set_istekleri((IKINCI_YORUMLAMA,), IKINCI_SENARYOLAR)),
+    ]
+    for b, istekler in denetimler:
+        metin = " ".join(getattr(ist, ad)(b) for ad in dir(ist) if ad.endswith("_sistem_istemi"))
+        istemler = f" {_normal(metin)} "
+        assert len(istekler) > 30
+        for kimlik, istek in istekler:
+            for parca in re.split(r"[.;,:]", istek):
+                p = _normal(parca)
+                if len(p.split()) >= 4:
+                    assert f" {p} " not in istemler, (kimlik, parca)
 
 
 def test_senaryolar_gecerli(bolum):
@@ -561,3 +594,68 @@ def test_senaryolar_gecerli(bolum):
             assert s["beklenen_celiski"]
             assert all(0 <= i < len(kosullar) for i in s["beklenen_celiski"])
             assert all(kosullar[i].zorunlu for i in s["beklenen_celiski"])
+
+
+# --- İkinci bölüm (genelleme) ---------------------------------------------------------------
+
+
+def test_ikinci_bolum_verisi(bolum, bolum2):
+    """Kimlikler ilk bölümle hiç çakışmaz: istem örneklerindeki kimlikleri (H5, BMT205, G2...)
+    kopyalayan model ikinci bölümde yanlış çıkar, şans eseri doğru sayılmaz. Koşulsuz çözülür."""
+    from planlayici.cozucu import coz
+
+    def kimlikler(b):
+        return {x.id for x in [*b.hocalar, *b.derslikler, *b.gruplar, *b.dersler]}
+
+    assert not kimlikler(bolum) & kimlikler(bolum2)
+    assert len(bolum2.gruplar) == 4 and sum(d.haftalik_saat for d in bolum2.dersler) == 50
+    c = coz(bolum2, [], zaman_siniri_sn=30)
+    assert c.durum == "cozuldu"
+    assert denetle(bolum2, c.program, []).gecerli
+
+
+def test_ikinci_yorumlama_seti_gecerli(bolum2):
+    kayitlar = _yorumlama_kayitlari(IKINCI_YORUMLAMA)
+    assert len(kayitlar) == 20
+    assert len({k["id"] for k in kayitlar}) == 20
+    assert Counter(k["zorluk"] for k in kayitlar) == {"kolay": 8, "orta": 7, "zor": 5}
+    tipler = Counter()
+    for k in kayitlar:
+        assert k["istek"].strip()
+        kosullar = kosullari_ayristir(k["beklenen"])
+        assert kosullar, k["id"]
+        for kosul in kosullar:
+            assert referans_hatalari(kosul, bolum2) == [], (k["id"], referans_hatalari(kosul, bolum2))
+            tipler[kosul.tip] += 1
+    for tip in KOSUL_TIPLERI:
+        assert tipler[tip] >= 2, (tip, tipler)
+
+
+def test_ikinci_senaryolar_gecerli(bolum2):
+    """Etiketlerin çözücüyle tutarlılığı test_deney_komutu_ikinci_bolum_altin'de sınanır."""
+    senaryolar = json.loads(IKINCI_SENARYOLAR.read_text(encoding="utf-8"))
+    assert len(senaryolar) == 6
+    assert sum(1 for s in senaryolar if not s["cozulebilir"]) == 3
+    assert not {s["id"] for s in senaryolar} & {s["id"] for s in json.loads(SENARYOLAR.read_text(encoding="utf-8"))}
+    for s in senaryolar:
+        assert s["aciklama"].strip() and s["istekler"]
+        kosullar = kosullari_ayristir(s["beklenen_kosullar"])
+        for kosul in kosullar:
+            assert referans_hatalari(kosul, bolum2) == [], (s["id"], referans_hatalari(kosul, bolum2))
+        if s["cozulebilir"]:
+            assert s["beklenen_celiski"] == []
+        else:
+            assert s["beklenen_celiski"]
+            assert all(0 <= i < len(kosullar) for i in s["beklenen_celiski"])
+            assert all(kosullar[i].zorunlu for i in s["beklenen_celiski"])
+
+
+def test_ikinci_bolum_istekleri_gelistirme_setinden_ayri():
+    """İstemler geliştirme setine bakılarak ayarlandı; ikinci bölümün istekleri onun yakın benzeri
+    olursa genelleme ölçümü iyimser çıkar. (Test setiyle paralel biçimli maddeler bilerek var.)"""
+    gelistirme = [k["istek"] for k in _yorumlama_kayitlari(GELISTIRME_SETI)]
+    ikinci = _set_istekleri((IKINCI_YORUMLAMA,), IKINCI_SENARYOLAR)
+    for kimlik, istek in ikinci:
+        for g in gelistirme:
+            oran = difflib.SequenceMatcher(None, _normal(istek), _normal(g)).ratio()
+            assert oran < 0.8, (kimlik, g, oran)
