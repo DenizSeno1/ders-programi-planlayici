@@ -8,8 +8,10 @@ yeniden yazmalı. **[EKİP]** işaretli yerler ekibin kararını ya da bilgisini
 
 - [EKİP] Ders adı, dönem, ekip üyeleri, danışman
 - [EKİP] Raporun biçimi (sayfa sınırı, şablon, dil)
-- [EKİP] Kaynakça: aşağıdaki künyeler hafızadan yazıldı, hiçbiri doğrulanmadı. Teslimden önce her
-  biri asıl kaynaktan kontrol edilmeli; doğrulanamayan çıkarılmalı.
+- [EKİP] Kaynakça: künyeler 8 Aralık 2026'da yayıncı sayfası, DOI, bildiri kitabı ya da arXiv
+  kaydından tek tek kontrol edildi, bağlantıları Ek B'ye eklendi. Kontrolü bir yapay zekâ aracı
+  (Claude Code) web aramasıyla yaptı. Teslimden önce biriniz bağlantıları açıp bakmalı ve künyeleri
+  raporun istediği biçime (APA, IEEE vb.) çevirmeli.
 
 ## Özet
 
@@ -51,14 +53,14 @@ yorumlama doğruluğu 0,25 ile 0,97 arasında değişti ve qwen3.5:9b ikinci bö
 
 ## 2. İlgili çalışmalar
 
-Her başlık için aday kaynaklar. **Künyeler doğrulanmadı ([EKİP]).**
+Her başlık için kaynaklar. Künyeler ve bağlantılar Ek B'de.
 
 - **Otomatik ders programı.** Üniversite ders programı problemi (UCTP) uzun süredir çalışılıyor.
   Genel bakış: Schaerf (1999); Burke ve Petrovic (2002). Karşılaştırmalı kıyas: İkinci Uluslararası
   Ders Programı Yarışması, ITC 2007 (McCollum vd., 2010). Bu çalışmalarda kısıtlar biçimsel olarak
   verilir; doğal dilden kısıt çıkarma konuları değildir.
 - **Kısıt programlama ve çelişki açıklama.** CP-SAT, OR-Tools'un SAT tabanlı kısıt çözücüsü
-  (Perron ve Furnon, OR-Tools). Çözümsüz bir kısıt kümesinde en küçük çelişen alt kümeyi silme
+  (Perron ve Furnon, OR-Tools; Perron vd., 2023). Çözümsüz bir kısıt kümesinde en küçük çelişen alt kümeyi silme
   yöntemiyle bulmak: Chinneck ve Dravnieks (1991). Tercihli açıklama: Junker (2004, QuickXplain).
 - **LLM ile optimizasyon modelleme.** Doğal dil tanımından optimizasyon modeli kurma: NL4Opt
   yarışması (Ramamonjison vd., 2023), OptiMUS (AhmadiTeshnizi vd., 2024), Chain-of-Experts (Xiao vd.,
@@ -430,30 +432,57 @@ python -m planlayici.demo --senaryo S4 --altin --ac                        # dem
 
 Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe ayrıca iletilir.
 
-### B. Aday kaynakça (doğrulanmadı)
+### B. Kaynakça
+
+Künyeler 8 Aralık 2026'da kontrol edildi: yazarlar, yıl, yayın yeri ve sayfalar yayıncı sayfası, DOI,
+bildiri kitabı (PMLR, ICLR, NeurIPS) ya da arXiv kaydıyla karşılaştırıldı.
 
 - AhmadiTeshnizi, A., Gao, W., Udell, M. (2024). OptiMUS: Scalable optimization modeling with (MI)LP
-  solvers and large language models. ICML.
-- Burke, E. K., Petrovic, S. (2002). Recent research directions in automated timetabling. European
-  Journal of Operational Research, 140(2), 266–280.
+  solvers and large language models. *Proceedings of the 41st International Conference on Machine
+  Learning (ICML 2024)*, PMLR 235, 577–596. https://proceedings.mlr.press/v235/ahmaditeshnizi24a.html
+- Burke, E. K., Petrovic, S. (2002). Recent research directions in automated timetabling. *European
+  Journal of Operational Research*, 140(2), 266–280. https://doi.org/10.1016/S0377-2217(02)00069-3
 - Chinneck, J. W., Dravnieks, E. W. (1991). Locating minimal infeasible constraint sets in linear
-  programs. ORSA Journal on Computing, 3(2), 157–168.
+  programs. *ORSA Journal on Computing*, 3(2), 157–168. https://doi.org/10.1287/ijoc.3.2.157
 - Junker, U. (2004). QuickXplain: Preferred explanations and relaxations for over-constrained
-  problems. AAAI.
-- Kambhampati, S. vd. (2024). Position: LLMs can't plan, but can help planning in LLM-Modulo
-  frameworks. ICML.
-- McCollum, B. vd. (2010). Setting the research agenda in automated timetabling: The second
-  international timetabling competition. INFORMS Journal on Computing, 22(1), 120–130.
-- Perron, L., Furnon, V. OR-Tools. Google. https://developers.google.com/optimization/
-- Ramamonjison, R. vd. (2023). NL4Opt competition: Formulating optimization problems based on their
-  natural language descriptions. NeurIPS 2022 Competition Track, PMLR.
-- Schaerf, A. (1999). A survey of automated timetabling. Artificial Intelligence Review, 13(2), 87–127.
+  problems. *Proceedings of the 19th National Conference on Artificial Intelligence (AAAI 2004)*,
+  167–172. https://dblp.uni-trier.de/rec/conf/aaai/Junker04.html
+- Kambhampati, S., Valmeekam, K., Guan, L., Verma, M., Stechly, K., Bhambri, S., Saldyt, L., Murthy,
+  A. (2024). Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. *ICML 2024*,
+  PMLR 235, 22895–22907. https://proceedings.mlr.press/v235/kambhampati24a.html
+- McCollum, B., Schaerf, A., Paechter, B., McMullan, P., Lewis, R., Parkes, A. J., Di Gaspero, L.,
+  Qu, R., Burke, E. K. (2010). Setting the research agenda in automated timetabling: The second
+  international timetabling competition. *INFORMS Journal on Computing*, 22(1), 120–130.
+  https://doi.org/10.1287/ijoc.1090.0320
+- Perron, L., Didier, F., Gay, S. (2023). The CP-SAT-LP solver. *29th International Conference on
+  Principles and Practice of Constraint Programming (CP 2023)*, LIPIcs 280.
+  https://doi.org/10.4230/LIPIcs.CP.2023.3
+- Perron, L., Furnon, V. *OR-Tools* (sürüm 9.15). Google. https://developers.google.com/optimization/
+  (Atıf biçimi: https://developers.google.com/optimization/support/cite)
+- Ramamonjison, R., Yu, T., Li, R., Li, H., Carenini, G., Ghaddar, B., He, S. vd. (2023). NL4Opt
+  competition: Formulating optimization problems based on their natural language descriptions.
+  *Proceedings of the NeurIPS 2022 Competitions Track*, PMLR 220, 189–203.
+  https://proceedings.mlr.press/v220/ramamonjison23a.html
+- Schaerf, A. (1999). A survey of automated timetabling. *Artificial Intelligence Review*, 13(2),
+  87–127. https://doi.org/10.1023/A:1006576209967
 - Tsouros, D., Verhaeghe, H., Kadıoğlu, S., Guns, T. (2023). Holy Grail 2.0: From natural language to
-  constraint models. arXiv:2308.01589.
-- Valmeekam, K. vd. (2023). PlanBench: An extensible benchmark for evaluating large language models on
-  planning and reasoning about change. NeurIPS Datasets and Benchmarks.
+  constraint models. PTHG 2023 çalıştayı (CP 2023). arXiv:2308.01589. https://arxiv.org/abs/2308.01589
+- Valmeekam, K., Marquez, M., Olmo, A., Sreedharan, S., Kambhampati, S. (2023). PlanBench: An extensible
+  benchmark for evaluating large language models on planning and reasoning about change. *NeurIPS 2023
+  Datasets and Benchmarks Track*. https://arxiv.org/abs/2206.10498
 - Willard, B. T., Louf, R. (2023). Efficient guided generation for large language models.
-  arXiv:2307.09702.
-- Xiao, Z. vd. (2024). Chain-of-Experts: When LLMs meet complex operations research problems. ICLR.
-- Xie, J. vd. (2024). TravelPlanner: A benchmark for real-world planning with language agents. ICML.
-- [EKİP] Kullanılan modellerin (Qwen3.5, Gemma 4) model kartları ve Ollama.
+  arXiv:2307.09702. https://arxiv.org/abs/2307.09702
+- Xiao, Z., Zhang, D., Wu, Y., Xu, L., Wang, Y. J., Han, X., Fu, X., Zhong, T., Zeng, J., Song, M.,
+  Chen, G. (2024). Chain-of-Experts: When LLMs meet complex operations research problems. *ICLR 2024*.
+  https://proceedings.iclr.cc/paper_files/paper/2024/hash/d45ee77826332c100a1e15f7765b99ff-Abstract-Conference.html
+- Xie, J., Zhang, K., Chen, J., Zhu, T., Lou, R., Tian, Y., Xiao, Y., Su, Y. (2024). TravelPlanner: A
+  benchmark for real-world planning with language agents. *ICML 2024*, PMLR 235, 54590–54613.
+  https://proceedings.mlr.press/v235/xie24j.html
+
+Yazılım ve modeller:
+
+- Ollama (sürüm 0.40.21). https://ollama.com
+- Qwen3.5 (qwen3.5:2b, qwen3.5:4b, qwen3.5:9b). Model kartı: https://huggingface.co/Qwen/Qwen3.5-9B ·
+  Ollama: https://ollama.com/library/qwen3.5
+- Gemma 4 (gemma4:12b). Model kartı: https://ai.google.dev/gemma/docs/core/model_card_4 · Ollama:
+  https://ollama.com/library/gemma4
