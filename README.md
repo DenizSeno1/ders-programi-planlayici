@@ -135,7 +135,7 @@ docs/                  # rehber dokümanlar
 
 ## Dokümanlar
 
-- **[docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md): sıradaki işler (LLM bağlantısı, istemler, deneyler); buradan başla**
+- [docs/YAPILACAKLAR.md](docs/YAPILACAKLAR.md): LLM bağlantısı, istemler ve deneylerin iş listesi (tamamlandı)
 - [docs/YOL_HARITASI.md](docs/YOL_HARITASI.md): kurulacaklar, fazlar, takvim, riskler, görev dağılımı
 - [docs/MIMARI.md](docs/MIMARI.md): bileşenler, veri akışı, tasarım kararları
 - [docs/KOSUL_SEMASI.md](docs/KOSUL_SEMASI.md): koşul tipleri ve JSON formatı
