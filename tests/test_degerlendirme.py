@@ -1,6 +1,8 @@
-"""Denetleyici, metrikler, çalıştırıcılar ve test verisi (yorumlama seti, senaryolar) testleri."""
+"""Denetleyici, metrikler, çalıştırıcılar ve veri setleri (yorumlama, geliştirme, senaryolar) testleri."""
 
+import difflib
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -20,6 +22,7 @@ from planlayici.kosullar import KOSUL_TIPLERI, kosullari_ayristir, referans_hata
 
 KOK = Path(__file__).resolve().parents[1]
 YORUMLAMA_SETI = KOK / "deneyler" / "yorumlama_seti.jsonl"
+GELISTIRME_SETI = KOK / "deneyler" / "gelistirme_seti.jsonl"
 SENARYOLAR = KOK / "deneyler" / "senaryolar.json"
 
 
@@ -440,9 +443,12 @@ def test_deney_komutu_altin_celiskileri_dogrular(monkeypatch, tmp_path):
     assert next(tmp_path.glob("*.json")).name.startswith("senaryo_altin_ilk-deneme_")
 
 
-def test_deney_komutu_zincir_mock(monkeypatch, tmp_path):
+@pytest.mark.parametrize("set_adi", ["yorumlama", "gelistirme"])
+def test_deney_komutu_zincir_mock(monkeypatch, tmp_path, set_adi):
     monkeypatch.setenv("LLM_SAGLAYICI", "mock")  # mock LLM her isteğe boş koşul listesi döner
-    sonuc = _deney_calistir(monkeypatch, tmp_path, "--set", "yorumlama", "--yontem", "zincir", "--sinir", "3")
+    sonuc = _deney_calistir(monkeypatch, tmp_path, "--set", set_adi, "--yontem", "zincir", "--sinir", "3")
+    assert next(tmp_path.glob("*.json")).name.startswith(f"{set_adi}_zincir_")
+    assert sonuc["ayarlar"]["set"] == set_adi
     assert sonuc["ozet"]["ornek_sayisi"] == 3
     assert sonuc["ozet"]["dogrulama"]["ortalama_deneme"] == 1.0
     assert sonuc["ornekler"][0]["ek"]["gecerli"] is True
@@ -453,12 +459,17 @@ def test_deney_komutu_zincir_mock(monkeypatch, tmp_path):
 # --- Veri setleri -------------------------------------------------------------------------
 
 
-def _yorumlama_kayitlari():
-    return [json.loads(s) for s in YORUMLAMA_SETI.read_text(encoding="utf-8").splitlines() if s.strip()]
+def _yorumlama_kayitlari(yol: Path = YORUMLAMA_SETI):
+    return [json.loads(s) for s in yol.read_text(encoding="utf-8").splitlines() if s.strip()]
 
 
-def test_yorumlama_seti_gecerli(bolum):
-    kayitlar = _yorumlama_kayitlari()
+def _normal(metin: str) -> str:
+    return re.sub(r"\W+", " ", metin.lower()).strip()
+
+
+@pytest.mark.parametrize("yol", [YORUMLAMA_SETI, GELISTIRME_SETI], ids=["test", "gelistirme"])
+def test_yorumlama_seti_gecerli(bolum, yol):
+    kayitlar = _yorumlama_kayitlari(yol)
     assert len(kayitlar) == 40
     assert len({k["id"] for k in kayitlar}) == 40
     tipler = Counter()
@@ -472,6 +483,36 @@ def test_yorumlama_seti_gecerli(bolum):
             tipler[kosul.tip] += 1
     for tip in KOSUL_TIPLERI:
         assert tipler[tip] >= 3, (tip, tipler)
+
+
+def test_gelistirme_seti_test_setinden_ayri():
+    """İstemler geliştirme setine bakılarak ayarlanır. Set test cümlelerinin kopyası ya da yakın
+    benzeri olursa ayar test setine sızar ve test skoru iyimser çıkar."""
+    test = _yorumlama_kayitlari()
+    gelistirme = _yorumlama_kayitlari(GELISTIRME_SETI)
+    assert not {k["id"] for k in test} & {k["id"] for k in gelistirme}
+    for g in gelistirme:
+        for t in test:
+            oran = difflib.SequenceMatcher(None, _normal(g["istek"]), _normal(t["istek"])).ratio()
+            assert oran < 0.8, (g["id"], t["id"], oran)
+
+
+def test_istemlerde_set_cumlesi_yok(bolum):
+    """Test, geliştirme ve senaryo setlerindeki istekler istemlere örnek olarak girmemeli: girerse
+    o örnekler ezberden doğru çıkar ve ölçüm iyimser olur. Dört ve daha uzun kelimelik her yan
+    cümle, bütün sistem istemlerinde aranır."""
+    from planlayici.ajanlar import istemler as ist
+
+    metin = " ".join(getattr(ist, ad)(bolum) for ad in dir(ist) if ad.endswith("_sistem_istemi"))
+    istemler = f" {_normal(metin)} "
+    istekler = [(k["id"], k["istek"]) for yol in (YORUMLAMA_SETI, GELISTIRME_SETI) for k in _yorumlama_kayitlari(yol)]
+    istekler += [(s["id"], i) for s in json.loads(SENARYOLAR.read_text(encoding="utf-8")) for i in s["istekler"]]
+    assert len(istekler) > 100
+    for kimlik, istek in istekler:
+        for parca in re.split(r"[.;,:]", istek):
+            p = _normal(parca)
+            if len(p.split()) >= 4:
+                assert f" {p} " not in istemler, (kimlik, parca)
 
 
 def test_senaryolar_gecerli(bolum):

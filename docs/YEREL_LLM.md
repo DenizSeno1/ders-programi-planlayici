@@ -103,7 +103,9 @@ python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıfların ders
 ## 5. Nereden iyileştirilir?
 
 - **İstemler:** `planlayici/ajanlar/istemler.py`. Tüm istemler ve az-örnekli (few-shot) örnekler
-  burada. Test setindeki (`deneyler/`) cümleleri istemlere **koymayın**; ölçüm şişer.
+  burada. `deneyler/` altındaki setlerin cümlelerini istemlere **koymayın**; ölçüm şişer
+  (`test_istemlerde_set_cumlesi_yok` bunu denetler). İstemi geliştirme setinin
+  (`--set gelistirme`) hatalarına bakarak düzeltin, test setini en sonda bir kez ölçün.
 - **Doğrulayıcı döngüsü:** `planlayici/ajanlar/yorumlayici.py` (`max_deneme`).
 - **Şema sorunları:** Küçük modeller `$defs`/`anyOf` içeren karmaşık şemada zorlanabilir.
   O zaman `.env`'de `LLM_JSON_MODU=json_object` denenebilir; şema kontrolünü yine
@@ -117,4 +119,4 @@ dosyalarından üretir.
 
 | Model | Boyut | Yorumlama doğruluğu | JSON hatası | Not |
 |-------|-------|---------------------|-------------|-----|
-|       |       |                     |             |     |
+| qwen3.5:9b | 9B, 6,6 GB indirme | Test seti, istem v2, tam eşleşme: düşünme kapalı **38/40** (öz-kontrol kapalı) / **39/40** (açık); düşünme açık **37/40** (öz-kontrol açık). İstem v0'da sırasıyla 36 / 36 / 39 idi. | Şemaya uymayan JSON yok (`sema`). Uzunluk sınırında kesilen cevap: düşünme açık 5/82 çağrı (bir örnekte üç denemede de JSON çıkmadı), kapalı + öz-kontrol 2/126. | RTX 5070 Ti 16 GB, bağlam 8192, sıcaklık 0, tek koşu. Örnek başına: düşünme kapalı 1,2 sn (öz-kontrolle 8 sn), açık ~50 sn. Düşünme kapalıyken LLM öz-kontrolü çoğunlukla yanlış alarm veriyor (Faz 2 PR'ı). |

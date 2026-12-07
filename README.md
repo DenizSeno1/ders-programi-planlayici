@@ -80,30 +80,39 @@ python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkü
 python -m planlayici.llm.dene
 
 # Deneyler (sonuç sonuclar/ altına JSON olarak yazılır)
-python -m planlayici.degerlendirme --set yorumlama --yontem zincir      # yorumlama doğruluğu
+python -m planlayici.degerlendirme --set gelistirme --yontem zincir     # yorumlama doğruluğu (geliştirme seti: istem ayarı)
+python -m planlayici.degerlendirme --set yorumlama --yontem zincir      # yorumlama doğruluğu (test seti: en sonda)
 python -m planlayici.degerlendirme --set senaryo   --yontem zincir      # koşul uyumu (bizim yöntem)
 python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm  # koşul uyumu (kıyas)
 python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst sınır (LLM'siz)
-python -m planlayici.degerlendirme --set yorumlama --yontem zincir --sinir 5   # hızlı deneme
-python -m planlayici.degerlendirme --set yorumlama --yontem zincir --etiket istem-v2  # adlandırılmış deneme
+python -m planlayici.degerlendirme --set gelistirme --yontem zincir --sinir 5   # hızlı deneme
+python -m planlayici.degerlendirme --set gelistirme --yontem zincir --etiket istem-v2  # adlandırılmış deneme
 
 # Sonuçları Markdown tabloya dök (yöntem kıyası + model bazında yorumlama)
 python -m planlayici.degerlendirme.rapor
 python -m planlayici.degerlendirme.rapor --model qwen3.5:9b --cikti tablo.md
+
+# Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
+python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
+python -m planlayici.degerlendirme.hatalar sonuclar/X.json --ornekler
 ```
 
 Her sonuç dosyası model, LLM ayarları, istem sürümü (`istemler.py` özeti) ve git commit'ini
 kaydeder. Senaryo deneyleri çelişki tespitini de ölçer: çözülemez senaryoda bulunan çelişen
 koşullar beklenen kümeyle (`beklenen_celiski`) karşılaştırılır.
 
-## Test setleri
+## Deney setleri
 
 | Dosya | İçerik |
 |-------|--------|
-| `deneyler/yorumlama_seti.jsonl` | 40 Türkçe istek ↔ beklenen koşul (16 kolay, 14 orta, 10 zor; 7 tipin hepsi) |
+| `deneyler/gelistirme_seti.jsonl` | **Geliştirme seti.** 40 istek ↔ beklenen koşul, test setiyle aynı dağılım (16/14/10; 7 tipin hepsi), cümleler ve altın koşullar farklı. İstemler bu sette ayarlanır |
+| `deneyler/yorumlama_seti.jsonl` | **Test seti.** 40 Türkçe istek ↔ beklenen koşul (16 kolay, 14 orta, 10 zor; 7 tipin hepsi) |
 | `deneyler/senaryolar.json` | 8 senaryo: 4 çözülebilir, 4 kasıtlı çelişkili (beklenen çelişki kümesiyle) |
 
 Senaryo etiketleri çözücüyle doğrulandı (`--yontem altin` tüm senaryolarda beklenen sonucu verir).
+
+İstemler test setinin hatalarına bakılarak düzeltilirse test skoru iyimser çıkar. Bu yüzden
+istem ayarı geliştirme setinde yapılır; test seti istemler bittiğinde bir kez ölçülür.
 
 ## Klasör yapısı
 

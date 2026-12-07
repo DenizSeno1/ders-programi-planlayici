@@ -36,6 +36,13 @@ Kanonik yazım kuralları (mutlaka uy):
 - Günler tam olarak: Pazartesi, Salı, Çarşamba, Perşembe, Cuma.
 - Saatler dilim başlangıç saatidir (9 = 09:00-10:00, ... 16 = 16:00-17:00); geçerli aralık 9-16.
 - "sabah" -> saatler [9, 10, 11, 12]; "öğleden sonra" -> saatler [13, 14, 15, 16].
+- Saat aralığında bitiş saati dilime dahil değildir: "13:00 ile 15:00 arası" -> saatler [13, 14].
+- Yön: olumsuz ifade ("olmasın", "kalmasın", "konmasın", "gelemiyor") -> zaman_yasak; olumlu ifade
+  ("olsun", "yalnızca ... olabilir") -> zaman_zorunlu. Her iki tipte de gunler/saatler istekte ADI GEÇEN
+  dilimlerdir; kalan dilimleri yazma.
+- İstisna: kısıt yalnızca belirli bir günün içindeyse ("perşembe günleri yalnızca öğleden sonra gelebiliyor")
+  o günün kalan saatlerini yasakla: zaman_yasak, gunler=["Perşembe"], saatler=[9, 10, 11, 12].
+  Burada zaman_zorunlu kullanma; zaman_zorunlu hedefin BÜTÜN derslerini o gün ve saatlere toplar.
 - Belirli bir gün tamamen boş isteniyorsa ("cuma günü boş olsun") -> zaman_yasak, gunler=["Cuma"], saatler=null.
   bos_gun YALNIZCA gün belirtilmeden "bir gün boş olsun" denince kullanılır.
 - null "hepsi" demektir: gunler=null tüm günler, saatler=null tüm saatler. İkisi birden null olamaz; boş liste verme.
@@ -48,6 +55,8 @@ Zorunlu / tercih ayrımı:
 - "gelemiyor", "kesinlikle", "mutlaka", "olmasın", "olmalı", "asla", "yapamaz" gibi kesin ifadeler -> zorunlu=true.
 - "tercihen", "mümkünse", "olursa iyi olur", "yapabilirsek", "tercih ederim" gibi yumuşak ifadeler -> zorunlu=false
   (agirlik: hafif tercih 3, normal 5, güçlü tercih 8).
+- "yeter ki", "tek şartım" ile söylenen koşul kesindir -> zorunlu=true.
+- "fark etmez", "önemli değil" denen kısım için koşul yazma; bu ifadeler yanındaki koşulu tercihe çevirmez.
 - Hiçbir şey belirtilmemişse zorunlu=true kabul et.
 """
 
@@ -66,9 +75,9 @@ Cevap:
 Cevap:
 {"kosullar": [{"tip": "gunluk_max_saat", "hedef_turu": "hoca", "hedef_id": "H5", "max_saat": 3, "zorunlu": true, "agirlik": 5, "kaynak_metin": "Emre Hoca günde en fazla 3 saat ders versin"}, {"tip": "bos_gun", "hedef_turu": "hoca", "hedef_id": "H5", "zorunlu": true, "agirlik": 5, "kaynak_metin": "haftada bir günü boş olsun"}]}
 
-İstek: Matematik I ile Fizik I aynı gün olmasın, Matematik I'in öğleden sonra olması tercihimdir. Cuma günü 1. sınıf boş kalsın.
+İstek: Sayısal Tasarım ile Olasılık ve İstatistik aynı gün olmasın, Sayısal Tasarım'ın öğleden sonra olması tercihimdir. Cuma günü 2. sınıf boş kalsın.
 Cevap:
-{"kosullar": [{"tip": "ayni_gun_olmasin", "ders_idler": ["MAT101", "FIZ101"], "zorunlu": true, "agirlik": 5, "kaynak_metin": "Matematik I ile Fizik I aynı gün olmasın"}, {"tip": "zaman_zorunlu", "hedef_turu": "ders", "hedef_id": "MAT101", "gunler": null, "saatler": [13, 14, 15, 16], "zorunlu": false, "agirlik": 5, "kaynak_metin": "Matematik I'in öğleden sonra olması tercihimdir"}, {"tip": "zaman_yasak", "hedef_turu": "grup", "hedef_id": "G1", "gunler": ["Cuma"], "saatler": null, "zorunlu": true, "agirlik": 5, "kaynak_metin": "Cuma günü 1. sınıf boş kalsın"}]}
+{"kosullar": [{"tip": "ayni_gun_olmasin", "ders_idler": ["BMT205", "BMT207"], "zorunlu": true, "agirlik": 5, "kaynak_metin": "Sayısal Tasarım ile Olasılık ve İstatistik aynı gün olmasın"}, {"tip": "zaman_zorunlu", "hedef_turu": "ders", "hedef_id": "BMT205", "gunler": null, "saatler": [13, 14, 15, 16], "zorunlu": false, "agirlik": 5, "kaynak_metin": "Sayısal Tasarım'ın öğleden sonra olması tercihimdir"}, {"tip": "zaman_yasak", "hedef_turu": "grup", "hedef_id": "G2", "gunler": ["Cuma"], "saatler": null, "zorunlu": true, "agirlik": 5, "kaynak_metin": "Cuma günü 2. sınıf boş kalsın"}]}
 """
 
 

@@ -1,6 +1,7 @@
 """Deney komutu: yöntemleri test setleri üzerinde ölçer, sonucu sonuclar/ altına yazar.
 
-    python -m planlayici.degerlendirme --set yorumlama --yontem zincir
+    python -m planlayici.degerlendirme --set gelistirme --yontem zincir   # istem ayarı burada
+    python -m planlayici.degerlendirme --set yorumlama --yontem zincir    # test: yalnızca sonda
     python -m planlayici.degerlendirme --set senaryo   --yontem zincir
     python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm
     python -m planlayici.degerlendirme --set senaryo   --yontem altin      # üst sınır (LLM'siz)
@@ -41,8 +42,12 @@ from planlayici.kosullar import kosullari_ayristir
 KOK = Path(__file__).resolve().parents[2]
 SETLER = {
     "yorumlama": KOK / "deneyler" / "yorumlama_seti.jsonl",
+    "gelistirme": KOK / "deneyler" / "gelistirme_seti.jsonl",
     "senaryo": KOK / "deneyler" / "senaryolar.json",
 }
+# İstek ↔ beklenen koşul setleri (JSONL). İstemler "gelistirme" setine bakılarak ayarlanır;
+# "yorumlama" test setidir, istem değişikliklerinden sonra yalnızca son ölçüm için koşulur.
+YORUMLAMA_SETLERI = ("yorumlama", "gelistirme")
 ISTEM_DOSYASI = KOK / "planlayici" / "ajanlar" / "istemler.py"
 
 
@@ -52,7 +57,7 @@ def _kirp(set_adi: str, sinir: int | None) -> Path:
     if not sinir:
         return yol
     metin = yol.read_text(encoding="utf-8")
-    if set_adi == "yorumlama":
+    if set_adi in YORUMLAMA_SETLERI:
         icerik = "\n".join([s for s in metin.splitlines() if s.strip()][:sinir])
     else:
         icerik = json.dumps(json.loads(metin)[:sinir], ensure_ascii=False)
@@ -116,9 +121,9 @@ def main() -> None:
 
         istemci = istemci_olustur()
 
-    if args.set == "yorumlama":
+    if args.set in YORUMLAMA_SETLERI:
         if args.yontem != "zincir":
-            ap.error("yorumlama seti yalnızca --yontem zincir ile ölçülür (sadece_llm koşul üretmez)")
+            ap.error(f"{args.set} seti yalnızca --yontem zincir ile ölçülür (sadece_llm koşul üretmez)")
         from planlayici.boru_hatti import isteklerden_kosullar
 
         def yorumlayici(istek):
