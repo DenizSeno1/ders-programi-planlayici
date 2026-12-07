@@ -1,0 +1,459 @@
+# Rapor taslağı
+
+**Çalışma başlığı:** Türkçe isteklerden ders programı: LLM ajanları ve kısıt programlama
+
+Bu taslak repodaki belgelerden derlendi. Sayılar ilgili belgelerin tablolarından alındı ve her
+bölümde kaynağı gösterildi; sayı değişirse önce o belge düzeltilir. Ekip metni kendi cümleleriyle
+yeniden yazmalı. **[EKİP]** işaretli yerler ekibin kararını ya da bilgisini ister.
+
+- [EKİP] Ders adı, dönem, ekip üyeleri, danışman
+- [EKİP] Raporun biçimi (sayfa sınırı, şablon, dil)
+- [EKİP] Kaynakça: aşağıdaki künyeler hafızadan yazıldı, hiçbiri doğrulanmadı. Teslimden önce her
+  biri asıl kaynaktan kontrol edilmeli; doğrulanamayan çıkarılmalı.
+
+## Özet
+
+Bölümlerde haftalık ders programı çoğunlukla elle hazırlanır ve hocaların, sınıfların istekleri
+dağınık Türkçe cümlelerle gelir ("Ahmet Hoca cuma günleri gelemiyor"). Büyük dil modelleri (LLM)
+bu cümleleri anlayabilir ama birbirine bağlı onlarca kısıtı aynı anda sağlayan bir programı
+güvenilir biçimde kuramaz. Bu çalışmada iş ikiye bölündü: LLM ajanları Türkçe istekleri sabit bir
+koşul şemasına çevirir, OR-Tools CP-SAT çözücüsü programı kurar. Çözüm yoksa çözücü birlikte
+sağlanamayan en küçük koşul kümesini bulur, bir LLM ajanı bunu Türkçe açıklar ve uzlaşma önerir.
+Sistem, programın tamamını LLM'e yazdıran bir yöntemle aynı yerel modelle (qwen3.5:9b) kıyaslandı.
+Ölçümler önceden kaydedilmiş bir protokolle ve 3 tekrarla yapıldı. 40 isteklik test setinde istekler
+%95 oranında altın koşullarla birebir eşleşti. Dört çözülebilir senaryoda zincirin verdiği 24 programın
+(iki ayar × 3 tekrar) hepsi temel kurallara uydu; dört çözülemez senaryonun hepsinde çelişen koşullar
+doğru bulundu. Sadece LLM'in verdiği 18 programın hiçbiri geçerli değildi. İkinci bir bölümde ve dört
+yerel modelde (qwen3.5 2b, 4b, 9b ve gemma4:12b) de zincirin 205 programının hepsi geçerli, sadece
+LLM'in 141 programının hiçbiri geçerli çıktı. Ancak isteklerin doğru uygulanması modele bağlı:
+yorumlama doğruluğu 0,25 ile 0,97 arasında değişti ve qwen3.5:9b ikinci bölümde kimlikleri kırparak
+0,55'e düştü.
+
+## 1. Giriş ve motivasyon
+
+- **Problem.** Bir bölümün haftalık programı: dersler, hocalar, derslikler ve öğrenci grupları
+  5 gün × 8 saatlik ızgaraya yerleştirilir. Temel kurallar (çakışma yok, derslik uygun, her ders
+  saatini tam alır) her zaman geçerlidir; üstüne hocaların ve bölümün istekleri gelir.
+- **Neden zor.** İstekler serbest Türkçe: "mümkünse", "kesinlikle", "öğleden sonra", "3'ten sonra"
+  gibi ifadelerin kesin bir karşılığa çevrilmesi gerekir. Programın kendisi ise bir kısıt sağlama
+  problemidir; ders sayısı arttıkça elle denemek zorlaşır.
+- **Fikir.** LLM'in güçlü olduğu işi (dili anlamak) çözücünün güçlü olduğu işten (kısıtları kesin
+  sağlamak) ayırmak. Aradaki sözleşme, pydantic ile tanımlı 7 tipli bir koşul şeması.
+- **Katkılar**
+  1. Türkçe istekleri koşul şemasına çeviren, şema ve referans denetimiyle kendini düzelten bir
+     ajan zinciri ve CP-SAT modeli.
+  2. Çözüm yoksa en küçük çelişki kümesi (çözücü) ve bunun Türkçe açıklaması (LLM).
+  3. İki kurgusal bölüm verisi, 40'ar isteklik geliştirme ve test setleri, ikinci bölüm için 20
+     isteklik yorumlama seti ve 8 + 6 senaryo (beklenen çelişki kümeleriyle).
+  4. Önceden kaydedilmiş protokolle iki deney: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
+     bölüme genelleme ve dört yerel modelin kıyası (Faz 4).
+  5. Açık kod: tek komutla tekrarlanan deneyler, 121 test, sunum için HTML demo.
+
+## 2. İlgili çalışmalar
+
+Her başlık için aday kaynaklar. **Künyeler doğrulanmadı ([EKİP]).**
+
+- **Otomatik ders programı.** Üniversite ders programı problemi (UCTP) uzun süredir çalışılıyor.
+  Genel bakış: Schaerf (1999); Burke ve Petrovic (2002). Karşılaştırmalı kıyas: İkinci Uluslararası
+  Ders Programı Yarışması, ITC 2007 (McCollum vd., 2010). Bu çalışmalarda kısıtlar biçimsel olarak
+  verilir; doğal dilden kısıt çıkarma konuları değildir.
+- **Kısıt programlama ve çelişki açıklama.** CP-SAT, OR-Tools'un SAT tabanlı kısıt çözücüsü
+  (Perron ve Furnon, OR-Tools). Çözümsüz bir kısıt kümesinde en küçük çelişen alt kümeyi silme
+  yöntemiyle bulmak: Chinneck ve Dravnieks (1991). Tercihli açıklama: Junker (2004, QuickXplain).
+- **LLM ile optimizasyon modelleme.** Doğal dil tanımından optimizasyon modeli kurma: NL4Opt
+  yarışması (Ramamonjison vd., 2023), OptiMUS (AhmadiTeshnizi vd., 2024), Chain-of-Experts (Xiao vd.,
+  2024). Doğal dilden kısıt modeline: Tsouros vd. (2023). Bu çalışmalarda LLM çoğunlukla modelin
+  kendisini (kod ya da matematiksel model) yazar.
+- **LLM'lerin planlama sınırları.** LLM'ler tek başına planlama ve kısıt sağlamada zayıf: PlanBench
+  (Valmeekam vd., 2023), TravelPlanner (Xie vd., 2024). LLM'i dış bir doğrulayıcıyla birlikte
+  kullanma önerisi: LLM-Modulo (Kambhampati vd., 2024).
+- **Yapılandırılmış çıktı.** JSON şemasıyla kısıtlı üretim (Willard ve Louf, 2023). Bu çalışmada
+  Ollama'nın şema destekli çıktısı kullanıldı.
+
+**Bu çalışmanın yeri.** LLM model ya da kod yazmıyor; sabit bir şemaya uygun koşul listesi üretiyor.
+Bu sayede her koşul tek tek doğrulanabiliyor ve altın etiketle karşılaştırılabiliyor. Problem Türkçe
+ve ders programına özgü; yerel, küçük modellerle (2B–12B) çalışılıyor. Çelişki açıklaması ve sadece
+LLM kıyası aynı denetleyiciyle ölçülüyor.
+
+## 3. Yöntem
+
+Kaynak: [MIMARI.md](MIMARI.md), [KOSUL_SEMASI.md](KOSUL_SEMASI.md), `planlayici/cozucu/cpsat.py`.
+
+### 3.1 Mimari
+
+```mermaid
+flowchart TD
+    I["Türkçe istekler"] --> A["Ayrıştırıcı ajan (LLM)<br/>istek + bölüm verisi → koşul JSON'ı"]
+    A --> D{"Doğrulayıcı<br/>şema · referans · LLM öz-kontrolü"}
+    D -- "hata: geri bildirimle yeniden (en çok 3 deneme)" --> A
+    D -- "geçerli koşullar" --> C["CP-SAT çözücü (LLM yok)<br/>temel kurallar + zorunlu koşullar kesin<br/>tercihler ağırlıklı ceza"]
+    C -- "çözüm var" --> P["Haftalık program"]
+    C -- "çözüm yok" --> K["Çelişki tespiti<br/>en küçük zorunlu koşul kümesi"]
+    K --> U["Uzlaştırıcı ajan (LLM)<br/>Türkçe açıklama + öneriler"]
+    I -.-> S["Kıyas: sadece LLM<br/>programın tamamını tek çağrıda yazar"]
+    P --> V["Bağımsız denetleyici"]
+    S --> V
+```
+
+Şekil 1. Zincir ve kıyas yöntemi. İki yöntemin programı da çözücüden bağımsız aynı denetleyiciyle
+ölçülür.
+
+### 3.2 Koşul şeması
+
+| Tip | Anlamı | Örnek istek |
+|---|---|---|
+| `zaman_yasak` | Hedefin hiçbir dersi bu dilimlere konmaz | "Ahmet Hoca cuma günleri gelemiyor." |
+| `zaman_zorunlu` | Hedefin tüm dersleri yalnızca bu dilimlerde olur | "2. sınıfların dersleri mümkünse sabah olsun." |
+| `ders_blok` | Dersin işlendiği her gün tam N saat art arda | "Algoritma Analizi ikişer saat blok halinde işlensin." |
+| `ders_derslik` | Dersin tüm saatleri bu derslikte | "Matematik I Amfi'de yapılsın." |
+| `gunluk_max_saat` | Hoca ya da grubun bir günde en çok N saat dersi | "Ayşe Hoca günde en fazla 4 saat ders versin." |
+| `bos_gun` | Hoca ya da grubun en az bir günü tamamen boş | "3. sınıfların bir günü boş olsun." |
+| `ayni_gun_olmasin` | Listelenen derslerin hiçbir ikisi aynı gün olmaz | "Matematik I ile Fizik I aynı gün olmasın." |
+
+- Her koşul **zorunlu** (sağlanmazsa çözüm yok) ya da **tercih** (1–10 ağırlıklı ceza).
+- Hedef hoca ya da grupsa koşul onun bütün derslerine uygulanır.
+- Kanonik yazım kuralları ("sabah" = 9–12, "3'ten sonra" = 15–16 ...) aynı anlamın hep aynı JSON'la
+  yazılmasını sağlar; yorumlama doğruluğu buna göre ölçülür.
+
+### 3.3 Ajanlar
+
+- **Ayrıştırıcı.** İstek ve bölüm verisinin özetini (kimlik ↔ ad eşlemesi) alır, şemaya uygun JSON
+  üretir. Az örnekli (few-shot) istem; örnekler deney setlerinden alınmaz (testle denetleniyor).
+- **Doğrulayıcı.** Üç denetim: pydantic şeması, referanslar (olmayan hoca, bölünemeyen blok, türü
+  uymayan derslik), isteğe bağlı LLM öz-kontrolü (koşul isteğin anlamını karşılıyor mu). Hata varsa
+  ayrıştırıcıya geri bildirimle döner, en çok 3 deneme.
+- **Uzlaştırıcı.** Çözüm yoksa çelişen koşulları alır, Türkçe açıklama ve uzlaşma önerileri yazar.
+  LLM cevap veremezse kural tabanlı yedek açıklama kullanılır.
+- Çerçeve (LangChain vb.) yok; zincir `boru_hatti.py`'de düz Python. LLM tek bir arayüzün arkasında
+  (`mock` ya da OpenAI uyumlu sunucu, ör. Ollama).
+
+### 3.4 CP-SAT modeli
+
+- Değişkenler: `x[ders, gün, saat, derslik]` ikili; `y[ders, gün, saat]` = derslikler üzerinden toplam.
+- Temel kurallar kesin kısıt: hoca, derslik ve grup başına bir dilimde en çok bir ders; derslik türü
+  ve kapasitesi uygun; her ders haftalık saatini tam alır.
+- Her kullanıcı koşulu için bir `e_i` değişkeni: koşulun kısıtları yalnızca `e_i` doğruysa geçerli.
+  Zorunlu koşulda `e_i = 1`; tercihte amaç fonksiyonu sağlanmayan tercihlerin ağırlıklarını enazlar.
+- Tek işçi ve sabit tohumla deterministik; süre sınırı 30 sn.
+- **Çelişki tespiti.** Çözüm yoksa önce koşulsuz model denenir (koşulsuz da çözüm yoksa sorun bölüm
+  verisindedir). Sonra silme yöntemi: zorunlu koşullar tek tek çıkarılır; çıkarınca çözüm bulunuyorsa
+  koşul kümeye geri konur. Kalan küme en küçüktür (herhangi biri kaldırılırsa çözüm var).
+- **Program kalitesi (isteğe bağlı).** Çözüm bulunduktan sonra ikinci bir çözümde aynı dersi aynı
+  derslikte ve toplu saatlerde işlemeye çalışır. Amaç `M × tercih cezası + kalite cezası`; kalite hiçbir
+  tercihin önüne geçmez. Bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md). Faz 3 ve 4 ölçümleri bu aşama
+  olmadan yapıldı.
+
+### 3.5 Kıyas yöntemi: sadece LLM
+
+Bölüm verisi, derslik tür ve kapasiteleri, temel kurallar ve istekler tek bir isteme konur; LLM
+programın tamamını JSON olarak yazar. "Çözüm yok" deme seçeneği vardır (`cozum_var=false` ve
+açıklama). Tek deneme, geri besleme yok.
+
+## 4. Deney düzeni
+
+### 4.1 Bölüm verileri
+
+| | Bölüm 1 | Bölüm 2 |
+|---|---|---|
+| Bölüm | Bilgisayar Mühendisliği (örnek) | Elektrik-Elektronik Mühendisliği |
+| Hoca / derslik / grup | 6 / 4 (1 lab) / 3 | 8 / 5 (2 lab) / 4 |
+| Ders (lab dersi) | 14 (3) | 18 (4) |
+| Haftalık ders saati | 40 | 50 |
+
+İkisi de kurgusal; kişiler gerçek değil. Bölüm 2'nin kimlikleri bölüm 1'le hiç çakışmıyor.
+
+### 4.2 Setler
+
+| Set | Boyut | Kullanım |
+|---|---|---|
+| Geliştirme seti | 40 istek (16 kolay, 14 orta, 10 zor) | İstemler yalnızca bu sette ayarlandı |
+| Test seti | 40 istek, aynı dağılım | İstemler bitince ölçüldü; Faz 3'te tekrarlandı |
+| Senaryo seti | 8 senaryo (4 çözülebilir, 4 çözülemez) | Faz 3 |
+| Yorumlama seti 2 | 20 istek (bölüm 2) | Faz 4, genelleme |
+| Senaryo seti 2 | 6 senaryo (3 + 3, bölüm 2) | Faz 4, genelleme |
+
+- Her istek için altın koşul listesi, her senaryo için beklenen sonuç ve çelişki kümesi var. Senaryo
+  etiketleri çözücüyle sınandı (altın koşullarla çözülebilirde çözüm var, çözülemezde yok ve küme
+  beklenenle aynı).
+- Sızıntı denetimi: istemlerde hiçbir set cümlesinin dört kelimelik bir parçası geçmiyor; yeni setlerin
+  geliştirme setine benzerliği 0,8'in altında (testlerle denetleniyor).
+
+### 4.3 Ölçütler
+
+| Ölçüt | Tanım |
+|---|---|
+| Yorumlama tam eşleşme (ana) | Üretilen koşul listesi altın listeyle kanonik olarak aynı |
+| Mikro F1 | Koşul düzeyinde kesinlik ve duyarlılık |
+| Anlamsal tam eşleşme (ikincil) | Koşulların çözücüye getirdiği kısıt aynı ([ANLAMSAL_METRIK.md](ANLAMSAL_METRIK.md)) |
+| Tam uyumlu program | Çözülebilir senaryoda temel kurallar ve bütün zorunlu altın koşullar sağlanıyor |
+| Çözülemezde program verme | Çözülemez senaryoda yine de program üretmek (düşük iyi) |
+| Doğru çelişki kümesi | Bildirilen çelişen koşullar beklenen kümeyle aynı |
+| Süre, LLM çağrısı | Senaryo ya da istek başına |
+
+Programlar çözücüden bağımsız bir denetleyiciyle ölçülür; çözücü kendini notlamaz.
+
+### 4.4 Modeller ve ayarlar
+
+- Ollama 0.40.21, RTX 5070 Ti 16 GB; sıcaklık 0, bağlam 8192, düşünme kapalı, JSON şeması zorunlu.
+- Faz 3: qwen3.5:9b. Faz 4: ayrıca qwen3.5:2b, qwen3.5:4b ve gemma4:12b. İstemler yalnızca qwen3.5:9b
+  ile ayarlandı.
+
+### 4.5 Protokol
+
+- Her deneyin ayarları, kuralları ve beklentileri ölçümden önce yazılıp commit'lendi
+  ([ANA_DENEY.md](ANA_DENEY.md), [GENELLEME.md](GENELLEME.md)); sonuçlar belgelerin sonuna eklendi.
+- Her ölçüm 3 tekrar; ortalama ± örneklem standart sapması. Hiçbir koşu atılmadı.
+- Her sonuç dosyası model, istem sürümü, git commit'i ve çalışma ağacında değişiklik olup olmadığını
+  kaydeder.
+
+## 5. Sonuçlar
+
+### 5.1 İstem geliştirme (Faz 2)
+
+Kaynak: [YEREL_LLM.md](YEREL_LLM.md#denenen-modeller). qwen3.5:9b, test seti (40 istek), tam eşleşme:
+
+| İstem | Düşünme kapalı, öz-kontrol kapalı | Düşünme kapalı, öz-kontrol açık | Düşünme açık, öz-kontrol açık |
+|---|---|---|---|
+| v0 | 36/40 | 36/40 | 39/40 |
+| v2 | 38/40 | 39/40 | 37/40 |
+
+- Düşünme açıkken örnek başına ~50 sn, kapalıyken 1,2 sn. Ana deneyde düşünme kapalı kullanıldı.
+- Tek koşuluk ölçümler; Faz 3'teki tekrarlarda açık ayarın 39'u tekrarlanmadı (37, 38, 38).
+
+### 5.2 Ana deney: zincir ve sadece LLM (Faz 3)
+
+Kaynak: [ANA_DENEY.md](ANA_DENEY.md#sonuçlar). qwen3.5:9b, 3 tekrar, ortalama ± sapma:
+
+| Ölçüt | Zincir, öz-kontrol kapalı | Zincir, öz-kontrol açık | Sadece LLM | Altın (üst sınır) |
+|---|---|---|---|---|
+| Yorumlama tam eşleşme (test seti) | 0.95 ± 0.00 | 0.94 ± 0.01 | – | – |
+| Tam uyumlu program (çözülebilir) | 0.75 ± 0.00 | 1.00 ± 0.00 | 0.00 ± 0.00 | 1.00 ± 0.00 |
+| Çözülemezde yine de program verme | 0.00 ± 0.00 | 0.00 ± 0.00 | 0.50 ± 0.00 | 0.00 ± 0.00 |
+| Doğru çelişki kümesi | 1.00 ± 0.00 | 1.00 ± 0.00 | – | 1.00 ± 0.00 |
+| Süre (sn / senaryo) | 6.0 ± 1.7 | 16.4 ± 1.9 | 23.6 ± 0.2 | 0.2 ± 0.0 |
+| LLM çağrısı / senaryo | 3.9 ± 0.0 | 10.5 ± 0.5 | 1.0 ± 0.0 | – |
+
+```mermaid
+xychart-beta
+    title "Çözülebilir senaryolarda tam uyumlu program oranı (Faz 3)"
+    x-axis ["Zincir, öz-kontrol kapalı", "Zincir, öz-kontrol açık", "Sadece LLM", "Altın"]
+    y-axis "Oran" 0 --> 1
+    bar [0.75, 1.00, 0.00, 1.00]
+```
+
+Şekil 2. 4 çözülebilir senaryo × 3 tekrar.
+
+Bulgular:
+
+1. **Sadece LLM'in verdiği 18 programın hiçbiri geçerli değil.** Saatler eksik ya da fazla; hoca,
+   sınıf ve derslik çakışıyor. Zincirin 24 programının hepsi temel kurallara uydu (çözücü garanti
+   ediyor).
+2. **Çözülemez senaryoların hepsinde zincir "çözüm yok" dedi ve çelişen koşulları doğru buldu.** Sadece
+   LLM dört çözülemez senaryonun ikisinde çakışmalı program uydurdu.
+3. **Öz-kontrol tek bir senaryoda fark yarattı (S5).** Öz-kontrolsüz zincir "Elif Hoca perşembe
+   öğleden sonra gelemiyor" isteğini yanlış saat aralığıyla çıkardı. Öz-kontrol bunu düzeltti ama
+   çağrı sayısını 2,7 katına, süreyi 2,7 katına çıkardı ve yanlış alarm da verdi. Bu sette bir senaryo
+   oranın 0,25'i.
+4. **Sıcaklık 0'da öz-kontrolsüz zincir ve sadece LLM üç tekrarda birebir aynı sonucu verdi.**
+
+Rapor için örnekler (ayrıntısı ANA_DENEY.md'de):
+
+- **S7, sadece LLM:** 40 ders saati yerine 65 atama, 53 temel kural ihlali. Ayşe Hoca pazartesi,
+  salı ve çarşamba 11:00'de aynı anda iki derste. Zincir aynı senaryoda üç tekrarda da tam uyumlu
+  program verdi.
+- **S4, uzlaştırıcı:** "Matematik I 4 saatlik tek blok olsun" ve "1. sınıf günde en fazla 3 saat ders
+  görsün" birlikte sağlanamıyor. Zincir çelişen çifti doğru buldu; açıklama "4 saatlik bir ders bloğu,
+  günlük maksimum 3 saat limitini aşar" diyor ve dersi 2 + 2 saate bölmeyi öneriyor.
+- Şekil önerisi: `python -m planlayici.demo --senaryo S4 --altin --ac` ve
+  `python -m planlayici.demo --senaryo S7 --kiyas --ac` sayfalarının ekran görüntüleri. Canlı koşuda
+  sadece LLM'in sayıları modele ve koşuya göre değişiyor ([SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)).
+
+### 5.3 Genelleme: ikinci bölüm (Faz 4)
+
+Kaynak: [GENELLEME.md](GENELLEME.md#sonuçlar). qwen3.5:9b, 3 tekrar; bölüm 1'in sayıları Faz 3'ten.
+"Kapalı / açık" öz-kontrolün iki ayarı.
+
+| Ölçüt | Bölüm 1 | Bölüm 2 |
+|---|---|---|
+| Yorumlama tam eşleşme, kapalı / açık | 0.95 / 0.94 | 0.55 / 0.62 |
+| Tam uyumlu program, zincir kapalı / açık | 0.75 / 1.00 | 1.00 / 1.00 |
+| Doğru çelişki kümesi, zincir kapalı / açık | 1.00 / 1.00 | 0.67 / 0.67 |
+| Tam uyumlu program, sadece LLM | 0.00 | 0.00 |
+| Çözülemezde yine de program verme, sadece LLM | 0.50 | 0.67 |
+
+1. **Yorumlama ikinci bölümde belirgin düştü; düşüşün çoğu tek bir hatadan.** Model bölüm 2'nin
+   kimliklerini başı kırpılmış yazdı (EH7 yerine H7). Doğrulayıcı "hoca 'H7' bölümde yok" diye geri
+   bildirim verdi ama model üç denemede de düzeltmedi; 20 isteğin 5'i boş kaldı. Bu analiz ölçümden
+   sonra yapıldı, protokolde yoktu. Olası neden istem örneklerinin bölüm 1'in kimliklerini kullanması;
+   sınanmadı. Geliştirme seti tek bölümden olduğu için bu zaaf istem ayarında görünmedi.
+2. **Senaryo sonuçları bu düşüşü göstermiyor.** Senaryolarda atılan iki koşuldan biri çelişkiyle
+   ilgisizdi, öbürünü çözücünün programı şans eseri sağladı. Bölüm 2 için yorumlama sonucu daha doğru
+   bir gösterge.
+3. **Önceden yazılan dört beklenti:**
+   - bölüm 2'de yorumlamanın düşmesi: tuttu, beklenenden büyük;
+   - zincirin programlarının geçerli olması: tuttu; tam uyum ve çelişki kümesinin yorumlamayla birlikte
+     düşmesi: kısmen;
+   - sadece LLM'in bölüm 2'de de geçerli program verememesi: tuttu;
+   - model küçüldükçe yorumlamanın düşmesi: kısmen (bölüm 2'de 4b, 9b'yi geçti).
+
+### 5.4 Model kıyası (Faz 4)
+
+Kaynak: [GENELLEME.md](GENELLEME.md#sonuçlar). Aynı istemler (qwen3.5:9b ile ayarlandı), 3 tekrar.
+Değerler öz-kontrol kapalıyken; açıkken farklıysa parantez içinde. B1 / B2: bölüm 1 / bölüm 2.
+
+| Ölçüt | qwen3.5:2b | qwen3.5:4b | qwen3.5:9b | gemma4:12b |
+|---|---|---|---|---|
+| Yorumlama tam eşleşme, B1 | 0.42 | 0.90 (0.82) | 0.95 (0.94) | 0.97 |
+| Yorumlama tam eşleşme, B2 | 0.25 | 0.90 (0.78) | 0.55 (0.62) | 0.95 |
+| Tam uyumlu program, B1 / B2 | 0.25 / 0.67 | 1.00 / 1.00 (0.83 / 1.00) | 0.75 / 1.00 (1.00 / 1.00) | 1.00 / 1.00 |
+| Doğru çelişki kümesi, B1 / B2 | 0.00 / 0.00 | 1.00 / 1.00 (0.75 / 0.56) | 1.00 / 0.67 | 1.00 / 1.00 |
+| Zincir çözülemezde program verdi, B1 / B2 (düşük iyi) | 0.75 / 1.00 | 0.00 / 0.00 (0.00 / 0.22) | 0.00 / 0.00 | 0.00 / 0.00 |
+| Sadece LLM: geçerli / verilen program | 0 / 36 | 0 / 42 | 0 / 33 | 0 / 30 |
+| Süre, zincir (sn / senaryo), B1 / B2 | 5.3 / 2.8 | 3.8 / 4.3 (19.9 / 16.9) | 6.0 / 7.0 (16.4 / 17.9) | 3.7 / 3.9 (5.5 / 6.3) |
+
+```mermaid
+xychart-beta
+    title "Yorumlama tam eşleşme, öz-kontrol kapalı (Faz 4)"
+    x-axis ["2b B1", "2b B2", "4b B1", "4b B2", "9b B1", "9b B2", "gemma B1", "gemma B2"]
+    y-axis "Oran" 0 --> 1
+    bar [0.42, 0.25, 0.90, 0.90, 0.95, 0.55, 0.97, 0.95]
+```
+
+Şekil 3. Bölüm 1'de 40, bölüm 2'de 20 istek; üç tekrarda da aynı.
+
+Bulgular:
+
+1. **gemma4:12b iki bölümde de en iyisi**, istemler onunla ayarlanmadığı halde. Tek hatası iki sette
+   de aynı izin cümlesi ("... sabaha konmasa da olur"). Bu cümleyi dört model de yanlış çıkardı; etiketi
+   ekipçe gözden geçirilmeli. Öz-kontrol gemma4:12b'de hiçbir isteği reddetmedi.
+2. **Model boyutu tek başına belirleyici değil.** 2b her yerde en düşük; ama bölüm 2'de 4b 9b'yi geçti.
+   Kimlik kırpma 9b'ye (ve 2b'ye) özgü; 4b ve gemma4:12b'de hiç görülmedi.
+3. **Kötü yorumlamada zincirin güvencesi daralıyor.** 2b ile zincirin programları temel kurallara uyuyor
+   ama çelişkiler kaçıyor: zincir çözülemez senaryolarda da program verdi, çelişki kümesi hiç doğru
+   çıkmadı. Programların altın zorunlu koşullara uyumu ortalama 0,77–0,78 (öteki modellerde 0,90–1,00).
+4. **Öz-kontrolün etkisi modele bağlı.** 9b'de küçük kazanç, 4b'de zarar, gemma4:12b ve 2b'de etki yok.
+   4b'nin öz-kontrolü bölüm 1'de isteklerin %78'ini üç denemenin sonuna kadar reddetti; her redden sonra
+   model istekte olmayan koşullar ekledi.
+5. **Sadece LLM hiçbir modelde geçerli program vermedi** (141 programın hiçbiri). gemma4:12b bütün
+   saatleri yerleştirdi ama program başına 5–6 temel kural ihlali yaptı (çoğu uygun olmayan derslik ve
+   derslik çakışması); qwen modellerinin programları eksik.
+
+### 5.5 Program kalitesi
+
+Kaynak: [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md). LLM'siz, altın koşullarla 29 çözülebilir vaka
+(iki bölüm; senaryolar ve rastgele koşul kümeleri):
+
+| | Kalite aşaması kapalı | Açık (15 sn sınır) |
+|---|---|---|
+| Kalite cezası (program başına) | 34–59 | 27 vakada 0, 2 vakada 1 |
+| Tercih cezası | 0 | 0 |
+| Süre (vaka başına) | 0,1 sn | ortalama 0,6–2,2 sn, en çok 5,5 sn |
+
+Yan etki: sınıfların gün içindeki boşlukları azaldı ama 5 vakada bir sınıfın bir günü 7 saate çıktı
+(kapalıyken en çok 6). Ceza ağırlıkları keyfî ve süre sınırı senaryo vakalarına bakılarak seçildi.
+
+### 5.6 Anlamsal ölçüt
+
+Kaynak: [ANLAMSAL_METRIK.md](ANLAMSAL_METRIK.md). Faz 3'te kanonik ve anlamsal tam eşleşme neredeyse
+aynı: öz-kontrol kapalı 0.95 / 0.95, açık 0.94 / 0.95. Fark yalnızca Y34'ün bir koşusunda (bütün gün
+`null` yerine 9–16 tek tek yazılmış). Faz 4'te de iki ölçüt yalnızca iki satırda ayrılıyor: 2b'de
+Y20 (0.42 → 0.45) ve 4b öz-kontrol açıkken EY11'in bir koşusu (0.78 → 0.80). Kanonik doğru olup anlamca
+yanlış çıkan örnek yok ve modellerin sıralaması değişmiyor: Faz 4'teki farklar gösterimden değil, anlam
+hatalarından geliyor.
+
+## 6. Tartışma ve sınırlılıklar
+
+- **Küçük setler.** Faz 3'te tek bir senaryo oranı 0,25, Faz 4'ün ikinci senaryo setinde 0,33
+  değiştiriyor. ± değerleri yalnızca tekrarlar arası oynamayı gösteriyor; senaryo seçiminden gelen
+  belirsizlik çok daha büyük.
+- **Etiketler bağımsız değil.** Setleri ve altın etiketleri ekip yazdı; ikinci bölümün verisini ve
+  setlerini istemleri ayarlayan araç (Claude Code) yazdı ve ekipten biri henüz gözden geçirmedi.
+  Etiketler çözücüyle sınanıyor ama istek ile koşulun anlamca örtüşmesini ancak bir insan denetler.
+- **Paralel biçimler.** Senaryo seti 2 ilk senaryo setinin paralel biçimi; bölüm 2'deki fark çoğunlukla
+  yeni veriden geliyor, yeni cümle kalıplarına genelleme kısmen ölçülüyor.
+- **İstemler tek modelle ayarlandı** (qwen3.5:9b). Diğer modellerin sonuçları "bu istemlerle" diye
+  okunmalı.
+- **İstemler ilk bölüme bağımlı çıktı.** qwen3.5:9b ikinci bölümün kimliklerini kırptı (sonradan yapılan
+  analiz). Geliştirme seti tek bölümden olduğu için bu zaaf istem ayarında görünmedi; yeni bir bölüm
+  için ayrı bir geliştirme seti gerekir.
+- **Zincirin güvencesi yalnızca anlaşılan koşullar için.** Atılan ya da yanlış çıkarılan koşul programda
+  gözetilmez. Atılan koşul uyarı olarak bildirilir ama program yine kurulur; zayıf bir modelle (2b)
+  çelişkiler de kaçar.
+- **Kanonik eşleşme katı.** Aynı anlamın başka yazılışını hata sayıyor. Anlamsal ölçüt bunun için
+  eklendi ama Faz 3'ten sonra tanımlandı (Faz 4 ölçümü sürerken sabitlendi, sonuçlara göre
+  değiştirilmedi).
+- **Kıyas yöntemi tek deneme.** Sadece LLM'e ihlaller geri beslenmedi; zincirin doğrulayıcısı ise 3
+  denemeye kadar düzeltiyor. LLM'e CP-SAT kodu yazdırmak gibi daha güçlü kıyaslar denenmedi.
+- **Uzlaştırıcının açıklamaları ölçülmedi.** Okuyarak bakınca bazıları yanlış: S1'de asıl hesap
+  (2 gün × 4 saat = 8 < 9 saat) kurulmuyor, S2'de ilk öneri çelişkiyi çözmüyor. Raporda doğrulanmış
+  gibi sunulmamalı.
+- **Ölçek.** İki bölüm de küçük (40 ve 50 ders saati) ve kurgusal; gerçek bir fakültenin yüzlerce
+  dersi denenmedi. Süreler tek bir makinede ölçüldü.
+- **Koşul şeması sınırlı.** 7 tip; öğle arası, hocanın günlük yükü, seçmeli derslerin çakışmaması gibi
+  istekler ifade edilemiyor. Şemaya uymayan istek ya yanlış koşula çevriliyor ya da hiç çevrilmiyor.
+
+## 7. Sonuç ve gelecek çalışmalar
+
+LLM'i yalnızca dili koşula çevirmek için kullanıp programı bir kısıt çözücüye bırakmak, bu ölçekte,
+geçerli program üretmeyi yorumlama doğruluğuna indirgiyor: koşullar doğru çıkarsa program hem geçerli
+hem isteklere uygun; çözüm yoksa çelişki kesin olarak bulunuyor. Aynı model programı kendisi yazınca
+geçerli program veremedi. Bu üstünlük ikinci bir bölümde ve dört modelde de sürdü; ama isteklerin doğru
+uygulanması, modele ve bölüme göre çok değişen yorumlama doğruluğuna bağlı kaldı (0,25–0,97). Bu
+istemlerle en iyi sonucu gemma4:12b verdi; sıralama model boyutuyla açıklanamıyor (ikinci bölümde 4b,
+9b'yi geçti).
+
+Gelecek çalışmalar:
+
+- Gerçek bölüm verisi ve kullanıcılarla (bölüm sekreteri, hocalar) deneme
+- Yeni koşul tipleri: öğle arası, hocanın günlük yükü, ders sırası, seçmeli ders grupları
+- Uzlaştırıcının açıklamalarını insan değerlendirmesiyle ölçmek; önerileri çözücüyle sınamak
+  (öneri uygulanınca çözüm çıkıyor mu?)
+- Daha güçlü kıyaslar: geri beslemeli sadece LLM, LLM'in CP-SAT modeli yazması
+- Ad → kimlik eşlemesini LLM'e bırakmamak (kodla eşlemek ya da doğrulayıcının geri bildiriminde en yakın
+  kimliği önermek); Faz 4'teki kimlik kırpmasına karşı. Her model için ayrı istem ayarı ve düşünmenin
+  etkisi de ölçülmedi.
+- Etkileşimli arayüz: mevcut programı bozmadan yeni istekle yeniden planlama
+
+## Ekler
+
+### A. Tekrarlamak için
+
+```bash
+pytest                                                                     # 123 test
+python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
+python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
+python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10  # program kalitesi
+python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4             # anlamsal ölçüt
+python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4    # atılan koşullar (Faz 4)
+python -m planlayici.demo --senaryo S4 --altin --ac                        # demo sayfası
+```
+
+Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe ayrıca iletilir.
+
+### B. Aday kaynakça (doğrulanmadı)
+
+- AhmadiTeshnizi, A., Gao, W., Udell, M. (2024). OptiMUS: Scalable optimization modeling with (MI)LP
+  solvers and large language models. ICML.
+- Burke, E. K., Petrovic, S. (2002). Recent research directions in automated timetabling. European
+  Journal of Operational Research, 140(2), 266–280.
+- Chinneck, J. W., Dravnieks, E. W. (1991). Locating minimal infeasible constraint sets in linear
+  programs. ORSA Journal on Computing, 3(2), 157–168.
+- Junker, U. (2004). QuickXplain: Preferred explanations and relaxations for over-constrained
+  problems. AAAI.
+- Kambhampati, S. vd. (2024). Position: LLMs can't plan, but can help planning in LLM-Modulo
+  frameworks. ICML.
+- McCollum, B. vd. (2010). Setting the research agenda in automated timetabling: The second
+  international timetabling competition. INFORMS Journal on Computing, 22(1), 120–130.
+- Perron, L., Furnon, V. OR-Tools. Google. https://developers.google.com/optimization/
+- Ramamonjison, R. vd. (2023). NL4Opt competition: Formulating optimization problems based on their
+  natural language descriptions. NeurIPS 2022 Competition Track, PMLR.
+- Schaerf, A. (1999). A survey of automated timetabling. Artificial Intelligence Review, 13(2), 87–127.
+- Tsouros, D., Verhaeghe, H., Kadıoğlu, S., Guns, T. (2023). Holy Grail 2.0: From natural language to
+  constraint models. arXiv:2308.01589.
+- Valmeekam, K. vd. (2023). PlanBench: An extensible benchmark for evaluating large language models on
+  planning and reasoning about change. NeurIPS Datasets and Benchmarks.
+- Willard, B. T., Louf, R. (2023). Efficient guided generation for large language models.
+  arXiv:2307.09702.
+- Xiao, Z. vd. (2024). Chain-of-Experts: When LLMs meet complex operations research problems. ICLR.
+- Xie, J. vd. (2024). TravelPlanner: A benchmark for real-world planning with language agents. ICML.
+- [EKİP] Kullanılan modellerin (Qwen3.5, Gemma 4) model kartları ve Ollama.
