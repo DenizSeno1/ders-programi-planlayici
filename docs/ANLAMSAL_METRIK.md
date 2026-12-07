@@ -63,3 +63,23 @@ Kanonik olarak doğru olup anlamca yanlış çıkan örnek yok. Faz 3'teki iki k
 anlamca da hata: Y21'de "3'ten sonra" 14–16 diye çıkarılıyor (altın 15–16); Y33'te fazladan bir
 tercih koşulu üretiliyor. Yani Faz 3'te gösterim farkı yalnızca Y34'ün bir koşusundaydı; anlamsal ölçüt
 sonuçları neredeyse değiştirmiyor.
+
+## Faz 4'e uygulanması
+
+`python -m planlayici.degerlendirme.anlamsal --etiket faz4` (iki bölüm, üç yeni model ve bölüm 2'de
+qwen3.5:9b; 3'er koşu). Tanım Faz 4 ölçümü sürerken commit'lendi (`d8e3ca2`) ve sonuçlar geldikten
+sonra değiştirilmedi. Kanonik ve anlamsal oranın farklı çıktığı satırlar yalnızca şunlar:
+
+| Set | Model | Öz-kontrol | Kanonik tam eşleşme | Anlamsal tam eşleşme | Yalnızca anlamca doğru |
+|---|---|---|---|---|---|
+| yorumlama | qwen3.5:2b | kapalı ve açık | 0.42 ± 0.00 | 0.45 ± 0.00 | Y20 (3 koşunun 3'ünde) |
+| yorumlama2 | qwen3.5:4b | açık | 0.78 ± 0.06 | 0.80 ± 0.05 | EY11 (3 koşunun 1'inde) |
+
+- Y20 ("Fizik dersi mümkünse öğleden sonra olmasın"): 2b "sabah olsun" diye yazıyor (`zaman_zorunlu`
+  9–12, tercih). Anlamca aynı; tercih olduğu için ceza yapısı farklı olabilir (yukarıda, Sınırlar).
+- EY11 ("mümkünse sabah olmasın"): 4b üç koşuda üç farklı koşul yazdı. Yalnızca biri ("öğleden sonra
+  olsun") anlamca doğru; öteki ikisi isteğin tersi.
+
+Öteki bütün satırlarda iki oran aynı. Kanonik doğru olup anlamca yanlış çıkan örnek yine yok.
+Modellerin sıralaması anlamsal ölçütle de değişmiyor: Faz 4'teki farklar gösterimden değil, anlam
+hatalarından geliyor (ayrıntı: [GENELLEME.md](GENELLEME.md#sonuçlar)).
