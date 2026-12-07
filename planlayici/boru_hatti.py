@@ -62,11 +62,15 @@ def planla(
     llm_kontrol: bool = True,
     max_deneme: int = 3,
     zaman_siniri_sn: float = 30.0,
+    kalite: bool = False,
+    kalite_siniri_sn: float = 15.0,
 ) -> PlanlamaSonucu:
     kosullar, yorumlar, uyarilar = isteklerden_kosullar(
         istekler, bolum, istemci, llm_kontrol=llm_kontrol, max_deneme=max_deneme
     )
-    cozum = coz(bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn)
+    cozum = coz(
+        bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, kalite_siniri_sn=kalite_siniri_sn
+    )
     uzlasma = None
     if cozum.durum == "cozumsuz":
         uzlasma = Uzlastirici(istemci, bolum).oner(

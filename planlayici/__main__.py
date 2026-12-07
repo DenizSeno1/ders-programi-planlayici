@@ -2,6 +2,7 @@
 
     python -m planlayici "Ahmet Hoca cuma gelemiyor" "2. sınıflar mümkünse sabah olsun"
     python -m planlayici --kosullar ornek_kosullar.json     # LLM'siz: koşullar doğrudan JSON
+    python -m planlayici --kalite "..."                     # program kalitesini de iyileştir
 
 LLM ayarı .env'den okunur (bkz. docs/YEREL_LLM.md). Mock modda LLM boş koşul döndürür.
 """
@@ -30,13 +31,21 @@ def main() -> None:
     ap.add_argument("--kosullar", help="LLM yerine doğrudan koşul JSON dosyası")
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--zaman-siniri", type=float, default=30.0, help="çözücü süre sınırı (sn)")
+    ap.add_argument(
+        "--kalite", action="store_true",
+        help="çözümden sonra program kalitesini iyileştir (aynı derslik, toplu saatler; bkz. docs/PROGRAM_KALITESI.md)",
+    )
+    ap.add_argument("--kalite-siniri", type=float, default=15.0, help="kalite aşamasının süre sınırı (sn)")
     args = ap.parse_args()
 
     bolum = Bolum.yukle(args.veri)
 
     if args.kosullar:
         kosullar = kosullari_ayristir(Path(args.kosullar).read_text(encoding="utf-8"))
-        cozum = coz(bolum, kosullar, zaman_siniri_sn=args.zaman_siniri)
+        cozum = coz(
+            bolum, kosullar, zaman_siniri_sn=args.zaman_siniri, kalite=args.kalite,
+            kalite_siniri_sn=args.kalite_siniri,
+        )
         uzlasma, uyarilar = None, []
     else:
         from planlayici.boru_hatti import planla
@@ -48,6 +57,8 @@ def main() -> None:
             istemci_olustur(),
             llm_kontrol=not args.llm_kontrol_yok,
             zaman_siniri_sn=args.zaman_siniri,
+            kalite=args.kalite,
+            kalite_siniri_sn=args.kalite_siniri,
         )
         kosullar, cozum, uzlasma, uyarilar = sonuc.kosullar, sonuc.cozum, sonuc.uzlasma, sonuc.uyarilar
 
@@ -59,6 +70,8 @@ def main() -> None:
         print(f"  ! {u}")
 
     print(f"\nDurum: {cozum.durum}  ({cozum.sure_sn:.1f} sn)")
+    if cozum.kalite_cezasi is not None:
+        print(f"Kalite cezası: {cozum.kalite_cezasi} (derslik değişimi + parçalı gün + tek saatlik parça)")
     if cozum.program is not None:
         if cozum.saglanmayan_tercihler:
             print(f"Sağlanamayan tercihler: {cozum.saglanmayan_tercihler} (ceza {cozum.ceza})")

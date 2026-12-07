@@ -123,6 +123,8 @@ def main() -> None:
     ap.add_argument("--sinir", type=int, help="yalnızca ilk N örnek")
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--zaman-siniri", type=float, default=30.0, help="çözücü süre sınırı (sn)")
+    ap.add_argument("--kalite", action="store_true", help="çözücünün kalite aşamasını aç (zincir ve altın)")
+    ap.add_argument("--kalite-siniri", type=float, default=15.0, help="kalite aşamasının süre sınırı (sn)")
     ap.add_argument("--etiket", help="deneyi adlandırır (ör. istem-v2); dosya adına ve kayda girer")
     ap.add_argument(
         "--tekrar", type=int, default=1, help="aynı ölçümü N kez koşar; her koşu ayrı dosyaya yazılır"
@@ -168,14 +170,18 @@ def _olc_ve_kaydet(args: argparse.Namespace, bolum: Bolum, set_yolu: Path, tekra
             from planlayici.boru_hatti import planla
 
             def yontem(istekler):
-                s = planla(istekler, bolum, istemci, llm_kontrol=llm_kontrol, zaman_siniri_sn=args.zaman_siniri)
+                s = planla(
+                    istekler, bolum, istemci, llm_kontrol=llm_kontrol, zaman_siniri_sn=args.zaman_siniri,
+                    kalite=args.kalite, kalite_siniri_sn=args.kalite_siniri,
+                )
                 celisen = [s.kosullar[i] for i in s.cozum.celisen_kosullar]
                 return YontemCiktisi(
                     s.cozum.program,
                     s.kosullar,
                     celisen_kosullar=celisen,
                     aciklama=_uzlasma_metni(s.uzlasma),
-                    ek={"durum": s.durum, "uyarilar": s.uyarilar},
+                    ek={"durum": s.durum, "uyarilar": s.uyarilar}
+                    | ({"kalite_cezasi": s.cozum.kalite_cezasi} if args.kalite else {}),
                 )
 
         elif args.yontem == "sadece_llm":
@@ -198,9 +204,13 @@ def _olc_ve_kaydet(args: argparse.Namespace, bolum: Bolum, set_yolu: Path, tekra
 
             def yontem(istekler):
                 kosullar = altinlar[tuple(istekler)]
-                c = coz(bolum, kosullar, zaman_siniri_sn=args.zaman_siniri)
+                c = coz(
+                    bolum, kosullar, zaman_siniri_sn=args.zaman_siniri, kalite=args.kalite,
+                    kalite_siniri_sn=args.kalite_siniri,
+                )
                 celisen = [kosullar[i] for i in c.celisen_kosullar]
-                return YontemCiktisi(c.program, kosullar, celisen_kosullar=celisen, ek={"durum": c.durum})
+                ek = {"durum": c.durum} | ({"kalite_cezasi": c.kalite_cezasi} if args.kalite else {})
+                return YontemCiktisi(c.program, kosullar, celisen_kosullar=celisen, ek=ek)
 
         sonuc = degerlendir_senaryolar(set_yolu, bolum, yontem)
 

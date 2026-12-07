@@ -86,3 +86,7 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   doğrulayıcı yakalar.
 - **Çözücü deterministik.** Aynı koşullar için aynı sonuç alınır. Rastgelelik yalnızca LLM
   tarafındadır, o da deneylerde sıcaklık 0 ile sınırlanır.
+- **Program kalitesi isteğe bağlı ikinci aşama.** `--kalite` ile çözücü, çözümü bulduktan sonra
+  aynı dersi aynı derslikte ve toplu saatlerde işlemeye çalışır. Kalite hiçbir tercihin önüne
+  geçmez; süre deterministik zamanla sınırlı olduğu için sonuç yine tekrarlanabilir
+  (bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md)).

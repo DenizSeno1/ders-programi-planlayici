@@ -93,6 +93,9 @@ python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli --cikti faz3.m
 python -m planlayici.degerlendirme.rapor --etiket faz4 --tekrarli --bolum 2          # ikinci bölüm
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi           # modeller yan yana
 
+# Program kalitesi (aynı derslik, toplu saatler): çözücünün isteğe bağlı kalite aşaması, LLM'siz kıyas
+python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10
+
 # Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
 python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
 python -m planlayici.degerlendirme.hatalar sonuclar/X.json --ornekler
@@ -118,6 +121,7 @@ istem ayarı geliştirme setinde yapılır; test seti istemler bittiğinde bir k
 
 Ana deneyin (Faz 3) sabit ayarları, kuralları ve sonuçları: [docs/ANA_DENEY.md](docs/ANA_DENEY.md).
 Genelleme ve model kıyası (Faz 4): [docs/GENELLEME.md](docs/GENELLEME.md).
+Program kalitesi (isteğe bağlı kalite aşaması): [docs/PROGRAM_KALITESI.md](docs/PROGRAM_KALITESI.md).
 
 ## Klasör yapısı
 
@@ -146,4 +150,5 @@ docs/                  # rehber dokümanlar
 - [docs/YEREL_LLM.md](docs/YEREL_LLM.md): Ollama ile yerel LLM bağlama
 - [docs/ANA_DENEY.md](docs/ANA_DENEY.md): ana deney (Faz 3): bizim sistem vs sadece LLM
 - [docs/GENELLEME.md](docs/GENELLEME.md): genelleme (ikinci bölüm) ve model kıyası (Faz 4)
+- [docs/PROGRAM_KALITESI.md](docs/PROGRAM_KALITESI.md): çözücünün isteğe bağlı kalite aşaması (`--kalite`)
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni

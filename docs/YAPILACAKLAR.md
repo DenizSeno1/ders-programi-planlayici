@@ -108,7 +108,7 @@ python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst s
 
 - ~~Çelişki tespiti metriği~~: eklendi. Senaryo deneyinin özetinde `celiski_tespit_orani` ve
   `celiski_dogru_orani`; her senaryoda `celiski` alanı.
-- Program kalitesi: aynı dersin aynı derslikte ve toplu işlenmesi için çözücüye hafif tercih
-  cezaları.
+- ~~Program kalitesi~~: eklendi. Çözücünün isteğe bağlı kalite aşaması (`--kalite`): aynı derslik,
+  toplu saatler; tercihlerden sonra gelir. Bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md).
 - ~~Genelleme~~: eklendi. İkinci bölüm verisi (`veriler/ikinci_bolum.json`) ve setleri
   (`--set yorumlama2`, `--set senaryo2`); protokol ve model kıyası: [GENELLEME.md](GENELLEME.md).
