@@ -173,8 +173,16 @@ def sadece_llm_sistem_istemi(bolum: Bolum) -> str:
         "- Bir öğrenci grubunun aynı anda tek dersi olur.\n"
         "- Derslik türü (sinif/lab) derse uygun ve kapasitesi grubun öğrenci sayısından az olmamalı.\n"
         "- Her ders haftalık saatini tam alır: haftalık_saat kadar atama, her biri ayrı bir gün x saat dilimi.\n\n"
-        'Çıktı: SADECE JSON, {"atamalar": [{"ders_id": "...", "gun": "...", "saat": 9, "derslik_id": "..."}, ...]}. '
-        "Her atama bir dersin bir saatlik dilimidir. Açıklama yazma."
+        "İstekler:\n"
+        '- "mümkünse", "tercihen", "olursa iyi olur" gibi yumuşak istekler tercihtir; sağlayamasan da '
+        "program geçerlidir.\n"
+        '- Kesin istekler ("gelemiyor", "kesinlikle", "zorunda", "olmasın" gibi) temel kurallarla '
+        "birlikte HİÇBİR şekilde sağlanamıyorsa program uydurma: cozum_var=false ve atamalar=[] döndür, "
+        "aciklama alanına hangi isteklerin neden çeliştiğini bir iki cümleyle yaz.\n\n"
+        'Çıktı: SADECE JSON, {"cozum_var": true, "aciklama": "", "atamalar": [{"ders_id": "...", '
+        '"gun": "...", "saat": 9, "derslik_id": "..."}, ...]}. '
+        "Her atama bir dersin bir saatlik dilimidir. Çözüm varsa aciklama boş kalabilir. "
+        "JSON dışında metin yazma."
     )
 
 

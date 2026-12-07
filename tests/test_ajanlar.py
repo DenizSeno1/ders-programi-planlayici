@@ -8,9 +8,10 @@ import pytest
 from planlayici.ajanlar import (
     AyristirmaHatasi, Ayristirici, Dogrulayici, Uzlastirici, yorumla,
 )
+from planlayici.ajanlar.ayristirici import llm_cikti_semasi
 from planlayici.ajanlar.yardimci import json_ayikla
 from planlayici.alan import Bolum
-from planlayici.kosullar import ZamanYasak
+from planlayici.kosullar import KOSUL_TIPLERI, ZamanYasak, llm_json_semasi
 from planlayici.llm.istemci import MockIstemci, istemci_olustur
 from planlayici.sadece_llm.uretici import program_uret
 
@@ -31,11 +32,39 @@ def test_json_ayikla():
         json_ayikla("hiç json yok")
 
 
+def test_json_ayikla_dusunce_bolumunu_atar():
+    # Düşüncedeki JSON benzeri metin cevap sanılmamalı
+    assert json_ayikla('<think>önce {"yanlis": 1} deneyeyim</think>\n{"a": 1}') == {"a": 1}
+    assert json_ayikla('<THINKING>{"x": 0}</THINKING> ```json\n{"a": 2}\n```') == {"a": 2}
+    # Açılış etiketi istemde kalmış: cevapta yalnızca kapanış var
+    assert json_ayikla('akıl yürütme {"x": 2}\n</think>\n{"a": 3}') == {"a": 3}
+    # Yarıda kesilmiş düşünce: cevap yok sayılır, düşüncedeki JSON alınmaz
+    with pytest.raises(ValueError):
+        json_ayikla('<think>yarım kaldı {"x": 1}')
+
+
 def test_ayristirici_gecerli():
     ist = MockIstemci([json.dumps(IYI)])
     kosullar = Ayristirici(ist, BOLUM).ayristir("Ayşe Hoca salı gelemiyor")
     assert isinstance(kosullar[0], ZamanYasak) and kosullar[0].hedef_id == "H2"
-    assert ist.cagrilar[0]["json_semasi"] is not None
+    assert ist.cagrilar[0]["json_semasi"] == llm_cikti_semasi()
+
+
+def test_llm_cikti_semasinda_tip_basta():
+    # Kısıtlı üretim alanları şema sırasıyla yazdırır. tip sonda kalınca model "tip" yazdığı
+    # anda zaman_yasak/zaman_zorunlu seçilemez oluyordu (gerçek modelde görüldü).
+    sema, asil = llm_cikti_semasi(), llm_json_semasi()
+    turler = {ad: t for ad, t in sema["$defs"].items() if "tip" in t.get("properties", {})}
+    assert len(turler) == len(KOSUL_TIPLERI)
+    for ad, tanim in turler.items():
+        alanlar = list(tanim["properties"])
+        assert alanlar[0] == "tip", ad
+        assert alanlar[-3:] == ["zorunlu", "agirlik", "kaynak_metin"], ad
+        assert tanim["required"] == alanlar, ad
+        # Yalnızca sıra değişir: alanlar ve tanımları kosullar.py'deki şemayla aynı
+        assert tanim["properties"] == asil["$defs"][ad]["properties"], ad
+        assert set(tanim["required"]) == set(asil["$defs"][ad]["required"]), ad
+    assert list(asil["$defs"]["ZamanYasak"]["properties"])[0] != "tip"  # asıl şemaya dokunulmadı
 
 
 def test_kaynak_metin_bossa_istek_yazilir():
@@ -93,6 +122,21 @@ def test_program_uret():
     assert s.program is None and s.hata and s.ham_cevap == "saçma cevap"
     s = program_uret(MockIstemci(['{"atamalar": [{"ders_id": "X"}]}']), BOLUM, [])
     assert s.program is None and s.hata
+
+
+def test_program_uret_cozum_yok_diyebilir():
+    ist = MockIstemci([json.dumps({"cozum_var": False, "aciklama": "Ayşe Hoca'nın saatleri sığmıyor.",
+                                   "atamalar": []})])
+    s = program_uret(ist, BOLUM, ["Ayşe Hoca yalnızca salı gelebilir", "günde en fazla 2 saat"])
+    assert s.program is None and s.cozum_yok_dedi and s.hata is None
+    assert "sığmıyor" in s.aciklama
+    # LLM'e verilen şema karar alanını zorunlu kılar; istem de bu imkânı anlatır
+    sema = ist.cagrilar[0]["json_semasi"]
+    assert {"cozum_var", "aciklama", "atamalar"} <= set(sema["required"])
+    assert "cozum_var=false" in ist.cagrilar[0]["mesajlar"][0]["content"]
+    # Çözüm var ama atama yok: program sayılmaz, çözüm yok beyanı da sayılmaz
+    s = program_uret(MockIstemci(['{"cozum_var": true, "aciklama": "", "atamalar": []}']), BOLUM, [])
+    assert s.program is None and not s.cozum_yok_dedi and "boş" in s.hata
 
 
 def test_istemci_olustur_mock(monkeypatch):

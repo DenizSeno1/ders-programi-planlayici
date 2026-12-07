@@ -85,7 +85,16 @@ python -m planlayici.degerlendirme --set senaryo   --yontem zincir      # koşul
 python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm  # koşul uyumu (kıyas)
 python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst sınır (LLM'siz)
 python -m planlayici.degerlendirme --set yorumlama --yontem zincir --sinir 5   # hızlı deneme
+python -m planlayici.degerlendirme --set yorumlama --yontem zincir --etiket istem-v2  # adlandırılmış deneme
+
+# Sonuçları Markdown tabloya dök (yöntem kıyası + model bazında yorumlama)
+python -m planlayici.degerlendirme.rapor
+python -m planlayici.degerlendirme.rapor --model qwen3.5:9b --cikti tablo.md
 ```
+
+Her sonuç dosyası model, LLM ayarları, istem sürümü (`istemler.py` özeti) ve git commit'ini
+kaydeder. Senaryo deneyleri çelişki tespitini de ölçer: çözülemez senaryoda bulunan çelişen
+koşullar beklenen kümeyle (`beklenen_celiski`) karşılaştırılır.
 
 ## Test setleri
 

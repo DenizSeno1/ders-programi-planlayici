@@ -8,6 +8,8 @@ import pytest
 
 from planlayici.alan import Atama, Bolum, Program
 from planlayici.degerlendirme.calistir import (
+    YontemCiktisi,
+    celiski_karsilastir,
     degerlendir_senaryolar,
     degerlendir_yorumlama,
     sonucu_kaydet,
@@ -339,6 +341,113 @@ def test_degerlendir_senaryolar_none_program_ve_kaydet(bolum, tmp_path, monkeypa
     assert yol.parent == tmp_path / "sonuclar" and yol.name.startswith("deneme_")
     assert json.loads(yol.read_text(encoding="utf-8")) == {"ad": "çalışma"}
     assert "çalışma" in yol.read_text(encoding="utf-8")  # ensure_ascii=False
+    # Aynı saniyede ikinci kayıt öncekinin üzerine yazmaz
+    yol2 = sonucu_kaydet({"ad": "ikinci"}, "deneme")
+    assert yol2 != yol and json.loads(yol.read_text(encoding="utf-8")) == {"ad": "çalışma"}
+
+
+# --- Çelişki tespiti metriği ---------------------------------------------------------------
+
+
+def _senaryo(id_):
+    return next(s for s in json.loads(SENARYOLAR.read_text(encoding="utf-8")) if s["id"] == id_)
+
+
+def test_celiski_karsilastir():
+    altin = kosullari_ayristir(_senaryo("S1")["beklenen_kosullar"])  # beklenen çelişki [0, 1]
+    # Sıra ve kaynak_metin farkı önemli değil
+    bulunan = [altin[1].model_copy(update={"kaynak_metin": "x"}), altin[0]]
+    r = celiski_karsilastir(bulunan, altin, [0, 1])
+    assert r == {"bildirdi": True, "altin_indeksleri": [0, 1], "eslesmeyen": 0, "dogru": True}
+    # Eksik küme ve yanlış yorumlanmış koşul
+    assert not celiski_karsilastir([altin[0]], altin, [0, 1])["dogru"]
+    yanlis = altin[0].model_copy(update={"hedef_id": "H3"})
+    r = celiski_karsilastir([yanlis, altin[1]], altin, [0, 1])
+    assert r["eslesmeyen"] == 1 and r["altin_indeksleri"] == [1] and not r["dogru"]
+    # Çözülebilir senaryoda hiç bildirmemek doğrudur; yöntem çelişki bildirmiyorsa None
+    assert celiski_karsilastir([], altin, [])["dogru"]
+    assert celiski_karsilastir(None, altin, [0, 1]) is None
+
+
+def test_senaryo_celiski_metrikleri(bolum):
+    def kusursuz(istekler):
+        sen = next(s for s in json.loads(SENARYOLAR.read_text(encoding="utf-8")) if s["istekler"] == istekler)
+        altin = kosullari_ayristir(sen["beklenen_kosullar"])
+        if sen["cozulebilir"]:
+            return YontemCiktisi(tam_program(bolum), altin, celisen_kosullar=[])
+        return YontemCiktisi(None, altin, [altin[i] for i in sen["beklenen_celiski"]], "Çelişki var.")
+
+    ozet = degerlendir_senaryolar(SENARYOLAR, bolum, kusursuz)["ozet"]
+    assert ozet["celiski_tespit_orani"] == 1.0 and ozet["celiski_dogru_orani"] == 1.0
+    assert ozet["cozulemezde_program_orani"] == 0.0
+
+    def hic_bildirmez(istekler):
+        return YontemCiktisi(None, [], celisen_kosullar=[])
+
+    ozet = degerlendir_senaryolar(SENARYOLAR, bolum, hic_bildirmez)["ozet"]
+    assert ozet["celiski_tespit_orani"] == 0.0 and ozet["celiski_dogru_orani"] == 0.0
+    # Çelişki bildirmeyen yöntem (tuple dönen, ör. sadece LLM) metriğe katılmaz
+    ozet = degerlendir_senaryolar(SENARYOLAR, bolum, lambda istekler: (None, []))["ozet"]
+    assert ozet["celiski_tespit_orani"] is None and ozet["celiski_dogru_orani"] is None
+
+
+def test_yorumlama_ek_bilgi_ve_dogrulama_ozeti(tmp_path):
+    set_yolu = tmp_path / "set.jsonl"
+    ornekler = [
+        {"id": f"T{i}", "istek": f"istek {i}", "zorluk": "kolay",
+         "beklenen": [{"tip": "bos_gun", "hedef_turu": "hoca", "hedef_id": "H1"}]}
+        for i in (1, 2)
+    ]
+    set_yolu.write_text("\n".join(json.dumps(o, ensure_ascii=False) for o in ornekler), encoding="utf-8")
+    denemeler = {"istek 1": (1, True), "istek 2": (3, False)}
+
+    def yorumlayici(istek):
+        n, gecerli = denemeler[istek]
+        return kosullari_ayristir(ornekler[0]["beklenen"]), {"deneme_sayisi": n, "gecerli": gecerli}
+
+    sonuc = degerlendir_yorumlama(set_yolu, yorumlayici)
+    assert sonuc["ornekler"][1]["ek"] == {"deneme_sayisi": 3, "gecerli": False}
+    assert sonuc["ozet"]["dogrulama"] == {
+        "ortalama_deneme": 2.0, "ilk_denemede_gecerli_orani": 0.5, "gecersiz_kalan_sayisi": 1,
+    }
+    assert sonuc["ozet"]["tam_eslesme_orani"] == 1.0
+
+
+# --- Deney komutu (uçtan uca) ---------------------------------------------------------------
+
+
+def _deney_calistir(monkeypatch, tmp_path, *argumanlar) -> dict:
+    import planlayici.degerlendirme.calistir as c
+    from planlayici.degerlendirme.__main__ import main
+
+    monkeypatch.setattr(c, "SONUC_KLASORU", tmp_path)
+    monkeypatch.setattr("sys.argv", ["planlayici.degerlendirme", *argumanlar])
+    main()
+    dosyalar = sorted(tmp_path.glob("*.json"))
+    assert len(dosyalar) == 1
+    return json.loads(dosyalar[0].read_text(encoding="utf-8"))
+
+
+def test_deney_komutu_altin_celiskileri_dogrular(monkeypatch, tmp_path):
+    sonuc = _deney_calistir(monkeypatch, tmp_path, "--set", "senaryo", "--yontem", "altin", "--etiket", "ilk deneme")
+    ozet = sonuc["ozet"]
+    assert ozet["cozum_bulma_orani"] == 1.0 and ozet["cozulemezde_program_orani"] == 0.0
+    # Senaryo etiketlerindeki çelişki kümeleri çözücünün bulduğu minimal kümelerle aynı
+    assert ozet["celiski_tespit_orani"] == 1.0 and ozet["celiski_dogru_orani"] == 1.0
+    ortam = sonuc["ortam"]
+    assert ortam["llm"] is None and len(ortam["istem_surumu"]) == 10
+    assert sonuc["ayarlar"]["etiket"] == "ilk deneme"
+    assert next(tmp_path.glob("*.json")).name.startswith("senaryo_altin_ilk-deneme_")
+
+
+def test_deney_komutu_zincir_mock(monkeypatch, tmp_path):
+    monkeypatch.setenv("LLM_SAGLAYICI", "mock")  # mock LLM her isteğe boş koşul listesi döner
+    sonuc = _deney_calistir(monkeypatch, tmp_path, "--set", "yorumlama", "--yontem", "zincir", "--sinir", "3")
+    assert sonuc["ozet"]["ornek_sayisi"] == 3
+    assert sonuc["ozet"]["dogrulama"]["ortalama_deneme"] == 1.0
+    assert sonuc["ornekler"][0]["ek"]["gecerli"] is True
+    assert sonuc["ortam"]["llm"] == {"saglayici": "mock"}
+    assert sonuc["ortam"]["llm_kullanim"]["cagri_sayisi"] == 6  # istek başına ayrıştırıcı + doğrulayıcı
 
 
 # --- Veri setleri -------------------------------------------------------------------------
