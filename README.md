@@ -83,10 +83,12 @@ python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm  # koşul
 python -m planlayici.degerlendirme --set senaryo   --yontem altin       # üst sınır (LLM'siz)
 python -m planlayici.degerlendirme --set gelistirme --yontem zincir --sinir 5   # hızlı deneme
 python -m planlayici.degerlendirme --set gelistirme --yontem zincir --etiket istem-v2  # adlandırılmış deneme
+python -m planlayici.degerlendirme --set senaryo   --yontem zincir --tekrar 3 --etiket faz3  # 3 tekrar, 3 dosya
 
 # Sonuçları Markdown tabloya dök (yöntem kıyası + model bazında yorumlama)
 python -m planlayici.degerlendirme.rapor
 python -m planlayici.degerlendirme.rapor --model qwen3.5:9b --cikti tablo.md
+python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli --cikti faz3.md   # ortalama ± sapma
 
 # Yorumlama hatalarını türüne göre say (yanlış tip/hedef, gün/saat, zorunlu/tercih, eksik/fazla)
 python -m planlayici.degerlendirme.hatalar                 # en son yorumlama sonucu
@@ -109,6 +111,8 @@ Senaryo etiketleri çözücüyle doğrulandı (`--yontem altin` tüm senaryolard
 
 İstemler test setinin hatalarına bakılarak düzeltilirse test skoru iyimser çıkar. Bu yüzden
 istem ayarı geliştirme setinde yapılır; test seti istemler bittiğinde bir kez ölçülür.
+
+Ana deneyin (Faz 3) sabit ayarları, kuralları ve sonuçları: [docs/ANA_DENEY.md](docs/ANA_DENEY.md).
 
 ## Klasör yapısı
 
