@@ -6,6 +6,7 @@
     python -m planlayici.degerlendirme --set senaryo   --yontem sadece_llm
     python -m planlayici.degerlendirme --set senaryo   --yontem altin      # üst sınır (LLM'siz)
     python -m planlayici.degerlendirme --set yorumlama --yontem zincir --etiket istem-v2
+    python -m planlayici.degerlendirme --set senaryo   --yontem zincir --tekrar 3 --etiket faz3
 
 Yöntemler:
   zincir      LLM ajanları + CP-SAT çözücü (bu projenin yöntemi)
@@ -109,21 +110,33 @@ def main() -> None:
     ap.add_argument("--llm-kontrol-yok", action="store_true", help="doğrulayıcının LLM öz-kontrolünü kapat")
     ap.add_argument("--zaman-siniri", type=float, default=30.0, help="çözücü süre sınırı (sn)")
     ap.add_argument("--etiket", help="deneyi adlandırır (ör. istem-v2); dosya adına ve kayda girer")
+    ap.add_argument(
+        "--tekrar", type=int, default=1, help="aynı ölçümü N kez koşar; her koşu ayrı dosyaya yazılır"
+    )
     args = ap.parse_args()
+    if args.set in YORUMLAMA_SETLERI and args.yontem != "zincir":
+        ap.error(f"{args.set} seti yalnızca --yontem zincir ile ölçülür (sadece_llm koşul üretmez)")
+    if args.tekrar < 1:
+        ap.error("--tekrar en az 1 olmalı")
 
     bolum = Bolum.yukle(args.veri)
     set_yolu = _kirp(args.set, args.sinir)
-    llm_kontrol = not args.llm_kontrol_yok
+    for no in range(1, args.tekrar + 1):
+        if args.tekrar > 1:
+            print(f"\n=== Tekrar {no}/{args.tekrar}")
+        _olc_ve_kaydet(args, bolum, set_yolu, no)
 
+
+def _olc_ve_kaydet(args: argparse.Namespace, bolum: Bolum, set_yolu: Path, tekrar_no: int) -> None:
+    """Bir koşu: ölçer, sonucu sonuclar/ altına yazar, özeti basar."""
+    llm_kontrol = not args.llm_kontrol_yok
     istemci = None
     if args.yontem in ("zincir", "sadece_llm"):
         from planlayici.llm.istemci import istemci_olustur
 
-        istemci = istemci_olustur()
+        istemci = istemci_olustur()  # her tekrarda yeni: kullanım sayaçları koşu başına tutulur
 
     if args.set in YORUMLAMA_SETLERI:
-        if args.yontem != "zincir":
-            ap.error(f"{args.set} seti yalnızca --yontem zincir ile ölçülür (sadece_llm koşul üretmez)")
         from planlayici.boru_hatti import isteklerden_kosullar
 
         def yorumlayici(istek):
@@ -175,7 +188,7 @@ def main() -> None:
 
         sonuc = degerlendir_senaryolar(set_yolu, bolum, yontem)
 
-    sonuc["ayarlar"] = {k: v for k, v in vars(args).items()}
+    sonuc["ayarlar"] = {**vars(args), "tekrar_no": tekrar_no}
     sonuc["ortam"] = ortam_bilgisi(istemci)
     if istemci is not None:
         sonuc["ortam"]["llm_kullanim"] = istemci.kullanim()

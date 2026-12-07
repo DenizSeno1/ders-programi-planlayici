@@ -454,6 +454,37 @@ def test_deney_komutu_zincir_mock(monkeypatch, tmp_path, set_adi):
     assert sonuc["ornekler"][0]["ek"]["gecerli"] is True
     assert sonuc["ortam"]["llm"] == {"saglayici": "mock"}
     assert sonuc["ortam"]["llm_kullanim"]["cagri_sayisi"] == 6  # istek başına ayrıştırıcı + doğrulayıcı
+    assert sonuc["ayarlar"]["tekrar"] == 1 and sonuc["ayarlar"]["tekrar_no"] == 1
+
+
+def test_deney_komutu_tekrar(monkeypatch, tmp_path):
+    """--tekrar N: N ayrı sonuç dosyası; LLM sayaçları her koşuda sıfırdan başlar."""
+    import planlayici.degerlendirme.calistir as c
+    from planlayici.degerlendirme.__main__ import main
+
+    monkeypatch.setattr(c, "SONUC_KLASORU", tmp_path)
+    monkeypatch.setenv("LLM_SAGLAYICI", "mock")
+    monkeypatch.setattr(
+        "sys.argv",
+        ["planlayici.degerlendirme", "--set", "yorumlama", "--yontem", "zincir", "--sinir", "2",
+         "--tekrar", "2", "--etiket", "faz3"],
+    )
+    main()
+    kayitlar = [json.loads(d.read_text(encoding="utf-8")) for d in sorted(tmp_path.glob("*.json"))]
+    assert len(kayitlar) == 2
+    assert sorted(k["ayarlar"]["tekrar_no"] for k in kayitlar) == [1, 2]
+    assert all(k["ayarlar"]["tekrar"] == 2 and k["ayarlar"]["etiket"] == "faz3" for k in kayitlar)
+    assert [k["ortam"]["llm_kullanim"]["cagri_sayisi"] for k in kayitlar] == [4, 4]
+
+
+def test_deney_komutu_tekrar_en_az_bir(monkeypatch):
+    from planlayici.degerlendirme.__main__ import main
+
+    monkeypatch.setattr(
+        "sys.argv", ["planlayici.degerlendirme", "--set", "senaryo", "--yontem", "altin", "--tekrar", "0"]
+    )
+    with pytest.raises(SystemExit):
+        main()
 
 
 # --- Veri setleri -------------------------------------------------------------------------
