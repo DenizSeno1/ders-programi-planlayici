@@ -5,12 +5,16 @@
 
 import json
 import os
+from pathlib import Path
 
+from planlayici.alan import Bolum
 from planlayici.degerlendirme import hatalar
 from planlayici.degerlendirme.metrikler import (
     HATA_TURLERI, hata_turleri, yorumlama_karsilastir, yorumlama_ozeti,
 )
 from planlayici.kosullar import kosullari_ayristir
+
+KOK = Path(__file__).resolve().parents[1]
 
 
 def K(*kosullar: dict) -> list:
@@ -112,3 +116,53 @@ def test_hatalar_komutu_eski_dosyada_calisir(tmp_path, capsys):
     assert hatalar.en_son_yorumlama(tmp_path) == gelistirme
     (tmp_path / "senaryo_zincir_20260103_000000.json").write_text("{}", encoding="utf-8")
     assert hatalar.en_son_yorumlama(tmp_path) == gelistirme
+
+
+def test_atlanan_kosullar_ve_basi_kirpik_kimlik():
+    uyarilar = [
+        "'Orhan Hoca pazartesi gelmesin' tam doğrulanamadı: hoca 'H7' bölümde yok",  # atılma değil
+        "Koşul atlandı (Orhan Hoca pazartesi gelmesin): hoca 'H7' bölümde yok",
+        "Koşul atlandı (ayni_gun_olmasin): ders 'EEM10' bölümde yok; ders '01' bölümde yok",
+        "Koşul atlandı (Lab dersi 3 saatlik blok): EEM105 haftada 2 saat; 3 saatlik bloklara bölünemez",
+    ]
+    a = hatalar.atlanan_kosullar(uyarilar)
+    assert [k["metin"] for k in a] == ["Orhan Hoca pazartesi gelmesin", "ayni_gun_olmasin", "Lab dersi 3 saatlik blok"]
+    assert a[0]["kimlikler"] == [("hoca", "H7")]
+    assert a[1]["kimlikler"] == [("ders", "EEM10"), ("ders", "01")]
+    assert a[2]["kimlikler"] == []  # kimlikle ilgisiz neden
+    assert hatalar.atlanan_kosullar(None) == []
+
+    gecerli = hatalar.bolum_kimlikleri(Bolum.yukle(KOK / "veriler" / "ikinci_bolum.json"))
+    assert hatalar.basi_kirpik("hoca", "H7", gecerli)  # EH7
+    assert hatalar.basi_kirpik("grup", "G4", gecerli)  # EG4
+    assert not hatalar.basi_kirpik("hoca", "H9", gecerli)  # EH9 yok
+    assert not hatalar.basi_kirpik("ders", "01", gecerli)  # birden çok dersin sonu: belirsiz
+    assert not hatalar.basi_kirpik("hoca", "EH7", gecerli)  # kimliğin kendisi
+
+
+def test_atlanan_komutu_tablo(tmp_path, capsys):
+    def sonuc(ad, set_adi, kayitlar, oz_kontrol_yok=True, yontem="zincir", etiket="faz4"):
+        anahtar = "senaryolar" if set_adi.startswith("senaryo") else "ornekler"
+        veri = {
+            "ozet": {}, "ortam": {"llm": {"model": "m1"}},
+            "ayarlar": {"set": set_adi, "yontem": yontem, "etiket": etiket, "llm_kontrol_yok": oz_kontrol_yok,
+                        "veri": "C:\\baska\\makine\\veriler\\ikinci_bolum.json"},  # başka makinenin yolu
+            anahtar: [{"ek": {"uyarilar": u}} for u in kayitlar],
+        }
+        (tmp_path / f"{ad}.json").write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+
+    kirpik = "Koşul atlandı (x): hoca 'H7' bölümde yok"
+    uydurma = "Koşul atlandı (y): hoca 'EH99' bölümde yok"
+    blok = "Koşul atlandı (z): EEM105 haftada 2 saat; 3 saatlik bloklara bölünemez"
+    sonuc("a", "yorumlama2", [[kirpik, uydurma], [blok]])  # 3 atılan, 2'si kimlikten, 1'i kırpık
+    sonuc("b", "yorumlama2", [[kirpik], []])  # 1, 1, 1
+    sonuc("c", "yorumlama2", [[kirpik]], oz_kontrol_yok=False)  # öz-kontrol açık: ayrı satır
+    sonuc("d", "senaryo2", [[kirpik]], yontem="sadece_llm")  # zincir değil: sayılmaz
+    sonuc("e", "yorumlama2", [[kirpik]], etiket="faz2")  # etiket süzgecine takılır
+    hatalar.main(["--atlanan", "--etiket", "faz3,faz4", "--klasor", str(tmp_path)])
+    cikti = capsys.readouterr().out
+    assert "| yorumlama2 | m1 | kapalı | 2 | 2.0 | 1.5 | 1.0 |" in cikti
+    assert "| yorumlama2 | m1 | açık | 1 | 1.0 | 1.0 | 1.0 |" in cikti
+    assert "senaryo2" not in cikti and cikti.count("| yorumlama2 |") == 2
+    hatalar.main(["--atlanan", "--etiket", "yok", "--klasor", str(tmp_path)])
+    assert "Zincir sonucu yok." in capsys.readouterr().out
