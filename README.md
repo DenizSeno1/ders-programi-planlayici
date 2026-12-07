@@ -75,6 +75,11 @@ python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkü
 # LLM bağlantı testi
 python -m planlayici.llm.dene
 
+# Demo: istekler, çıkarılan koşullar ve program tek HTML sayfada (sonuclar/demo.html)
+python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --ac
+python -m planlayici.demo --senaryo S1 --altin --ac      # LLM'siz: çelişkili senaryo ve açıklaması
+python -m planlayici.demo --senaryo ES4 --kiyas --ac     # ikinci bölüm; sadece LLM'in programı da
+
 # Deneyler (sonuç sonuclar/ altına JSON olarak yazılır)
 python -m planlayici.degerlendirme --set gelistirme --yontem zincir     # yorumlama doğruluğu (geliştirme seti: istem ayarı)
 python -m planlayici.degerlendirme --set yorumlama --yontem zincir      # yorumlama doğruluğu (test seti: en sonda)
@@ -138,6 +143,7 @@ planlayici/            # ana Python paketi
   sadece_llm/          # kıyas yöntemi: programı yalnızca LLM üretir
   degerlendirme/       # bağımsız program denetleyicisi + metrikler
   boru_hatti.py        # uçtan uca zincir
+  demo.py              # sunum için tek sayfalık HTML çıktı
 veriler/               # bölüm verileri (dersler, hocalar, derslikler ...): örnek + ikinci bölüm
 deneyler/              # Türkçe istek ↔ beklenen koşul setleri; ikinci_bolum/: genelleme setleri
 sonuclar/              # deney çıktıları (repoya girmez)
