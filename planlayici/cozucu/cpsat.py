@@ -5,6 +5,15 @@ Temel kurallar her zaman kesindir. Her kullanici kosulu icin bir e_i degiskeni v
 kosulun kisitlari yalnizca e_i dogruysa gecerlidir. Zorunlu kosullarda e_i = 1 sabitlenir;
 tercihler amac fonksiyonunda cezalanir. Cozumsuzlukta celisen minimal zorunlu kume silme
 yontemiyle bulunur (her adimda bir kosul cikarilip yeniden cozulur).
+
+Istege bagli kalite asamasi (kalite=True): cozum bulunduktan sonra ikinci bir cozumde program
+kalitesi iyilestirilir. Tercih cezasi ilk cozumdekinden kotu olamaz; kalite cezasi tercihlerden
+kesin olarak sonra gelir (amac = M * tercih cezasi + kalite cezasi, M > en buyuk kalite cezasi).
+Kalite cezasi uc parcadir, her biri 1 puan:
+  - derslik degisimi: dersin kullandigi her ek derslik
+  - parcali gun: dersin ayni gundeki her ek blogu (9-10 ve 14-15 gibi)
+  - tek saatlik parca: iki yani da bos olan tek ders saati
+Ayni olcutler cozucuden bagimsiz olarak planlayici/degerlendirme/kalite.py'de hesaplanir.
 """
 
 from __future__ import annotations
@@ -36,6 +45,9 @@ class CozumSonucu(BaseModel):
     temel_kurallar_cozumsuz: bool = False
     ceza: int = 0
     sure_sn: float = 0.0
+    # kalite=True ise donen programin kalite cezasi (bkz. modul aciklamasi), yoksa None
+    kalite_cezasi: int | None = None
+    kalite_sure_sn: float = 0.0
 
 
 class _Kurulum:
@@ -194,6 +206,99 @@ def _kur(bolum: Bolum, kosullar: list[Kosul], dahil: list[int]) -> _Kurulum:
     return k
 
 
+def _kalite_cezasi(k: _Kurulum, bolum: Bolum) -> tuple[cp_model.LinearExprT, int]:
+    """Program kalitesi cezasi (amac ifadesi) ve alabilecegi en buyuk deger.
+
+    Yardimci degiskenler yalnizca alttan sinirlanir: amac degeri gercek cezanin ust siniridir,
+    en iyi cozumde ona esittir. Iki yonden sinirlanan (kesin) bicim aramada belirgin kotu sonuc
+    verdi (docs/PROGRAM_KALITESI.md); raporlanan ceza bu yuzden programdan hesaplanir
+    (_kalite_hesapla).
+    """
+    m = k.model
+    gunler = range(len(GUNLER))
+    terimler: list = []
+    ust = 0
+    for d in bolum.dersler:
+        odalar = [r.id for r in bolum.uygun_derslikler(d)]
+        if len(odalar) > 1:  # derslik degisimi: kullanilan derslik sayisi - 1
+            kullanilan = []
+            for r in odalar:
+                o = m.new_bool_var(f"oda_{d.id}_{r}")
+                for g in gunler:
+                    for s in SAATLER:
+                        m.add(k.x[(d.id, g, s, r)] <= o)
+                kullanilan.append(o)
+            terimler.append(sum(kullanilan) - 1)
+            ust += len(odalar) - 1
+        for g in gunler:
+            ys = [k.y[(d.id, g, s)] for s in SAATLER]
+            baslar = []
+            for i, y in enumerate(ys):
+                onceki = ys[i - 1] if i > 0 else 0
+                sonraki = ys[i + 1] if i + 1 < len(ys) else 0
+                b = m.new_bool_var(f"bas_{d.id}_{g}_{i}")  # blok baslangici
+                m.add(b >= y - onceki)
+                baslar.append(b)
+                t = m.new_bool_var(f"tek_{d.id}_{g}_{i}")  # tek saatlik parca
+                m.add(t >= y - onceki - sonraki)
+                terimler.append(t)
+            fazla = m.new_int_var(0, len(ys), f"parca_{d.id}_{g}")  # gun icindeki ek blok
+            m.add(fazla >= sum(baslar) - 1)
+            terimler.append(fazla)
+        ust += 2 * d.haftalik_saat  # ek blok sayisi da tek saat sayisi da ders saatini asamaz
+    return sum(terimler), ust
+
+
+def _kalite_hesapla(program: Program) -> int:
+    """Programin kalite cezasi: derslik degisimi + gun icindeki ek blok + tek saatlik parca."""
+    saatler: dict[tuple[str, str], set[int]] = {}
+    derslikler: dict[str, set[str]] = {}
+    for a in program.atamalar:
+        saatler.setdefault((a.ders_id, a.gun), set()).add(a.saat)
+        derslikler.setdefault(a.ders_id, set()).add(a.derslik_id)
+    ceza = sum(len(r) - 1 for r in derslikler.values())
+    for kume in saatler.values():
+        ceza += max(0, sum(1 for s in kume if s - 1 not in kume) - 1)
+        ceza += sum(1 for s in kume if s - 1 not in kume and s + 1 not in kume)
+    return ceza
+
+
+def _kaliteyi_iyilestir(
+    bolum: Bolum,
+    kosullar: list[Kosul],
+    zorunlular: list[int],
+    tercihler: list[int],
+    ilk: dict,
+    tercih_cezasi: int,
+    sinir: float,
+    tohum: int,
+    num_workers: int,
+) -> tuple[_Kurulum, cp_model.CpSolver] | None:
+    """Ikinci cozum: tercih cezasi <= ilk cozumunku, amac once tercih sonra kalite.
+
+    Ilk cozum ipucu olarak verilir. Sure deterministik zamanla sinirlanir (num_workers=1 ve sabit
+    tohumla sonuc makineden bagimsiz tekrarlanir); duvar saati siniri yalnizca emniyet icindir.
+    Iyilestirme bulunamazsa None.
+    """
+    k = _kur(bolum, kosullar, list(range(len(kosullar))))
+    for i in zorunlular:
+        k.model.add(k.e[i] == 1)
+    tercih = sum(kosullar[i].agirlik * (1 - k.e[i]) for i in tercihler)
+    if tercihler:
+        k.model.add(tercih <= tercih_cezasi)
+    kalite, ust = _kalite_cezasi(k, bolum)
+    k.model.minimize((ust + 1) * tercih + kalite)
+    for anahtar, deger in ilk.items():
+        k.model.add_hint(k.x[anahtar], deger)
+    solver = cp_model.CpSolver()
+    _parametreler(solver, 4 * sinir, tohum, num_workers)
+    solver.parameters.max_deterministic_time = max(sinir, 0.1)
+    durum = solver.solve(k.model)
+    if durum not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return None
+    return k, solver
+
+
 def _parametreler(
     solver: cp_model.CpSolver, sinir: float, tohum: int, num_workers: int
 ) -> None:
@@ -256,10 +361,14 @@ def coz(
     zaman_siniri_sn: float = 30.0,
     tohum: int = 0,
     num_workers: int = 1,
+    kalite: bool = False,
+    kalite_siniri_sn: float = 15.0,
 ) -> CozumSonucu:
     """Temel kurallar + zorunlu kosullar altinda programi cozer; tercihlerin cezasini enazlar.
 
-    num_workers=1 ve sabit tohumla sonuc tekrarlanabilir.
+    num_workers=1 ve sabit tohumla sonuc tekrarlanabilir. kalite=True ise cozum bulunduktan sonra
+    program kalitesi en cok kalite_siniri_sn (deterministik zaman) boyunca iyilestirilir; cozumsuz
+    durumda kalite asamasi calismaz, sonuc ayni kalir.
     """
     baslangic = time.monotonic()
 
@@ -283,13 +392,36 @@ def coz(
     durum = solver.solve(k.model)
 
     if durum in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        program = _program(k, solver)
         saglanmayan = [i for i in tercihler if not solver.value(k.e[i])]
+        ceza = sum(kosullar[i].agirlik for i in saglanmayan)
+        kalite_cezasi, kalite_sure = None, 0.0
+        if kalite:
+            kalite_cezasi = _kalite_hesapla(program)
+            ilk = {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
+            kalite_baslangic = time.monotonic()
+            iyi = _kaliteyi_iyilestir(
+                bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers
+            )
+            kalite_sure = time.monotonic() - kalite_baslangic
+            if iyi is not None:
+                k2, solver2 = iyi
+                program2 = _program(k2, solver2)
+                saglanmayan2 = [i for i in tercihler if not solver2.value(k2.e[i])]
+                ceza2 = sum(kosullar[i].agirlik for i in saglanmayan2)
+                kalite2 = _kalite_hesapla(program2)
+                # Amac gercek cezanin ust siniri oldugu icin yeni program gercekte daha kotu
+                # olabilir; o zaman ilk program kalir.
+                if (ceza2, kalite2) <= (ceza, kalite_cezasi):
+                    program, saglanmayan, ceza, kalite_cezasi = program2, saglanmayan2, ceza2, kalite2
         return CozumSonucu(
             durum="cozuldu",
-            program=_program(k, solver),
+            program=program,
             saglanmayan_tercihler=saglanmayan,
-            ceza=sum(kosullar[i].agirlik for i in saglanmayan),
+            ceza=ceza,
             sure_sn=gecen(),
+            kalite_cezasi=kalite_cezasi,
+            kalite_sure_sn=kalite_sure,
         )
 
     if durum != cp_model.INFEASIBLE:
