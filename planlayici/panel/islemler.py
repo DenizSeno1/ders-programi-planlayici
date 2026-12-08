@@ -26,6 +26,14 @@ from planlayici.degerlendirme.denetleyici import denetle
 from planlayici.degerlendirme.kalite import program_kalitesi
 from planlayici.demo import KOK, kosul_aciklamasi
 from planlayici.kosullar import KOSUL_TIPLERI, Kosul, kosullari_ayristir, referans_hatalari
+from planlayici.llm.kayit import (
+    KIPLER,
+    KaydedenIstemci,
+    KayitDosyasi,
+    KayitHatasi,
+    kayit_ayari,
+    oynatan_kur,
+)
 
 BOLUMLER = {
     1: {
@@ -42,6 +50,20 @@ BOLUMLER = {
 
 # Demo ve sunum için önerilen model (Faz 4'ün en doğrusu); yoksa .env'deki ya da ilk model seçilir
 ONERILEN_MODEL = "gemma4:12b"
+
+# Bağlam penceresi bundan kısaysa Ollama uzun istemi hata vermeden kırpar (docs/YEREL_LLM.md)
+ONERILEN_BAGLAM = 8192
+
+# Planla sekmesindeki örnek istekler (panel.js'teki ORNEKLER ile aynı olmalı; test denetler).
+# Kayıttan oynatma bunları kaydeder (planlayici/llm/kayit.py).
+ORNEK_ISTEKLER = {
+    1: (
+        "Ahmet Hoca cuma günleri gelemiyor",
+        "2. sınıfların dersleri mümkünse sabah olsun",
+        "Algoritma Analizi ikişer saat blok halinde işlensin",
+    ),
+    2: (),
+}
 
 
 class PanelHatasi(ValueError):
@@ -293,6 +315,9 @@ def llm_ayarlari() -> dict:
         "zaman_asimi": float(e("LLM_ZAMAN_ASIMI_SN", "300") or 300),
         "json_modu": e("LLM_JSON_MODU", "sema").strip().lower() or "sema",
         "dusunme": e("LLM_DUSUNME", "").strip().lower() or "none",
+        # Kayıttan oynatma / kaydetme (planlayici/llm/kayit.py); yalnızca panel kullanır
+        "kayit": kayit_ayari()[0],
+        "kayit_dosyasi": kayit_ayari()[1],
     }
 
 
@@ -318,7 +343,10 @@ def _ollama_kok(base_url: str) -> str | None:
 
 
 def llm_durumu() -> dict:
-    """LLM sunucusu açık mı, hangi modeller var, hangileri belleğe yüklü?"""
+    """LLM sunucusu açık mı, hangi modeller var, hangileri belleğe yüklü (bağlam penceresiyle)?
+
+    Kayıttan oynatmada sunucuya hiç gidilmez: modeller kayıttakilerdir, `kayit` kaydın özetidir.
+    """
     a = llm_ayarlari()
     d = {
         "base_url": a["base_url"],
@@ -328,8 +356,27 @@ def llm_durumu() -> dict:
         "modeller": [],
         "yuklu": [],
         "onerilen_model": None,
+        "onerilen_baglam": ONERILEN_BAGLAM,
+        "kayit": None,
         "hata": None,
     }
+    if a["kayit"] not in KIPLER:
+        d["hata"] = f"Bilinmeyen LLM_KAYIT değeri: '{a['kayit']}'. Boş, 'oynat' ya da 'kaydet' olmalı (.env)."
+        return d
+    if a["kayit"]:
+        try:
+            k = KayitDosyasi.ac(a["kayit_dosyasi"], olustur=a["kayit"] == "kaydet")
+        except KayitHatasi as e:
+            d["hata"] = str(e)
+            return d
+        d["kayit"] = {"kip": a["kayit"], **k.ozet()}
+        if a["kayit"] == "oynat":
+            d["modeller"] = k.modeller
+            d["ulasilabilir"] = bool(k.modeller)
+            d["onerilen_model"] = a["model"] if a["model"] in k.modeller else (k.modeller or [None])[0]
+            if not k.modeller:
+                d["hata"] = f"Kayıt dosyası boş: {k.yol}"
+            return d
     try:
         cevap = _http_json(a["base_url"] + "/models", api_key=a["api_key"])
         d["modeller"] = sorted(m["id"] for m in cevap.get("data", []) if m.get("id"))
@@ -350,6 +397,8 @@ def llm_durumu() -> dict:
                     {
                         "ad": m.get("name") or m.get("model"),
                         "gpu_yuzde": round(100 * (m.get("size_vram") or 0) / boyut) if boyut else None,
+                        # Ollama'nın bu model için açtığı bağlam penceresi (token); eski sürümler bildirmez
+                        "baglam": m.get("context_length"),
                     }
                 )
         except (OSError, ValueError, KeyError, TypeError):
@@ -363,8 +412,8 @@ def llm_durumu() -> dict:
     return d
 
 
-def istemci_kur(model: str | None):
-    """Seçilen modelle OpenAI uyumlu istemci; diğer ayarlar .env'den. (Testler bunu değiştirir.)"""
+def canli_istemci(model: str | None):
+    """Seçilen modelle OpenAI uyumlu istemci; diğer ayarlar .env'den."""
     from planlayici.llm.istemci import OpenAIUyumluIstemci
 
     a = llm_ayarlari()
@@ -382,9 +431,30 @@ def istemci_kur(model: str | None):
     )
 
 
+def istemci_kur(model: str | None):
+    """Panel işlerinin istemcisi. (Testler bunu değiştirir.)
+
+    LLM_KAYIT=oynat ise LLM çağrılmaz, kayıttaki cevaplar döner; LLM_KAYIT=kaydet ise canlı
+    cevaplar kayda da yazılır (planlayici/llm/kayit.py).
+    """
+    a = llm_ayarlari()
+    if a["kayit"] not in KIPLER:
+        raise PanelHatasi(f"Bilinmeyen LLM_KAYIT değeri: '{a['kayit']}'. Boş, 'oynat' ya da 'kaydet' olmalı.")
+    try:
+        if a["kayit"] == "oynat":
+            return oynatan_kur(model, a["kayit_dosyasi"])
+        if a["kayit"] == "kaydet":
+            return KaydedenIstemci(canli_istemci(model), KayitDosyasi.ac(a["kayit_dosyasi"], olustur=True))
+    except KayitHatasi as e:
+        raise PanelHatasi(str(e)) from e
+    return canli_istemci(model)
+
+
 def model_bosalt(model: str) -> dict:
     """Modeli Ollama'nın belleğinden çıkarır (iki model yüklüyken demo 3–4 kat yavaşlıyor)."""
     a = llm_ayarlari()
+    if a["kayit"] == "oynat":
+        raise PanelHatasi("Kayıttan oynatmada model belleğe yüklenmez; boşaltılacak bir şey yok.")
     kok = _ollama_kok(a["base_url"])
     if not kok:
         raise PanelHatasi("Model boşaltma yalnızca Ollama ile çalışır.")
@@ -582,13 +652,17 @@ def planla_isi(
     llm_kontrol: bool = True,
     kalite: bool = True,
     kiyas: bool = False,
+    istemci=None,
 ) -> dict:
-    """Zincirin tamamı: istekler → koşullar → program (→ uzlaştırıcı) (→ sadece LLM kıyası)."""
+    """Zincirin tamamı: istekler → koşullar → program (→ uzlaştırıcı) (→ sadece LLM kıyası).
+
+    `istemci` verilmezse `istemci_kur(model)` (demo kaydı kendi istemcisini verir).
+    """
     from planlayici.boru_hatti import isteklerden_kosullar
 
     baslangic = time.monotonic()
     bolum = bolum_yukle(bolum_no)
-    istemci = istemci_kur(model)
+    istemci = istemci or istemci_kur(model)
     yorum_adimi = is_.adim(
         "Yorumlama",
         f"{len(istekler)} istek {_model_adi(istemci)} ile koşula çevriliyor"
@@ -660,7 +734,7 @@ def planla_isi(
     return sonuc
 
 
-def uzlas_isi(is_: Is, bolum_no: int, kosul_listesi, model: str | None) -> dict:
+def uzlas_isi(is_: Is, bolum_no: int, kosul_listesi, model: str | None, istemci=None) -> dict:
     """Elle değiştirilmiş koşullardaki çelişkiyi LLM'e açıklatır."""
     bolum = bolum_yukle(bolum_no)
     kosullar = kosullari_oku(kosul_listesi)
@@ -670,7 +744,7 @@ def uzlas_isi(is_: Is, bolum_no: int, kosul_listesi, model: str | None) -> dict:
     is_.bitir(adim, _cozum_ozeti(cozum))
     if cozum.durum != "cozumsuz":
         return {"uzlasma": None, "celisen_kosullar": [], "not": "Bu koşullarla çözüm var; açıklanacak çelişki yok."}
-    istemci = istemci_kur(model)
+    istemci = istemci or istemci_kur(model)
     return {
         "uzlasma": _uzlastir(is_, istemci, bolum, kosullar, cozum),
         "celisen_kosullar": cozum.celisen_kosullar,
@@ -680,6 +754,12 @@ def uzlas_isi(is_: Is, bolum_no: int, kosul_listesi, model: str | None) -> dict:
 def isit_isi(is_: Is, model: str | None) -> dict:
     """Modeli belleğe yükler (ilk çağrı yarım dakikayı bulabilir); sunumdan önce kullanılır."""
     istemci = istemci_kur(model)
+    if getattr(istemci, "oynatma", False):
+        adim = is_.adim("Kayıttan oynatma", "LLM çağrılmıyor; belleğe yüklenecek model yok")
+        is_.bitir(adim, "Hazır")
+        return {"model": _model_adi(istemci), "cevap": ""}
+    if isinstance(istemci, KaydedenIstemci):
+        istemci = istemci.ic  # ısıtma sorusu kayda girmesin ve her seferinde modele gitsin
     adim = is_.adim("Model yükleniyor", f"{_model_adi(istemci)} belleğe alınıyor; ilk çağrı yarım dakikayı bulabilir")
     cevap = istemci.sohbet(
         [{"role": "user", "content": "Türkiye'nin başkenti neresi? Yalnızca şehrin adını yaz."}]

@@ -168,6 +168,7 @@ class Isleyici(BaseHTTPRequestHandler):
                         for no, ayar in islemler.BOLUMLER.items()
                     ],
                     "sonuc_klasoru": str(self.server.sonuc_klasoru),
+                    "ornek_istekler": {str(no): list(i) for no, i in islemler.ORNEK_ISTEKLER.items()},
                 },
             )
         if yol == "/api/llm":

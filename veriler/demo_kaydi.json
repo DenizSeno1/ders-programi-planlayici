@@ -1,0 +1,1037 @@
+{
+ "surum": 1,
+ "istem_surumu": "ad8c28f51d",
+ "olusturma": "2026-12-08T23:24:45",
+ "guncelleme": "2026-12-08T23:49:35",
+ "kayitlar": {
+  "09a2f732d7fece254f576ef936d3fdb66f0fc1adcad29ebded01c4ba3219c658": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Ayşe Hoca sadece salı ve çarşamba günleri gelebiliyor.",
+   "sure_sn": 1.08,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H2\", \"gunler\": [\"Salı\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ayşe Hoca sadece salı ve çarşamba günleri gelebiliyor\"}]}"
+  },
+  "3ae90c17e94ae59b7e09773d511935e5486ad6cb26692374dbeafbcdf99b5b09": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.54,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "2f737d568a0e1a1bf7159f796b47a952f5617c34c0b0fe19780c35fe84b24ff0": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Ayşe Hoca günde en fazla 4 saat ders versin.",
+   "sure_sn": 0.92,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H2\", \"max_saat\": 4, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ayşe Hoca günde en fazla 4 saat ders versin\"}]}"
+  },
+  "68ac071f769f954237174f32db00f205d75ad51a0da441dc5e4276a943ab68e8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "a641a7c4f9568627281b8068e970c7208d543aec9ef015160b1d06fafd7a367a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Zeynep Hoca cuma günleri gelemiyor.",
+   "sure_sn": 0.93,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H4\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Zeynep Hoca cuma günleri gelemiyor\"}]}"
+  },
+  "7f8d5ff5697b1d20274d435c475e0d167b2e6bd9c6e179b335785d0e721dba8c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "08fe38729f94ed459a4d961cb18f8fff070a7e4475412a9565dbbe50c92a1de3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ayşe Hoca günde en fazla 4 saat ders versin\", \"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\":",
+   "sure_sn": 2.66,
+   "cevap": "{\n  \"aciklama\": \"Ayşe Hoca'nın (H2) toplam haftalık ders yükü 9 saattir (BMT301: 4 saat, BMT307: 3 saat, BMT105: 2 saat). Ancak Ayşe Hoca sadece Salı ve Çarşamba günleri gelebildiği için bu 9 saati sadece 2 güne sığdırması gerekiyor. Günde en fazla 4 saat ders verebildiği için toplamda en fazla 8 saat ders verebilir, bu da 9 saatlik ders yüküyle çelişmektedir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Ayşe Hoca'nın günlük ders saati sınırı 5 saate çıkarılsın.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Ayşe Hoca günde en fazla 4 saat ders versin\",\n        \"tip\": \"gunluk_max_saat\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H2\",\n        \"max_saat\": 5\n      }\n    },\n    {\n      \"metin\": \"Ayşe Hoca'nın günlük ders saati sınırı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"Ayşe Hoca'nın sadece Salı ve Çarşamba gelebilme kısıtlaması tercihe çevrilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "9b708690f9c7678c4e9b18f4a6b7d6026bb65fa7aa00dc8a4749a69cb6c49d93": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Zeynep Hoca cuma günleri gelemiyor.",
+   "sure_sn": 8.34,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "8aab4dbc3e5ad8e3f4bdfb7e85b3126c5be14c3312f88b1e6e68ad0a166ebb9d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Doç. Dr. Ayşe Kaya (H2): günde en çok 4 saat\", \"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\"",
+   "sure_sn": 3.78,
+   "cevap": "{\n  \"aciklama\": \"Doç. Dr. Ayşe Kaya (H2) toplamda 9 saatlik dersi (BMT105: 2s, BMT301: 4s, BMT307: 3s) vermektedir. Bu derslerin sadece Salı ve Çarşamba günlerine sığdırılması istendiğinde, toplam 9 saatin bu iki güne bölünmesi gerekir. Ancak günde en fazla 4 saat sınırı nedeniyle, iki günde toplam en fazla 8 saat ders verebilir; bu durumda 1 saatlik derslik çakışma oluşmaktadır.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"H2'nin günde en çok 4 saat ders verme sınırı 5 saate çıkarılsın.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Doç. Dr. Ayşe Kaya (H2): dersler yalnızca Salı, Çarşamba günleri\",\n        \"tip\": \"gunluk_max_saat\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H2\",\n        \"max_saat\": 5\n      }\n    },\n    {\n      \"metin\": \"H2'nin dersleri için Salı ve Çarşamba günlerine ek olarak Pazartesi günü de dahil edilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Doç. Dr. Ayşe Kaya (H2): dersler yalnızca Salı, Çarşamba günleri\",\n        \"hedef_turu\": \"hoca\",\n        \"hedef_id\": \"H2\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Salı\",\n          \"Çarşamba\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"H2'nin dersleri için günde en çok 4 saat verme sınırı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "e984569d07d9bf96983ac82471abfc322ab9cf6414a79e15a7169c33929421a1": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 3. sınıfın Algoritma Analizi, Veritabanı Sistemleri, Veritabanı Laboratuvarı ve Yapay Zekaya Giriş dersleri hiçbir ikisi aynı gün olmasın.",
+   "sure_sn": 1.09,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ayni_gun_olmasin\", \"ders_idler\": [\"BMT301\", \"BMT303\", \"BMT305\", \"BMT307\"], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıfın Algoritma Analizi, Veritabanı Sistemleri, Veritabanı Laboratuvarı ve Yapay Zekaya Giriş dersleri hiçbir ikisi aynı gün olmasın.\"}]}"
+  },
+  "2908329d13fa02173cf02a46a40bf558bd1816d06ce5437faa41eee2d3a810ea": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.54,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "aa2ad60473dda7155003b017f8ab2fcd0fb713722b4f8ee76aa9c972aff0e47d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 3. sınıf öğrencileri sadece salı ve çarşamba günleri okula gelebiliyor.",
+   "sure_sn": 0.96,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G3\", \"gunler\": [\"Salı\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıf öğrencileri sadece salı ve çarşamba günleri okula gelebiliyor\"}]}"
+  },
+  "fe4093ade9006b6f1bb14999ae22185008e9269c68a198229a64371f1ed745a3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "cdd7c70ca0b88c595b474feac2d796e82db617c98a91e57e94b31622128dbe56": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Emre Bey pazartesi sabahları gelemiyor.",
+   "sure_sn": 0.99,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H5\", \"gunler\": [\"Pazartesi\"], \"saatler\": [9, 10, 11, 12], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Emre Bey pazartesi sabahları gelemiyor\"}]}"
+  },
+  "98a5fd305c6338bbaab6bb017ee852108f51c4f80e03b4d9bfd8143937c18f13": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "31ce86ba51894f6e8cbc7bff623a7eba8a75300d4649204dbfc01d2624411fde": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıf öğrencileri sadece salı ve çarşamba günleri okula gelebiliyor\", \"hedef_turu\": \"grup\", \"hedef_id\"",
+   "sure_sn": 3.72,
+   "cevap": "{\n  \"aciklama\": \"3. sınıfın (G3) toplam 12 saatlik ders yükü (BMT301: 4s, BMT303: 3s, BMT305: 2s, BMT307: 3s) sadece Salı ve Çarşamba günlerine sığdırılmaya çalışılmaktadır. Ancak 'ayni_gun_olmasin' kuralı nedeniyle bu 4 dersin her biri farklı bir güne konulmalıdır. Bu durumda 4 farklı ders için en az 4 farklı gün gerekmektedir, fakat öğrenciler sadece 2 gün okula gelebilmektedir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Algoritma Analizi ve Veritabanı Sistemleri derslerinin aynı gün olabileceği şekilde kuralı gevşetilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"3. sınıfın Algoritma Analizi, Veritabanı Sistemleri, Veritabanı Laboratuvarı ve Yapay Zekaya Giriş dersleri hiçbir ikisi aynı gün olmasın.\",\n        \"tip\": \"ayni_gun_olmasin\",\n        \"ders_idler\": [\n          \"BMT301\",\n          \"BMT303\"\n        ]\n      }\n    },\n    {\n      \"metin\": \"3. sınıfın derslerinin aynı gün olmama kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"3. sınıf öğrencileri için okul gün sayısı Perşembe gününü de kapsayacak şekilde genişletilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"3. sınıf öğrencileri sadece salı ve çarşamba günleri okula gelebiliyor\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"G3\",\n        \"gunler\": [\n          \"Salı\",\n          \"Çarşamba\",\n          \"Perşembe\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    }\n  ]\n}"
+  },
+  "fdd14d7cd8d88b506584f10e96649555bdaa9f6961f9a87b45da80b3ad475780": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Emre Bey pazartesi sabahları gelemiyor.",
+   "sure_sn": 1.74,
+   "cevap": "{\n  \"cozum_var\": false,\n  \"aciklama\": \"3. sınıf öğrencileri sadece Salı ve Çarşamba günleri okula gelebiliyor ancak bu iki gün toplamda sadece 16 saatlik ders saati bulunurken, 3. sınıfın toplam ders yükü (Algoritma Analizi 4s, Veritabanı Sistemleri 3s, Veritabanı Laboratuvarı 2s, Yapay Zekaya Giriş 3s) 12 saat etmektedir. Ancak 3. sınıf derslerinin hiçbirinin aynı gün olmaması kuralı (4 farklı dersin her biri farklı güne dağıtılması) ile sadece 2 gün okula gelebilme kısıtlaması matematiksel olarak çelişmektedir.\",\n  \"atamalar\": []\n}"
+  },
+  "df506deec06e1a2ad4ff7dedb8836bdc85d5d910424f15b24184912d8749bf30": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"3. Sınıf (G3): dersler yalnızca Salı, Çarşamba günleri\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G3\", \"gunler\"",
+   "sure_sn": 3.02,
+   "cevap": "{\n  \"aciklama\": \"3. Sınıf (G3) grubunun dersleri sadece Salı ve Çarşamba günlerine kısıtlanmış durumda. Ancak bu gruptaki 4 farklı dersin (BMT301, BMT303, BMT305, BMT307) aynı gün yapılmaması kuralı, bu 4 dersin 2 güne sığdırılmasını imkansız kılmaktadır. 4 dersin her biri farklı günlerde olabilmesi için en az 4 farklı güne ihtiyaç vardır.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"3. Sınıf (G3) dersleri için haftalık gün sınırını Perşembe gününü de kapsayacak şekilde genişletin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"3. Sınıf (G3): dersler yalnızca Salı, Çarşamba günleri\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"G3\",\n        \"gunler\": [\n          \"Salı\",\n          \"Çarşamba\",\n          \"Perşembe\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"Derslerin aynı gün olmaması kuralını tercihe çevirin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"Derslerin aynı gün olmaması kuralını kaldırın.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"kapat\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "3a805d9db4d5b84385287cf6cc3dec31c7bfb8754960570f7bb376f5fccb9f5c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Programlamaya Giriş dersi kesinlikle sadece pazartesi sabahı olsun.",
+   "sure_sn": 1.06,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"ders\", \"hedef_id\": \"BMT101\", \"gunler\": [\"Pazartesi\"], \"saatler\": [9, 10, 11, 12], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Programlamaya Giriş dersi kesinlikle sadece pazartesi sabahı olsun.\"}]}"
+  },
+  "6e9180baa74230f0a8cdb16f17e81756e1ebb72ae3fa9f5eef07aa1dafbcf783": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "34e5977f6d033dd4fad3a8aeefd5091318b0c5954d81f40d4f7f7af7ca833b5b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 1. sınıfın pazartesi günü hiçbir dersi olmasın.",
+   "sure_sn": 0.92,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G1\", \"gunler\": [\"Pazartesi\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. sınıfın pazartesi günü hiçbir dersi olmasın\"}]}"
+  },
+  "cc5de4ac7421a443185a1b8c0ffe4f5e5098a20b7563720ff5eb8d1d0a59109e": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "9259daf9664439c072d2fadcda3429729de637fb5ecc8819befd486ac5aa49a8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Elif Hoca çarşamba günleri gelemiyor.",
+   "sure_sn": 0.91,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H6\", \"gunler\": [\"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Elif Hoca çarşamba günleri gelemiyor\"}]}"
+  },
+  "e9d75e73eca5612ca75ee2ee7701b17b177ce6d5a71e5715824021ef7a5b2e68": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "da4650260f2702e7abca8bc5d87bd0eccbe0f6c82cff184f180b2eb9a7e6c9c0": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. sınıfın pazartesi günü hiçbir dersi olmasın\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G1\", \"gunler\": [\"Paza",
+   "sure_sn": 2.37,
+   "cevap": "{\n  \"aciklama\": \"Programlamaya Giriş (BMT101) dersinin sadece Pazartesi sabahı olması isteniyor ancak aynı zamanda 1. sınıfın (G1) Pazartesi günü hiçbir dersinin olmaması isteniyor. BMT101 dersi G1 grubuna ait olduğu için bu iki kural birbiriyle çelişiyor.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Programlamaya Giriş dersi için Pazartesi yerine Salı sabahı seçeneği eklensin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Programlamaya Giriş dersi kesinlikle sadece pazartesi sabahı olsun.\",\n        \"hedef_turu\": \"ders\",\n        \"hedef_id\": \"BMT101\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Salı\"\n        ],\n        \"saatler\": [\n          9,\n          10,\n          11,\n          12\n        ],\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"1. sınıfın Pazartesi günü dersi olmaması kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "038d56c26d33e52e6f9b82c1683a95bee7c0bfdf843265a91c6800991b930842": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Elif Hoca çarşamba günleri gelemiyor.",
+   "sure_sn": 0.89,
+   "cevap": "{\n  \"cozum_var\": false,\n  \"aciklama\": \"Programlamaya Giriş (BMT101) dersi kesinlikle Pazartesi sabahı olmalıdır ancak 1. sınıfın (G1) Pazartesi günü hiçbir dersi olmaması kuralı ile çelişmektedir.\",\n  \"atamalar\": []\n}"
+  },
+  "1ff7840ce39102ef8263181339325fec6a6465a8d4da60bab54cd10f50122c8c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. Sınıf (G1): Pazartesi, bütün gün ders olmasın\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G1\", \"gunler\": [\"Pa",
+   "sure_sn": 2.52,
+   "cevap": "{\n  \"aciklama\": \"BMT101 dersi için Pazartesi 09:00-13:00 arasına zorunlu bir kısıtlama varken, G1 grubunun Pazartesi günü hiçbir dersinin olmaması isteniyor. BMT101 dersi G1 grubuna ait olduğu için bu iki kural aynı anda sağlanamaz.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"BMT101 dersi için Pazartesi yerine Salı gününü ekleyelim.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Programlamaya Giriş (BMT101): dersler yalnızca Pazartesi günleri, 09:00–13:00 arası\",\n        \"hedef_turu\": \"ders\",\n        \"hedef_id\": \"BMT101\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Salı\"\n        ],\n        \"saatler\": [\n          9,\n          10,\n          11,\n          12\n        ],\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"G1 grubunun Pazartesi günü dersinin olmaması kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "2da5f1f1fb7cc654afeeb3640f4e8ac558da92a423f5ce5ed738b0464842d435": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Matematik I dersi kesinlikle 4 saat kesintisiz tek blok olarak işlensin.",
+   "sure_sn": 0.89,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"MAT101\", \"blok_uzunlugu\": 4, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Matematik I dersi kesinlikle 4 saat kesintisiz tek blok olarak işlensin\"}]}"
+  },
+  "745a76d785f311185ad4ba032ac715fe4a1e25d9c9c8a61ccb6ebe1562726a5e": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "2391697232c464cbb5768d8ff3c67cf185415e97b5d2faf89d16334829a464e3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 1. sınıf günde en fazla 3 saat ders görsün, bu zorunlu.",
+   "sure_sn": 0.95,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G1\", \"max_saat\": 3, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. sınıf günde en fazla 3 saat ders görsün, bu zorunlu.\"}]}"
+  },
+  "1a3afce07a7466eefce5edc0745ef2a79610392d945d3c049256ecd9afc33424": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "f5a4a708d0ad47a52606461baffe8cfbaedf7893e7d32a764795853945c2e3c3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Elif Hoca perşembe günleri gelemiyor.",
+   "sure_sn": 0.91,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H6\", \"gunler\": [\"Perşembe\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Elif Hoca perşembe günleri gelemiyor\"}]}"
+  },
+  "ce8cb3669b5c81799a089d8465866553d13912da56ce98a76eb3253df3c6e2b4": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "1b8a56c559a98973abb81a926a9bb81735080a58ca0e6a3196be102cdd64c885": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. sınıf günde en fazla 3 saat ders görsün, bu zorunlu.\", \"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"grup\",",
+   "sure_sn": 2.9,
+   "cevap": "{\n  \"aciklama\": \"Matematik I dersi için 4 saatlik kesintisiz bir blok isteniyor ancak 1. sınıf grubunun günlük maksimum ders saati 3 saat ile sınırlandırılmış. Bir dersin tek blokta işlenebilmesi için o günkü ders saati sınırının en az dersin blok uzunluğu kadar olması gerekir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Matematik I dersinin blok uzunluğunu 3 saate düşürün.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Matematik I dersi kesinlikle 4 saat kesintisiz tek blok olarak işlensin\",\n        \"tip\": \"ders_blok\",\n        \"ders_id\": \"MAT101\",\n        \"blok_uzunlugu\": 3\n      }\n    },\n    {\n      \"metin\": \"1. sınıfın günlük maksimum ders saati sınırını 4 saate çıkarın.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"1. sınıf günde en fazla 3 saat ders görsün, bu zorunlu.\",\n        \"tip\": \"gunluk_max_saat\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"G1\",\n        \"max_saat\": 4\n      }\n    },\n    {\n      \"metin\": \"1. sınıfın günlük ders saati sınırı koşulunu tercihe çevirin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "c4e7a4aac9f9cb3bee44b858a2217d93cef71900db364f0c4f92189f56dda222": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Elif Hoca perşembe günleri gelemiyor.",
+   "sure_sn": 1.49,
+   "cevap": "{\n  \"cozum_var\": false,\n  \"aciklama\": \"1. Sınıf (G1) için toplam 13 saatlik ders yükü bulunmaktadır (BMT101:3, BMT103:2, MAT101:4, FIZ101:3, BMT105:2). Günde en fazla 3 saat ders görme kısıtlaması ile bu derslerin tamamının tamamlanması için en az 5 gün gerekmektedir. Ancak, MAT101 dersinin 4 saatlik kesintisiz tek blok olması kuralı, 'günde en fazla 3 saat ders' kuralıyla doğrudan çelişmektedir.\",\n  \"atamalar\": []\n}"
+  },
+  "67ff0ea2165ac9190f4234f4f47d52818b3f2c46669b0a9423042730abbbbdf3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. Sınıf (G1): günde en çok 3 saat\", \"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G1\", \"m",
+   "sure_sn": 2.83,
+   "cevap": "{\n  \"aciklama\": \"MAT101 dersi 4 saatlik kesintisiz bir blok halinde işlenmek zorundadır, ancak G1 grubunun günlük maksimum ders saati 3 saat ile sınırlandırılmıştır. Bu durumda 4 saatlik blok tek bir güne sığamaz.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"MAT101 dersinin blok uzunluğunu 3 saate düşürün.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Matematik I (MAT101): 4 saatlik bloklar halinde\",\n        \"tip\": \"ders_blok\",\n        \"ders_id\": \"MAT101\",\n        \"blok_uzunlugu\": 3\n      }\n    },\n    {\n      \"metin\": \"G1 grubunun günlük maksimum ders saati sınırını 4 saate çıkarın.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"1. Sınıf (G1): günde en çok 3 saat\",\n        \"tip\": \"gunluk_max_saat\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"G1\",\n        \"max_saat\": 4\n      }\n    },\n    {\n      \"metin\": \"G1 grubunun günlük ders saati sınırı koşulunu tercihe çevirin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "55fe4582499f3f3652d06aee7c8a096bb5818f0320f4d81fb20a1ab25b331eec": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Ahmet Hoca cuma günleri gelemiyor.",
+   "sure_sn": 0.9,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H1\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ahmet Hoca cuma günleri gelemiyor\"}]}"
+  },
+  "b1f878df28264ab61fc1ba89f758a7cd9ec4fe2d833ca6142d62d2a728d10b7a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "84931b9c697f9fa7d36b25246ac7c7d99541dfd41956defa83b4ca56cb9453d1": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Elif Hoca perşembe öğleden sonra gelemiyor.",
+   "sure_sn": 1.0,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H6\", \"gunler\": [\"Perşembe\"], \"saatler\": [13, 14, 15, 16], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Elif Hoca perşembe öğleden sonra gelemiyor\"}]}"
+  },
+  "4738f445cd967af4469cb01508c5c2efd176983e23954e07fd057314306bcfbf": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "4205c7186e145dff91f3a8d90350e364823b2ffb2857910e6cec4078f0b021c5": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Algoritma Analizi dersi kesinlikle ikişer saatlik bloklar halinde işlensin.",
+   "sure_sn": 0.87,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"BMT301\", \"blok_uzunlugu\": 2, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Algoritma Analizi dersi kesinlikle ikişer saatlik bloklar halinde işlensin\"}]}"
+  },
+  "a08b3efdc5a916f8e7835466f7f6b8f5d512178cb69be8e6986c15d20fcb072b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "acb66f30ba4e4d56cc832a4a447a2004380098a2091aac8fbc6a56649cfed92f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Algoritma Analizi dersi kesinlikle ikişer saatlik bloklar halinde işlensin.",
+   "sure_sn": 8.44,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D101\" }\n  ]\n}"
+  },
+  "36835d5aab01f7f0b1f62643c0f273301a7ff18916e4cec2e2320a74ffbd50fc": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Veritabanı Sistemleri dersi ile Veritabanı Laboratuvarı aynı güne gelmesin.",
+   "sure_sn": 0.91,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ayni_gun_olmasin\", \"ders_idler\": [\"BMT303\", \"BMT305\"], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Veritabanı Sistemleri dersi ile Veritabanı Laboratuvarı aynı güne gelmesin\"}]}"
+  },
+  "f552bc8eecb8b1d373da9beac38c2364d95774ccc9eabbabae7bc65eddf8c598": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "e40eced0ba1625a494ec6cc151f286842cdf9b1d7bd777ac18dda908f94e6f30": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Zeynep Hoca'nın haftada bir günü tercihen boş olsun.",
+   "sure_sn": 0.86,
+   "cevap": "{\"kosullar\": [{\"tip\": \"bos_gun\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H4\", \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"Zeynep Hoca'nın haftada bir günü tercihen boş olsun\"}]}"
+  },
+  "72668045917ae54e3898807714ef7abf438485ca065260ac400904839a1a72a9": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "45a211b98c8e5e0c18ee6cdb5bbbdb6a19d6b1a59e0fad24fd7f165d4f861c25": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 2. sınıflar mümkünse günde en fazla 5 saat ders görsün.",
+   "sure_sn": 0.9,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G2\", \"max_saat\": 5, \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıflar mümkünse günde en fazla 5 saat ders görsün\"}]}"
+  },
+  "6ba994b5a817b09d5f8ae72adc4371e66f36b59790d8d06c281e887849291bcc": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.49,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "dd8b82ee90045c94878fe1e1e217450c1486265a6fb58d249ae9d8233ed2b15f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Veri Yapıları labı tercihen perşembe günü olsun.",
+   "sure_sn": 0.97,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"ders\", \"hedef_id\": \"BMT203\", \"gunler\": [\"Perşembe\"], \"saatler\": null, \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"Veri Yapıları labı tercihen perşembe günü olsun.\"}]}"
+  },
+  "db2a91e6c357cfc887fc259d24c2fa1b0f847550e481c30badf457ca7e0c16ae": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "1f6b58cf0877a7fd52bd43725cf14475b6c4794f31f529ea94889ef5686dc55c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. Veri Yapıları labı tercihen perşembe günü olsun.",
+   "sure_sn": 8.38,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "eb4aa5cbb22786a4b055be7e8ed48155cb6d1415272c20ba97b29b97fbcfb419": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Veri Yapıları dersi mutlaka D-101 sınıfında yapılmak zorunda.",
+   "sure_sn": 0.92,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_derslik\", \"ders_id\": \"BMT201\", \"derslik_id\": \"D101\", \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Veri Yapıları dersi mutlaka D-101 sınıfında yapılmak zorunda.\"}]}"
+  },
+  "32431bb7ab932ec190452366c95573b152263fdf1e6158d75d653c1bb44be200": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "99b46d87e87d26009002e970195de0ef91a5bb3d247bf385f334091d2f045ec8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Matematik I dersi Amfi'de yapılmak zorunda.",
+   "sure_sn": 0.88,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_derslik\", \"ders_id\": \"MAT101\", \"derslik_id\": \"AMFI\", \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Matematik I dersi Amfi'de yapılmak zorunda\"}]}"
+  },
+  "72acc4044539f8d270a815f7e495a9afaeec1ad1832b743bf2b1c6f4f7fd781d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "2b4b77a9f8bf2c269998702ab1c9cd2665d50a6dd88537262fd4b88d8df2bb83": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Veritabanı Sistemleri dersi D-102'de olmak zorunda.",
+   "sure_sn": 0.93,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_derslik\", \"ders_id\": \"BMT303\", \"derslik_id\": \"D102\", \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Veritabanı Sistemleri dersi D-102'de olmak zorunda\"}]}"
+  },
+  "a1750e1bec5fc8606f01572afe5e5683eb0628ce7812e7021030fa7d320dc965": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "94b3afe87891a782dc9c109037ee43e47e185ca4e505a88fdb327ad9ebe36936": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Emre Bey salı günleri gelemiyor.",
+   "sure_sn": 0.9,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H5\", \"gunler\": [\"Salı\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Emre Bey salı günleri gelemiyor\"}]}"
+  },
+  "a8e7476f188f4ba9e0e9c94a3cb2a300c5058e93b9095afebc3633ad4bfd0fb1": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "ff4742588d2c5adab22898eb7a8009b0a304e49ecc7f5c29ad70179a9766dd6b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. Emre Bey salı günleri gelemiyor.",
+   "sure_sn": 8.39,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"D102\" }\n  ]\n}"
+  },
+  "d93539a891b12fce1dd5e841859e5a142c03167876bfd190172cd86fd3fccf4b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Mehmet Hoca'nın dersleri sadece pazartesi ve çarşamba günleri olsun, kesinlikle.",
+   "sure_sn": 1.05,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H3\", \"gunler\": [\"Pazartesi\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Mehmet Hoca'nın dersleri sadece pazartesi ve çarşamba günleri olsun, kesinlikle.\"}]}"
+  },
+  "9fd992e080b7f8b2e87402f37149ab9e947a9d63ded67ae34aaa64d03928de2c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "fa57d830d373559ec2e7ccd1ad6282132c30234814babf96f9113de53443b30e": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Programlamaya Giriş dersi kesinlikle 3 saat kesintisiz işlensin.",
+   "sure_sn": 0.9,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"BMT101\", \"blok_uzunlugu\": 3, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Programlamaya Giriş dersi kesinlikle 3 saat kesintisiz işlensin\"}]}"
+  },
+  "d1bcab18debb4819c9890be6d559a03efd69aab273f3ef693ab8eee730a1e288": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "e94ce9401e4dd686f9f0641111d9e54b85c84b4ceb2d2ec1d5fd3def0fc09761": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Ayşe Hoca günde kesinlikle en fazla 4 saat ders versin.",
+   "sure_sn": 0.92,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H2\", \"max_saat\": 4, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ayşe Hoca günde kesinlikle en fazla 4 saat ders versin\"}]}"
+  },
+  "02d595d4bb233acce7822153aed9245ff356ce1d172de858817a3931ee83b3ee": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.51,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "a76c7158e5a2205530e917def918e357c54c56f26f50dd1377393010699cf64b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 3. sınıfın dersleri tercihen cuma günü olmasın.",
+   "sure_sn": 0.94,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G3\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıfın dersleri tercihen cuma günü olmasın\"}]}"
+  },
+  "c78ace067f22cdf410e56ca445b97eebe2af4afc5ee6ab26d4e42a6109b3d36c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "0721aa8f785aa492ca2ae8a7cea96a45f8fc7568f1cc3899aa7b6a906f175912": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. 3. sınıfın dersleri tercihen cuma günü olmasın.",
+   "sure_sn": 8.44,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D102\" }\n  ]\n}"
+  },
+  "047539f7592b574af4e92a66b57973fca19f80a0e968332e8132e6aab1f4e785": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Orhan Hoca salı günleri gelemiyor.",
+   "sure_sn": 1.39,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH7\", \"gunler\": [\"Salı\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Orhan Hoca salı günleri gelemiyor\"}]}"
+  },
+  "bd7ec3d0da41751ab1b983b3fbdf654b798b91d3d42dfafe8d73b1e4a19afaa8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "512b291f6728b3de33b3e22e8f3262b2faae5ce5468a1563661533b743437842": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 1. sınıfın bütün dersleri yalnızca pazartesi ve çarşamba günleri olsun.",
+   "sure_sn": 1.05,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG1\", \"gunler\": [\"Pazartesi\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"1. sınıfın bütün dersleri yalnızca pazartesi ve çarşamba günleri olsun\"}]}"
+  },
+  "627185d203a1ccec0f149fcdf7b79b8bfe1c3ad50bf1eef1b36118b3363773d9": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.59,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "3b6c273c1f9d6cbb969167ac0359854cc9f4d40f1307a22849934dfdd55379e8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 2. sınıfın dersleri de sadece pazartesi ve çarşamba günleri yapılsın.",
+   "sure_sn": 1.09,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG2\", \"gunler\": [\"Pazartesi\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıfın dersleri de sadece pazartesi ve çarşamba günleri yapılsın\"}]}"
+  },
+  "a74d3c2170bf09c63cca7e0398d37d973951daa7fa0f0b3bccb4e9353ff74049": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.58,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "90ec6961a1c260b3c3dcadec835100be1231c3fac0c85b44c46ff7a270dcd723": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıfın dersleri de sadece pazartesi ve çarşamba günleri yapılsın\", \"hedef_turu\": \"grup\", \"hedef_id\": ",
+   "sure_sn": 3.03,
+   "cevap": "{\n  \"aciklama\": \"1. sınıf (EG1) ve 2. sınıf (EG2) gruplarının tüm derslerinin sadece Pazartesi ve Çarşamba günlerine sığdırılması isteniyor. Ancak bu iki grubun toplam ders saati (EG1: 11 saat, EG2: 12 saat), bu iki günün sunduğu toplam kapasiteyi (2 gün x 8 saat = 16 saat) aşmaktadır. Aynı anda iki farklı grup ders işleyebileceği için teorik olarak mümkün görünse de, derslik ve hoca kısıtları dahil edildiğinde bu yoğunluk çakışmalara neden olmaktadır.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"2. sınıfın dersleri için Çarşamba gününü ekleyerek kapsamı genişletilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"2. sınıfın dersleri de sadece pazartesi ve çarşamba günleri yapılsın\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"EG2\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Çarşamba\",\n          \"Salı\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"2. sınıfın derslerinin sadece Pazartesi ve Çarşamba günlerinde olması isteği tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "e38e4291cfb46bd8c67cbfb336e46c0c97306b5c3947edc83ebeef3faab1107a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. 2. sınıfın dersleri de sadece pazartesi ve çarşamba günleri yapılsın.",
+   "sure_sn": 1.29,
+   "cevap": "{\n  \"cozum_var\": false,\n  \"aciklama\": \"1. Sınıf (EG1) ve 2. Sınıf (EG2) için toplam ders saati miktarı, Pazartesi ve Çarşamba günlerinde mevcut olan toplam saat dilimlerinden (toplam 16 saat) fazladır. EG1 için 11 saat, EG2 için 15 saat ders bulunmaktadır; bu derslerin sadece iki güne sığdırılması fiziksel olarak mümkün değildir.\",\n  \"atamalar\": []\n}"
+  },
+  "3d32e0a5e9e8c7a445c6b27d56be81d3728a2fb6c55f460b8ce2b1557d52fd3a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"2. Sınıf (EG2): dersler yalnızca Pazartesi, Çarşamba günleri\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG2\", \"",
+   "sure_sn": 3.74,
+   "cevap": "{\n  \"aciklama\": \"1. Sınıf (EG1) ve 2. Sınıf (EG2) gruplarının tüm derslerinin sadece Pazartesi ve Çarşamba günlerine sığdırılması isteniyor. Ancak bu iki grubun toplam ders yükü (EG1: 13 saat, EG2: 12 saat), bu iki günün toplam kapasitesini (2 gün x 8 saat = 16 saat) aşmaktadır. Her iki grubun dersleri aynı anda veya farklı saatlerde bu iki güne sığdırılamamaktadır.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"1. Sınıf (EG1) dersleri için Cuma gününü de ekleyelim.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"1. Sınıf (EG1): dersler yalnızca Pazartesi, Çarşamba günleri\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"EG1\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Çarşamba\",\n          \"Cuma\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"2. Sınıf (EG2) dersleri için Cuma gününü de ekleyelim.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"2. Sınıf (EG2): dersler yalnızca Pazartesi, Çarşamba günleri\",\n        \"hedef_turu\": \"grup\",\n        \"hedef_id\": \"EG2\",\n        \"gunler\": [\n          \"Pazartesi\",\n          \"Çarşamba\",\n          \"Cuma\"\n        ],\n        \"saatler\": null,\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"1. Sınıf (EG1) derslerinin sadece Pazartesi ve Çarşamba günlerinde olması kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "93390a9c21885a921ac681b9ef2d4b1b945ba5d8e7b7159dac0a4b9bb3cef60f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Selin Hanım cuma öğleden sonra ders veremez.",
+   "sure_sn": 1.06,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH2\", \"gunler\": [\"Cuma\"], \"saatler\": [13, 14, 15, 16], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Selin Hanım cuma öğleden sonra ders veremez.\"}]}"
+  },
+  "4ff00275419c736e2f51cc40eb4969cbccc8461482b40691275b746db8e40e15": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.57,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "88ff720bf03e31901c7979c4d2ab0231cb97ca224c37730b49798c5dc6908a3f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 4. sınıfın dört dersinin her biri ayrı bir günde olmalı.",
+   "sure_sn": 0.98,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ayni_gun_olmasin\", \"ders_idler\": [\"EEM401\", \"EEM403\", \"EEM405\", \"EEM407\"], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"4. sınıfın dört dersinin her biri ayrı bir günde olmalı.\"}]}"
+  },
+  "8c7354fd2b5fa00a2f4b086b690cecb633fe0182cc3c6a8a5e3e19ee8931abf3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.54,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "e17d0a53bb94a76d52c76fbe5adedb58a752155750ceef0d3efa870a52a9d2d4": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 4. sınıflar cuma günü okula gelmeyecek.",
+   "sure_sn": 0.96,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG4\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"4. sınıflar cuma günü okula gelmeyecek.\"}]}"
+  },
+  "76eda06ec43084f17c27d5b03e022d679adea614db737f55297e800298fb6649": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "f75b95412c9a8c5281c05bf34399673d77940686ab3919381620f6fc3d613e90": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 4. sınıfın pazartesi günü de hiç dersi olmasın.",
+   "sure_sn": 0.97,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG4\", \"gunler\": [\"Pazartesi\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"4. sınıfın pazartesi günü de hiç dersi olmasın\"}]}"
+  },
+  "ce5a8846cbbcccfe3da985067865c5b4ca08526a86da4525b67619e7fac19b22": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "f1cd244a7549d4693ced7b0b8f7e41b4febd1604d48c0aab276681e4e90bdf60": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"4. sınıfın pazartesi günü de hiç dersi olmasın\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG4\", \"gunler\": [\"Paz",
+   "sure_sn": 2.37,
+   "cevap": "{\n  \"aciklama\": \"4. sınıfın (EG4) dört dersinin (EEM401, EEM403, EEM405, EEM407) her biri farklı bir günde olmalıdır. Ancak 4. sınıfın Pazartesi ve Cuma günleri tamamen boş bırakılması istendiği için, bu 4 dersin sadece Salı, Çarşamba ve Perşembe olmak üzere 3 güne sığdırılması gerekmektedir. Bu durum, derslerin her birinin farklı günde olması kuralıyla çelişmektedir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"4. sınıfın dört dersinden birinin aynı gün yapılmesine izin verilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"4. sınıfın Pazartesi günü dersi olabilsin.\",\n      \"kosul_no\": 3,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"4. sınıfın Cuma günü dersi olabilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "553e0da78054f6f4502705ed59235dbedc1387f9db9ea369dde644fc8c297f5e": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. 4. sınıfın pazartesi günü de hiç dersi olmasın.",
+   "sure_sn": 9.36,
+   "cevap": "{\"cozum_var\": true, \"aciklama\": \"\", \"atamalar\": [{\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"Z10\"}]}"
+  },
+  "734ea6447940a57ea367d1dec0b2319629a3b3799c8e71c49c8fd80d56e74b37": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"4. Sınıf (EG4): Pazartesi, bütün gün ders olmasın\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG4\", \"gunler\": [\"",
+   "sure_sn": 2.78,
+   "cevap": "{\n  \"aciklama\": \"4. Sınıf (EG4) grubunun dersleri için toplam 11 saatlik ders yükü bulunmaktadır (EEM401: 3, EEM403: 3, EEM405: 2, EEM407: 3). Pazartesi ve Cuma günleri tamamen yasaklandığında, bu 11 saatin Salı, Çarşamba ve Perşembe günlerine (toplam 3 gün) sığdırılması gerekir. Ancak 'ayni_gun_olmasin' kuralı nedeniyle bu 4 dersin her biri farklı bir güne konulmalıdır. 3 gün içinde 4 farklı dersi farklı günlere dağıtmak matematiksel olarak mümkün değildir.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Kontrol Sistemleri (EEM401) ve Güç Elektroniği (EEM403) derslerinin aynı gün olmaması kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"4. Sınıf (EG4) grubunun Pazartesi günü dersinin olmaması kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 3,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"4. Sınıf (EG4) grubunun Cuma günü dersinin olmaması kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "64671a5c9897624228292e17873f796b5c8c3ea11073e8dce058734dd245a8a3": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Sinyaller ve Sistemler dersi kesinlikle sabah saatlerinde işlensin.",
+   "sure_sn": 1.06,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"ders\", \"hedef_id\": \"EEM305\", \"gunler\": null, \"saatler\": [9, 10, 11, 12], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Sinyaller ve Sistemler dersi kesinlikle sabah saatlerinde işlensin\"}]}"
+  },
+  "dc41633e9ae70c65e88b69d60d3d651fdf686aabacef8a39226e3825b3f8eb0f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "30fdd2883314165f889343036a1109b7c9faab07cf19b97b32ea65cb5eb56cee": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 3. sınıfın dersleri mümkünse çarşamba günü olmasın.",
+   "sure_sn": 0.98,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG3\", \"gunler\": [\"Çarşamba\"], \"saatler\": null, \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"3. sınıfın dersleri mümkünse çarşamba günü olmasın\"}]}"
+  },
+  "f1514c88b28ed06efac261a7809522e4e1243ce2e1ca5875f5c2368795e937dc": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "1f2c27adb6334cf571b5809371fbcc0ac8d9c3e131b5f4818d39a1ecfe7a0a91": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Selin Hanım sabahları üniversitede olmuyor.",
+   "sure_sn": 0.99,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH2\", \"gunler\": null, \"saatler\": [9, 10, 11, 12], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Selin Hanım sabahları üniversitede olmuyor.\"}]}"
+  },
+  "c8fbb8779d60349bed1887b0e136c60d24321aee9272305a7020143b217578fd": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "c1c09af7658fc8d5b8d429cce4d6f7d104b5255c19a84ee4b573481be900cf87": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Selin Hanım sabahları üniversitede olmuyor.\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH2\", \"gunler\": null, \"s",
+   "sure_sn": 2.69,
+   "cevap": "{\n  \"aciklama\": \"EEM305 dersi için Selin Hanım (EH2) görevli ancak dersin sabah saatlerinde (9-12) olması zorunlu tutulurken, Selin Hanım'ın bu saatlerde üniversitede bulunması yasaklanmış. Bu iki kısıtlama aynı anda sağlanamaz.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Sinyaller ve Sistemler dersi için sabah saatleri kısıtlaması tercihe çevrilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"Selin Hanım için sabah saatleri yasak kısıtlaması tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    },\n    {\n      \"metin\": \"Sinyaller ve Sistemler dersi için sabah saatleri aralığı öğleden sonrayı da kapsayacak şekilde genişletilsin.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Sinyaller ve Sistemler dersi kesinlikle sabah saatlerinde işlensin\",\n        \"hedef_turu\": \"ders\",\n        \"hedef_id\": \"EEM305\",\n        \"gunler\": null,\n        \"saatler\": [9, 10, 11, 12, 13, 14, 15, 16],\n        \"tip\": \"zaman_zorunlu\"\n      }\n    }\n  ]\n}"
+  },
+  "66929c40c9657ff053dee554b8eff49fa3356e3901eaefb461d63706c6b5d15c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Selin Hanım sabahları üniversitede olmuyor.",
+   "sure_sn": 9.43,
+   "cevap": "{\"cozum_var\": true, \"aciklama\": \"\", \"atamalar\": [{\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 16, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"B201\"}]}"
+  },
+  "9a09e9cc36c77a35162724fb3bbe91e7ea24a1eec8fe1e731761ab2c5ec2dc59": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "JSON: {\"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Doç. Dr. Selin Yurt (EH2): her gün, 09:00–13:00 arası ders olmasın\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"E",
+   "sure_sn": 2.64,
+   "cevap": "{\n  \"aciklama\": \"EEM305 dersi Doç. Dr. Selin Yurt (EH2) tarafından verilmektedir. EEM305 dersinin sadece 09:00-13:00 arasına konulması istenirken, aynı zamanda hocanın bu saat aralığında hiç dersi olmaması istenmektedir. Bu iki kural aynı anda sağlanamaz.\",\n  \"oneriler\": [\n    {\n      \"metin\": \"Sinyaller ve Sistemler (EEM305) dersinin saati 13:00-17:00 arasına kaydırılsın.\",\n      \"kosul_no\": 1,\n      \"eylem\": \"degistir\",\n      \"yeni_kosul\": {\n        \"zorunlu\": true,\n        \"agirlik\": 5,\n        \"kaynak_metin\": \"Sinyaller ve Sistemler (EEM305): dersler yalnızca 09:00–13:00 arası\",\n        \"hedef_turu\": \"ders\",\n        \"hedef_id\": \"EEM305\",\n        \"gunler\": null,\n        \"saatler\": [13, 14, 15, 16],\n        \"tip\": \"zaman_zorunlu\"\n      }\n    },\n    {\n      \"metin\": \"Doç. Dr. Selin Yurt (EH2) için 09:00–13:00 arası ders yasak kuralı tercihe çevrilsin.\",\n      \"kosul_no\": 2,\n      \"eylem\": \"tercihe_cevir\",\n      \"yeni_kosul\": null\n    }\n  ]\n}"
+  },
+  "a470019a7dbe3446b4507dcea5cb47aa84abc3617d6f2868faca8c9f0e19011e": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Kemal Hoca pazartesi günleri gelemiyor.",
+   "sure_sn": 0.97,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH1\", \"gunler\": [\"Pazartesi\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Kemal Hoca pazartesi günleri gelemiyor\"}]}"
+  },
+  "c1a2f3e3e6cd992ad4345c714bc3d719a10b0b286eaa0deeac9e7320a87bcd06": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "671ca09f33c88453413ba427c559b9fdbef3e536b30734961e0a125b0ed1c30a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Devre Teorisi kesinlikle ikişer saatlik bloklar halinde işlensin.",
+   "sure_sn": 0.89,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"EEM201\", \"blok_uzunlugu\": 2, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Devre Teorisi kesinlikle ikişer saatlik bloklar halinde işlensin\"}]}"
+  },
+  "b1f98be17f6ea355bd59b1661a1c8e1e75ed68f5a1d21f612aabc9dd51438f90": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "6d8b2758e9ddaf1cca407c55a30b6e9d7a5f1b602a996619fa430af63989cc5d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 1. sınıfın dersleri mümkünse öğleden sonra olmasın.",
+   "sure_sn": 0.99,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG1\", \"gunler\": null, \"saatler\": [13, 14, 15, 16], \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"1. sınıfın dersleri mümkünse öğleden sonra olmasın\"}]}"
+  },
+  "62265c3644a8ab01f74905af7e348cbc972dc785a0d1023a83adb7698da85320": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.54,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "95505508563b667303f3e20cb63b27d5eca98dcfffdee957edead72679299677": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Gömülü Sistemler Laboratuvarı Elektronik Laboratuvarı'nda yapılmak zorunda.",
+   "sure_sn": 0.91,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_derslik\", \"ders_id\": \"EEM405\", \"derslik_id\": \"ELAB\", \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Gömülü Sistemler Laboratuvarı Elektronik Laboratuvarı'nda yapılmak zorunda.\"}]}"
+  },
+  "91b637e6b435aa67e3b921e816d0ed38530c6dd62058c06fa9a7e3f093d08051": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "f0976298fa030b79fd5e7a29853d99b48815c0c5b196a98fc55c680350b7bfac": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. Gömülü Sistemler Laboratuvarı Elektronik Laboratuvarı'nda yapılmak zorunda.",
+   "sure_sn": 10.4,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"EEM101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"FIZ111\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"FIZ111\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"FIZ111\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM105\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"ELAB\" },\n    { \"ders_id\": \"EEM105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"ELAB\" },\n    { \"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM201\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM203\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"OLAB\" },\n    { \"ders_id\": \"EEM203\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"OLAB\" },\n    { \"ders_id\": \"MAT211\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"MAT211\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"MAT211\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM205\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM205\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM205\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM301\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM303\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"OLAB\" },\n    { \"ders_id\": \"EEM303\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"OLAB\" },\n    { \"ders_id\": \"EEM305\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM305\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM305\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM307\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM307\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM307\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"Z11\" },\n    { \"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"Z10\" },\n    { \"ders_id\": \"EEM405\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"ELAB\" },\n    { \"ders_id\": \"EEM405\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"ELAB\" },\n    { \"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"B201\" },\n    { \"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 16, \"derslik_id\": \"B201\" }\n  ]\n}"
+  },
+  "d14c91b3e8a9cc9bed1710a5cdf92b84d0483b7527bd63cf4d33a32e18585b5f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 2. sınıfın bütün dersleri yalnızca pazartesi, salı ve çarşamba günleri olsun.",
+   "sure_sn": 1.07,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG2\", \"gunler\": [\"Pazartesi\", \"Salı\", \"Çarşamba\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıfın bütün dersleri yalnızca pazartesi, salı ve çarşamba günleri olsun\"}]}"
+  },
+  "d562a572318fe81af5a4329ad5ab5182d4e9b3afdf2ad978368e465c5225f637": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.55,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "8efa404097c66d0e27b4c4cf311e8d4d77f1e8be2a87e0f2b2e945f267c6d8a0": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Analiz I ile Fizik I aynı gün olmasın.",
+   "sure_sn": 0.85,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ayni_gun_olmasin\", \"ders_idler\": [\"MAT111\", \"FIZ111\"], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Analiz I ile Fizik I aynı gün olmasın\"}]}"
+  },
+  "4bc8dece1c9f34fc99692ec8f4d415ce789dedbfa9650db3790cc841793e16f8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.55,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "afccddbfc3a2c52b695fe7684cb228637621b273c7c39fb8dd031774a1b884ae": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Orhan Hoca günde en fazla 3 saat ders versin.",
+   "sure_sn": 0.95,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH7\", \"max_saat\": 3, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Orhan Hoca günde en fazla 3 saat ders versin\"}]}"
+  },
+  "e02d71a190dcc2913fe1f5dbbed1e4b361c540fe3d905a994ff918ea29256300": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "e552cf00b64728a694a15a781e6b53385714bb2163236bb4021037db8df8b27f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Burak Hoca'nın haftada bir günü tercihen boş olsun.",
+   "sure_sn": 0.85,
+   "cevap": "{\"kosullar\": [{\"tip\": \"bos_gun\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"EH3\", \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"Burak Hoca'nın haftada bir günü tercihen boş olsun\"}]}"
+  },
+  "374cb27e71c7aa885c690f803cf3e00cd2aad9fb352141f3cef65d5414b67acb": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "a707655212cd0a9392e97ee29c01785549dc12c67648ffd263e03d0d9ced9e03": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. Burak Hoca'nın haftada bir günü tercihen boş olsun.",
+   "sure_sn": 9.45,
+   "cevap": "{\"cozum_var\": true, \"aciklama\": \"\", \"atamalar\": [{\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"B201\"}]}"
+  },
+  "13d683750023d243519a7f38a5e4d28569472238066c49bc2c72a498ad799c6f": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Mikroişlemciler dersi kesinlikle öğleden sonra işlensin.",
+   "sure_sn": 1.02,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"ders\", \"hedef_id\": \"EEM309\", \"gunler\": null, \"saatler\": [13, 14, 15, 16], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Mikroişlemciler dersi kesinlikle öğleden sonra işlensin\"}]}"
+  },
+  "bb69254a6822c901214678f8ddb9a117c727f8b4d59e8de5ebf8e75009fd9fed": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "4076243ce26ea8d621245725da22fa63daf2c68574e5b1e134efd2576e623662": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Elektromanyetik Alanlar ile Sinyaller ve Sistemler aynı gün olmasın.",
+   "sure_sn": 0.9,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ayni_gun_olmasin\", \"ders_idler\": [\"EEM307\", \"EEM305\"], \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Elektromanyetik Alanlar ile Sinyaller ve Sistemler aynı gün olmasın\"}]}"
+  },
+  "53c94fbdb39269e848478917d3277637328d8342990925f9cb305974d055ceb9": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.53,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "dad9427193456de24f3c5b3b749599a807568aa3566aadc3f35f7cda00f542cb": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 4. sınıflar mümkünse günde en fazla 3 saat ders görsün.",
+   "sure_sn": 0.95,
+   "cevap": "{\"kosullar\": [{\"tip\": \"gunluk_max_saat\", \"hedef_turu\": \"grup\", \"hedef_id\": \"EG4\", \"max_saat\": 3, \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"4. sınıflar mümkünse günde en fazla 3 saat ders görsün\"}]}"
+  },
+  "be08ee2f027db9592abfb3ee9e2784f1f0fb67ac9fc7d6c17bc5174ba2002919": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "ad0d4ca56a0e5243fde5350a9b4401d9c2ccb2b4b320edec36663dc326396962": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Haberleşme Sistemleri Z-11'de yapılmak zorunda.",
+   "sure_sn": 0.89,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_derslik\", \"ders_id\": \"EEM407\", \"derslik_id\": \"Z11\", \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Haberleşme Sistemleri Z-11'de yapılmak zorunda\"}]}"
+  },
+  "f14fea0831ac8ab010f973e2be194d41eca70c2e597547a4da82b98f66d6a454": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "8da9d9c04ecf682cd0a798854fae5254a8ef20ab0fb010114890bbfc8e995d55": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "4. Haberleşme Sistemleri Z-11'de yapılmak zorunda.",
+   "sure_sn": 9.33,
+   "cevap": "{\"cozum_var\": true, \"aciklama\": \"\", \"atamalar\": [{\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT111\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"FIZ111\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM103\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM105\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM203\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"MAT211\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM205\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM301\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM303\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"ELAB\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM305\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM307\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM309\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"Z10\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM401\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM403\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"B201\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM405\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"OLAB\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"Z11\"}, {\"ders_id\": \"EEM407\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"Z11\"}]}"
+  },
+  "b5f8cfe29ce7516f322f20352290a5ba68f1a476dc2c3883f6da23c69d8df069": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Ahmet Hoca cuma günleri gelemiyor",
+   "sure_sn": 1.34,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_yasak\", \"hedef_turu\": \"hoca\", \"hedef_id\": \"H1\", \"gunler\": [\"Cuma\"], \"saatler\": null, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Ahmet Hoca cuma günleri gelemiyor\"}]}"
+  },
+  "5b23035dc8e2b306a922e560da8ffa2eacabb8e4cbc6233b5df18ef809efcc98": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.48,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "ce73fdaf00d8454fa0a5585ba52575d0c265c7bd2f5e60538d0bd4db04132be4": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 0.97,
+   "cevap": "{\"kosullar\": [{\"tip\": \"zaman_zorunlu\", \"hedef_turu\": \"grup\", \"hedef_id\": \"G2\", \"gunler\": null, \"saatler\": [9, 10, 11, 12], \"zorunlu\": false, \"agirlik\": 5, \"kaynak_metin\": \"2. sınıfların dersleri mümkünse sabah olsun\"}]}"
+  },
+  "72fd9ccb2b7b8c0b739eddbf52c55c7d5eebe22205ef914f23b4dff7fc6a4e4e": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.52,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "3f40bddddc271292abc355f171cbcad377f445aed258026649e94323a118b66d": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "İstek: Algoritma Analizi ikişer saat blok halinde işlensin",
+   "sure_sn": 0.88,
+   "cevap": "{\"kosullar\": [{\"tip\": \"ders_blok\", \"ders_id\": \"BMT301\", \"blok_uzunlugu\": 2, \"zorunlu\": true, \"agirlik\": 5, \"kaynak_metin\": \"Algoritma Analizi ikişer saat blok halinde işlensin\"}]}"
+  },
+  "fc54eccb9157fe8066ad25ec899009ca3b035db0ed540f1d33fb85590baed67a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "]",
+   "sure_sn": 0.5,
+   "cevap": "{\"uygun\": true, \"sorunlar\": []}"
+  },
+  "7ef0fea8bfbe6bc5f977028b63f1280be72e388b55e0718e8174e3850b9f0c81": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Algoritma Analizi ikişer saat blok halinde işlensin",
+   "sure_sn": 8.38,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "720406bf3686a313f0e448e92c8981c0726b12e322b54e56b55c3181fa88d875": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "1. Ahmet Hoca cuma günleri gelemiyor",
+   "sure_sn": 11.91,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D102\" }\n  ]\n}"
+  },
+  "cb74fd1732f56112ffffbf5b82a44de43379e129566487968a86d2793de500ef": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "1. 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 8.27,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"D101\" }\n  ]\n}"
+  },
+  "c4c90c4841b268c3d5fd602df2c1eb44d0ed092f126df44ab1ebfdb9ecbd2e41": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "1. Algoritma Analizi ikişer saat blok halinde işlensin",
+   "sure_sn": 8.26,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 16, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "967a1e4623cf9949a39b3c53bd83700b665b0aafbf7dad48cd0dd8dc9476e523": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "2. 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 8.43,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"D101\" }\n  ]\n}"
+  },
+  "e5c9c06f5da249cdd0545db018a0d7f72ef787667224207c53006cbd44a609ee": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "2. Algoritma Analizi ikişer saat blok halinde işlensin",
+   "sure_sn": 8.2,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "791ac98a26cf581d2fc7c989d9c6a7703ac7bb7587fec4d8760881b9e07aa98a": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "2. Ahmet Hoca cuma günleri gelemiyor",
+   "sure_sn": 8.41,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" }\n  ]\n}"
+  },
+  "ab97056a77e23ed6f4d8003ac358e00159a0d9886b92e73c73365375e324da6c": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "2. Algoritma Analizi ikişer saat blok halinde işlensin",
+   "sure_sn": 8.23,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "1a7632ba488ace14bc2d12d7c4dbd752e5364c98ee2093ecbb6ea249502febea": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "2. Ahmet Hoca cuma günleri gelemiyor",
+   "sure_sn": 8.23,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Salı\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "e36f5adb1ec03ea6ed074ce481716efbf474f192e07e8d210d1af721c1d05cf4": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "2. 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 8.27,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "ef8924ab13ce6452352a556cb8fb32245ec33208742de52383802bd99083aae2": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 8.39,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "338caea05016818f537832fc5b7662ace90749c4b1a332e7279963f364a6e26b": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Algoritma Analizi ikişer saat blok halinde işlensin",
+   "sure_sn": 8.38,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "17f90a21c54077763e0a32caf57818cc839db9ac7e703feaf82f3303ded539d9": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Ahmet Hoca cuma günleri gelemiyor",
+   "sure_sn": 8.37,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "9d61eea4370b66136365467952641df1a6e287c3d524b236065b11ffa0652719": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. 2. sınıfların dersleri mümkünse sabah olsun",
+   "sure_sn": 8.43,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 13, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 14, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 15, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  },
+  "1e218b7a4eb2abe1ec833ef1ff85dc3d790c519b7b0a34abd0157ca48a8e6be8": {
+   "model": "gemma4:12b",
+   "istem": "ad8c28f51d",
+   "ozet": "3. Ahmet Hoca cuma günleri gelemiyor",
+   "sure_sn": 8.44,
+   "cevap": "{\n  \"cozum_var\": true,\n  \"aciklama\": \"\",\n  \"atamalar\": [\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT101\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 11, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT103\", \"gun\": \"Pazartesi\", \"saat\": 12, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"MAT101\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Çarşamba\", \"saat\": 12, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"FIZ101\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT105\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Pazartesi\", \"saat\": 10, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT201\", \"gun\": \"Salı\", \"saat\": 9, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 13, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT203\", \"gun\": \"Pazartesi\", \"saat\": 14, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Salı\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"MAT201\", \"gun\": \"Çarşamba\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Çarşamba\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT205\", \"gun\": \"Perşembe\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 10, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Perşembe\", \"saat\": 11, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT207\", \"gun\": \"Cuma\", \"saat\": 9, \"derslik_id\": \"D102\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Pazartesi\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 15, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT301\", \"gun\": \"Salı\", \"saat\": 16, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 13, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Çarşamba\", \"saat\": 14, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT303\", \"gun\": \"Perşembe\", \"saat\": 12, \"derslik_id\": \"D101\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 15, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT305\", \"gun\": \"Çarşamba\", \"saat\": 16, \"derslik_id\": \"LAB1\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 10, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 11, \"derslik_id\": \"AMFI\" },\n    { \"ders_id\": \"BMT307\", \"gun\": \"Cuma\", \"saat\": 12, \"derslik_id\": \"AMFI\" }\n  ]\n}"
+  }
+ }
+}

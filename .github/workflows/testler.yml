@@ -1,0 +1,72 @@
+# Testler ve kurulum denetimi: her PR'da ve main'e her gönderimde Windows, macOS ve Linux'ta,
+# desteklenen Python sürümleriyle (3.12–3.14; 3.15 için OR-Tools paketi henüz yok).
+# LLM gerekmez: testler mock istemci kullanır, demo akışları veriler/demo_kaydi.json'dan oynatılır.
+name: Testler
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testler-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  testler:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Paketler
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Testler
+        run: python -m pytest -q
+      - name: Kurulum denetimi
+        run: python -m planlayici.kontrol --llmsiz
+      - name: Demo kaydı (bütün akışlar kayıttan, LLM'siz)
+        run: python -m planlayici.llm.kayit --denetle
+
+  kurulum-betigi:
+    name: Kurulum betiği · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: kurulum.cmd (Windows, Ollama'sız)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: kurulum.cmd --kayittan --sessiz --test-yok
+      - name: kurulum.sh (macOS / Linux, Ollama'sız)
+        if: runner.os != 'Windows'
+        run: ./kurulum.sh --kayittan --sessiz --test-yok
+      - name: Kayıttan oynatma, kurulan ortamla
+        shell: bash
+        run: |
+          if [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          grep -q '^LLM_KAYIT=oynat$' .env
+          "$PY" -m planlayici.llm.kayit --denetle

@@ -54,6 +54,17 @@ Süreler 8 Aralık 2026'da aynı makinede panelin API'siyle ölçüldü (PANEL.m
 Model bellekte değilse ilk istek modeli yükler; sunumdan hemen önce **Modeli ısıt**. LLM çalışmazsa aynı
 akış **Altın koşullarla çöz** ile modelsiz yürür.
 
+**Sunum bilgisayarında Ollama yoksa** ya da model yavaşsa: `kurulum.cmd --kayittan` ile kurup
+`baslat.cmd` ile açın.
+
+- LLM'li adımlar (1, 3, 4) gemma4:12b'nin kaydedilmiş cevaplarıyla yürür. Kayıtta S1–S8, ES1–ES6
+  ve örnek istekler var ([KURULUM.md](KURULUM.md)).
+- 0. adım gerekmez. 2. adım zaten LLM istemez. 5. adım için sonuç zip'i açılmış olmalı; kurulum betiği
+  İndirilenler'de bulursa açar.
+- Çözücü, çelişki tespiti ve önerilerin denenmesi o bilgisayarda canlı çalışır; adımlar anında biter.
+- Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar. **İzleyiciye söyleyin:** cevaplar önceden
+  aynı modelle kaydedildi; tablodaki süreler canlı ölçüldü.
+
 ### Komut satırıyla (yedek)
 
 Hazırlık (sunumdan önce, aynı makinede):

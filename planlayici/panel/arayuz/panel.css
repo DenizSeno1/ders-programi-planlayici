@@ -115,6 +115,8 @@ a { color: var(--vurgu-metin); }
 .llm-cip.hazir .nokta { background: var(--iyi); }
 .llm-cip.uyari .nokta { background: var(--uyari); }
 .llm-cip.kapali .nokta { background: var(--kotu); }
+.llm-cip.kayit { color: var(--vurgu-metin); background: var(--vurgu-zemin); border-color: var(--vurgu-iz); }
+.llm-cip.kayit .nokta { background: var(--vurgu); }
 
 main { max-width: 1500px; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
 

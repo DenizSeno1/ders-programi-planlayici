@@ -9,7 +9,8 @@ kütüphanesi ve projenin kendi kodu).
 python -m planlayici.panel
 ```
 
-Komut tarayıcıda `http://127.0.0.1:8765` adresini açar. Komut penceresi açık kaldığı sürece panel
+Kurulum betiğiyle kurduysanız `.\baslat.cmd` (macOS / Linux: `./baslat.sh`) aynı işi yapar; sanal
+ortamı etkinleştirmek gerekmez ve seçenekleri aynen geçirir. Komut tarayıcıda `http://127.0.0.1:8765` adresini açar. Komut penceresi açık kaldığı sürece panel
 çalışır; kapatmak için o pencerede **Ctrl+C**.
 
 | Seçenek | Anlamı |
@@ -17,10 +18,13 @@ Komut tarayıcıda `http://127.0.0.1:8765` adresini açar. Komut penceresi açı
 | `--port 9000` | Başka port. Varsayılan 8765; doluysa sonraki 9 port denenir |
 | `--acma` | Tarayıcıyı kendiliğinden açma (adresi kendiniz açarsınız) |
 | `--sonuclar KLASOR` | Deney sonuçlarının okunacağı klasör. Varsayılan `sonuclar/` |
+| `--kayittan` | Ollama'sız: LLM'in cevapları kayıttan gelir (aşağıda, "Kayıttan oynatma") |
+| `--kaydet` | Canlı modelin her cevabını kayda da yazar; kendi demonuzu kayıttan oynatmak için |
 
 ## Ne gerekir
 
-- Kurulum: [EKIP_REHBERI.md](EKIP_REHBERI.md), bölüm 2.2. Panel için başka paket gerekmez.
+- Kurulum: [KURULUM.md](KURULUM.md) (tek komut: `kurulum.cmd`, macOS / Linux'ta `./kurulum.sh`).
+  Panel için başka paket gerekmez.
 - **LLM'siz kipler** (altın koşullar, elle kurulan koşullar) model olmadan çalışır.
 - **LLM ile planlamak** için Ollama açık olmalı. Panel `.env`'deki `LLM_BASE_URL` adresine bakar
   (varsayılan `http://localhost:11434/v1`) ve kurulu modelleri listeler; model panelden seçilir.
@@ -28,8 +32,34 @@ Komut tarayıcıda `http://127.0.0.1:8765` adresini açar. Komut penceresi açı
   (`none`) çalışır; qwen3.5'te açık bırakmak her adımı çok yavaşlatır.
 - Önerilen model **gemma4:12b**: Faz 4'te en doğru model ve demoda en hızlısı. `.env`'de
   `LLM_MODEL=gemma4:12b` yazarsanız panel onu seçili açar.
+- Üst bar, bellekteki modelin ne kadarının ekran kartında olduğunu ve bağlam penceresini de gösterir
+  (ör. "GPU %100, bağlam 8192"). Bağlam 8192'den kısaysa sarı uyarı çıkar: Ollama uzun istemi hata
+  vermeden kırpar ve sonuçlar bozulur ([YEREL_LLM.md](YEREL_LLM.md)).
+- **Ollama yoksa** panel, gerçek modelin kaydedilmiş cevaplarıyla da çalışabilir (aşağıda).
 - **Deney sonuçları** sekmesi `sonuclar/` klasöründeki JSON dosyalarını okur. Dosyalar repoya girmez:
   ekipte paylaşılan `sonuclar_yedek_2026-12-08.zip`'i açın (EKIP_REHBERI.md, bölüm 4).
+
+## Kayıttan oynatma (Ollama'sız)
+
+```powershell
+python -m planlayici.panel --kayittan
+```
+
+LLM'e gidecek her soru `veriler/demo_kaydi.json`'dan cevaplanır. Bu kayıt gemma4:12b ile, düşünme
+kapalıyken yapıldı. Kayıtta S1–S8 ve ES1–ES6'nın istekleri ile paneldeki üç örnek istek var.
+Öz-kontrol ve kıyas her bileşimde oynar. Çelişkili senaryolarda altın koşullarla **LLM'e açıklat**
+da kayıtta.
+
+- Çözücü, doğrulama, çelişki tespiti ve önerilerin denenmesi her seferinde yeniden çalışır.
+- Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar; sonuç bandında "LLM (kayıttan)".
+- Adımlar anında biter; canlı süreler aşağıda, "Ölçülen süreler".
+- Kayıtta olmayan bir istek açık bir hatayla durur (*"Bu istek kayıtta yok"*); uydurma cevap yok.
+- Model belleğe yüklenmez: **Modeli ısıt** bu kipte kapalıdır.
+- Deney komutları kaydı hiç okumaz; raporun sayıları canlı modelle ölçüldü.
+
+`.env`'de `LLM_KAYIT=oynat` yazılıysa (`kurulum.cmd --kayittan` öyle kurar) panel `--kayittan`'sız
+da kayıttan açılır. Kaydı yenilemek, kendi akışlarınızı kaydetmek ve kurulum:
+[KURULUM.md](KURULUM.md).
 
 ## Sekmeler
 
@@ -150,7 +180,9 @@ Ayrıntılı sunum planı [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)'de. Panelle öner
 6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları.
 
 LLM çalışmazsa aynı akış **Altın koşullarla çöz** ile model olmadan yürür (uzlaştırıcının yerine kural
-tabanlı açıklama). Sayfa yedekleri için **Sayfayı indir** ya da `python -m planlayici.demo`.
+tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki gemma4:12b cevaplarıyla da yürür:
+`--kayittan` (yukarıda). Üst barda "Kayıttan oynatma" yazar; izleyiciye söyleyin. Sayfa yedekleri için
+**Sayfayı indir** ya da `python -m planlayici.demo`.
 
 ## Güvenlik ve gizlilik
 
@@ -167,7 +199,9 @@ tabanlı açıklama). Sayfa yedekleri için **Sayfayı indir** ya da `python -m 
 |---|---|
 | Tarayıcı açılmadı | Komut penceresindeki adresi (`http://127.0.0.1:8765`) tarayıcıya yapıştırın |
 | "portlarının hepsi dolu" | Başka bir panel açık olabilir; o pencereyi kapatın ya da `--port 9000` |
-| Üst barda "LLM kapalı" | Ollama açık mı (`ollama list`)? Sonra Yerel LLM kartında **Yenile**. LLM'siz kipler yine çalışır |
+| Üst barda "LLM kapalı" | Ollama açık mı (`ollama list`)? Sonra Yerel LLM kartında **Yenile**. LLM'siz kipler yine çalışır; Ollama'sız demo için `--kayittan` |
+| Üst barda "bağlam penceresi kısa" | Ollama 8192'den kısa bağlamla çalışıyor. Windows: `setx OLLAMA_CONTEXT_LENGTH 8192`, Ollama'yı kapatıp açın, **Yenile** ([YEREL_LLM.md](YEREL_LLM.md)) |
+| "Bu istek kayıtta yok" | Kayıttan oynatma açık; istek kayıtta değil. Kayıtlı senaryolardan ya da örnek isteklerden birini seçin, ya da canlı modelle açın: `--kayittan`'sız, `.env`'de `LLM_KAYIT` boş |
 | "Başka bir LLM işi sürüyor" | Aynı anda tek LLM işi çalışır (yerel model ikinciyi sırayla yapar); bitmesini bekleyin |
 | Adımlar çok yavaş | Üst bar sarıysa birden çok model bellekte: **Diğer modelleri boşalt**. `.env`'de `LLM_DUSUNME=none` olmalı |
 | Deney sonuçları boş | `sonuclar/` boş: zip'i açın (EKIP_REHBERI.md, bölüm 4), sonra **Yenile** |
@@ -182,7 +216,9 @@ tabanlı açıklama). Sayfa yedekleri için **Sayfayı indir** ya da `python -m 
 | `planlayici/panel/sunucu.py` | HTTP sunucusu (standart kütüphane), uç noktalar |
 | `planlayici/panel/islemler.py` | HTTP'den bağımsız işlemler: çözüm, koşul doğrulama, LLM işleri, sonuç özeti |
 | `planlayici/panel/arayuz/` | `index.html`, `panel.css`, `panel.js` (kütüphanesiz) |
+| `planlayici/llm/kayit.py` | Kayıttan oynatma ve kaydetme; demo akışlarının listesi (`python -m planlayici.llm.kayit`) |
 | `tests/test_panel.py` | İşlemler, arka plan işleri ve sunucu testleri (LLM yerine mock) |
+| `tests/test_kayit.py` | Kaydetme / oynatma ve repodaki kaydın bütün demo akışlarını eksiksiz oynadığı |
 
 Panel zinciri yeniden yazmaz: `planlayici.boru_hatti`, çözücü, ajanlar, `planlayici.demo` ve
 `planlayici.degerlendirme.rapor` neyse onu çağırır. Bu yüzden paneldeki sonuçlar komut satırındakilerle
@@ -193,7 +229,7 @@ Uç noktalar (`sunucu.py`'nin başında da yazılı):
 
 | Uç nokta | İş |
 |---|---|
-| `GET /api/durum`, `GET /api/llm` | LLM sunucusu, modeller, bellekteki modeller; bölümler |
+| `GET /api/durum`, `GET /api/llm` | LLM sunucusu, modeller, bellekteki modeller (GPU payı, bağlam), kayıttan oynatma; bölümler, örnek istekler |
 | `GET /api/bolum/<no>`, `GET /api/senaryolar` | Bölüm verisi; S1–S8, ES1–ES6 |
 | `GET /api/sonuclar?etiket=faz3,faz4` | Deney sonuçlarının özeti |
 | `POST /api/coz`, `POST /api/kosul` | LLM'siz çözüm; tek koşulun doğrulanması |
