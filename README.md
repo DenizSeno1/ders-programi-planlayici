@@ -34,9 +34,12 @@ Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md)
 
 ## Kurulum
 
-Gereken: **git** ve **Python 3.12, 3.13 ya da 3.14**. Python 3.15 henüz desteklenmiyor: OR-Tools'un
-3.15 için paketi yok. Kurulum betiği uygun Python'u bulur, `.venv`'i kurar, paketleri yükler, `.env`'i
-oluşturur, Ollama'yı ve bağlam penceresini denetler, testleri çalıştırır. Yeniden çalıştırılabilir.
+Gereken: **Python 3.12, 3.13 veya 3.14** ve git. Kurulacakların tam listesi ve model önerileri:
+[docs/YOL_HARITASI.md](docs/YOL_HARITASI.md#2-kurulacaklar)
+
+Python 3.15 henüz desteklenmiyor: OR-Tools'un 3.15 için paketi yok. Kurulum betiği uygun Python'u
+bulur, `.venv`'i kurar, paketleri yükler, `.env`'i oluşturur, Ollama'yı ve bağlam penceresini denetler,
+testleri çalıştırır. Yeniden çalıştırılabilir.
 
 **Windows (PowerShell).** Repoyu kısa bir yola klonlayın; uzun yolda OR-Tools yüklenemiyor.
 
