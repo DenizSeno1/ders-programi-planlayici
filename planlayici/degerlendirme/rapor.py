@@ -6,6 +6,8 @@
     python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli --cikti faz3.md
     python -m planlayici.degerlendirme.rapor --etiket faz4 --tekrarli --bolum 2 --model qwen3.5:9b
     python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi
+    python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven        # Wilson aralıkları, McNemar
+    python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma     # uzlaşma önerileri
 
 İki tablo yazar:
 1. Ana kıyas: zincir / sadece LLM / altın. Her yöntem için en son sonuç dosyası kullanılır;
@@ -17,6 +19,9 @@ için): her ayarın bütün koşularının ortalaması ± sapması ve senaryo ba
 başarılı olunduğu. Zincir, öz-kontrol açık ve kapalı olarak iki sütuna ayrılır.
 
 --model-kiyasi her bölüm için modelleri yan yana koyar (tekrarların ortalaması).
+--guven her bölüm için oranları Wilson %95 aralığıyla (n = farklı istek ya da senaryo) ve kesin McNemar
+kıyaslarını yazar (docs/BELIRSIZLIK.md). --uzlasma uzlaşma önerilerinin çözücü denetimini özetler
+(docs/UZLASMA_DENETIMI.md; varsayılan set uzlasma-test, --uzlasma-set gelistirme ile geliştirme seti).
 --bolum 2 tabloları ikinci bölümün setlerinden (yorumlama2, senaryo2) kurar. --etiket virgülle
 birden çok etiket alabilir (ör. faz3,faz4).
 
@@ -597,6 +602,13 @@ def main() -> None:
         help="1: ilk bölüm (varsayılan), 2: ikinci bölüm. --model-kiyasi'nda verilmezse ikisi de yazılır",
     )
     ap.add_argument("--model-kiyasi", action="store_true", help="modelleri yan yana koyan tablo (bölüm başına)")
+    ap.add_argument(
+        "--guven", action="store_true", help="Wilson %%95 aralıkları ve kesin McNemar kıyasları (bölüm başına)"
+    )
+    ap.add_argument("--uzlasma", action="store_true", help="uzlaşma önerilerinin çözücü denetimi (model başına)")
+    ap.add_argument(
+        "--uzlasma-set", choices=("test", "gelistirme"), default="test", help="--uzlasma'nın seti (varsayılan test)"
+    )
     args = ap.parse_args()
 
     sonuclar = sonuclari_yukle(args.klasor)
@@ -604,7 +616,31 @@ def main() -> None:
         print(f"Sonuç bulunamadı: {args.klasor}. Önce deney komutunu çalıştırın.")
         return
     bolum = args.bolum or 1
-    if args.model_kiyasi:
+    if args.guven or args.uzlasma:
+        from planlayici.degerlendirme import belirsizlik
+
+        parcalar = []
+        if args.guven:
+            for b in [args.bolum] if args.bolum else sorted(BOLUM_SETLERI):
+                parcalar += [
+                    f"## Güven aralıkları, bölüm {b} (oran [Wilson %95], n = farklı birim)",
+                    "",
+                    belirsizlik.guven_tablosu(sonuclar, args.etiket, b),
+                    "",
+                    f"### Kıyaslar, bölüm {b} (kesin McNemar)",
+                    "",
+                    belirsizlik.kiyas_tablosu(sonuclar, args.etiket, b),
+                    "",
+                ]
+        if args.uzlasma:
+            parcalar += [
+                f"## Uzlaşma önerilerinin denetimi ({args.uzlasma_set} seti)",
+                "",
+                belirsizlik.uzlasma_tablosu(sonuclar, args.etiket, f"uzlasma-{args.uzlasma_set}"),
+                "",
+            ]
+        metin = "\n".join(parcalar)
+    elif args.model_kiyasi:
         parcalar = []
         for b in [args.bolum] if args.bolum else sorted(BOLUM_SETLERI):
             parcalar += [

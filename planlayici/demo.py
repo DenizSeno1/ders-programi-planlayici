@@ -139,7 +139,8 @@ _ONERI_ROZETI = {
 
 def _oneri_maddesi(d) -> str:
     rozet = _ONERI_ROZETI.get(d.durum, d.durum)
-    neden = f" <span class='alt'>{escape(d.neden)}</span>" if d.neden and d.durum != "cozuyor" else ""
+    bilgi = d.neden and (d.durum != "cozuyor" or d.eylem == "tercihe_cevir")  # tercih de sağlanamaz notu
+    neden = f" <span class='alt'>{escape(d.neden)}</span>" if bilgi else ""
     return f"<li><span class='rozet {escape(d.durum)}'>{escape(rozet)}</span>{escape(d.metin)}{neden}</li>"
 
 

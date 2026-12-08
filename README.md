@@ -3,8 +3,8 @@
 Kullanıcının **Türkçe** ifade ettiği istekleri (ör. *"Ahmet Hoca cuma günleri ders vermesin"*)
 LLM ajanları yapılandırılmış koşullara dönüştürür ve doğrular. Bu koşullar **Google OR-Tools
 (CP-SAT)** ile çözülerek bir üniversite bölümü için haftalık ders programı üretilir.
-Çözüm bulunamazsa sistem birbiriyle çelişen tercihleri tespit eder ve kullanıcıya
-**uzlaşma önerileri** sunar.
+Çözüm bulunamazsa sistem birbiriyle çelişen koşulları tespit eder ve kullanıcıya
+**uzlaşma önerileri** sunar; her öneri çözücüyle denenir, işe yarayanlar tek tıkla uygulanır.
 
 Sistemin başarısı, **yalnızca LLM kullanan** bir yaklaşımla karşılaştırılarak ölçülür:
 
@@ -23,7 +23,8 @@ Türkçe istek ─► Ayrıştırıcı ajan ─► JSON koşullar ─► Doğrul
                                                                  │                       │
                                                           ders programı          Uzlaştırıcı ajan
                                                                                  (çelişen koşullar
-                                                                                  → Türkçe öneri)
+                                                                                  → Türkçe öneri,
+                                                                                  çözücüyle sınanır)
 
 Kıyas yöntemi: Sadece LLM ─► programı doğrudan LLM yazar
 Her iki yöntemin çıktısı aynı, bağımsız denetleyiciyle ölçülür.
@@ -103,6 +104,8 @@ python -m planlayici.degerlendirme.rapor --model qwen3.5:9b --cikti tablo.md
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli --cikti faz3.md   # ortalama ± sapma
 python -m planlayici.degerlendirme.rapor --etiket faz4 --tekrarli --bolum 2          # ikinci bölüm
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi           # modeller yan yana
+python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven                  # Wilson aralıkları, McNemar
+python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma               # uzlaşma önerilerinin denetimi
 
 # Program kalitesi (aynı derslik, toplu saatler): çözücünün isteğe bağlı kalite aşaması, LLM'siz kıyas
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10
@@ -116,6 +119,9 @@ python -m planlayici.degerlendirme.hatalar sonuclar/X.json --ornekler
 
 # Altın etiket düzeltilince kayıtlı yorumlama sonuçlarını LLM'siz yeniden puanla (--yaz ile dosyalara yazar)
 python -m planlayici.degerlendirme.yeniden_puanla --etiket faz3,faz4
+
+# Uzlaşma önerilerinin ölçümü: çözülemez senaryolarda öneriler çözücüyle denenir
+python -m planlayici.degerlendirme.uzlasma --set test --tekrar 3 --etiket uzlasma-v1 --model gemma4:12b
 ```
 
 Her sonuç dosyası model, LLM ayarları, istem sürümü (`istemler.py` özeti) ve git commit'ini
@@ -141,6 +147,8 @@ istem ayarı geliştirme setinde yapılır; test seti istemler bittiğinde bir k
 Ana deneyin (Faz 3) sabit ayarları, kuralları ve sonuçları: [docs/ANA_DENEY.md](docs/ANA_DENEY.md).
 Genelleme ve model kıyası (Faz 4): [docs/GENELLEME.md](docs/GENELLEME.md).
 Program kalitesi (isteğe bağlı kalite aşaması): [docs/PROGRAM_KALITESI.md](docs/PROGRAM_KALITESI.md).
+Uzlaşma önerilerinin çözücüyle denetimi: [docs/UZLASMA_DENETIMI.md](docs/UZLASMA_DENETIMI.md).
+Güven aralıkları ve kıyas testleri: [docs/BELIRSIZLIK.md](docs/BELIRSIZLIK.md).
 
 ## Klasör yapısı
 
@@ -154,6 +162,7 @@ planlayici/            # ana Python paketi
   sadece_llm/          # kıyas yöntemi: programı yalnızca LLM üretir
   degerlendirme/       # bağımsız program denetleyicisi + metrikler
   boru_hatti.py        # uçtan uca zincir
+  oneri_denetimi.py    # uzlaşma önerilerini çözücüyle dener
   demo.py              # sunum için tek sayfalık HTML çıktı
   panel/               # etkileşimli panel: yerel web sunucusu + arayüz (ek paket yok)
 veriler/               # bölüm verileri (dersler, hocalar, derslikler ...): örnek + ikinci bölüm
@@ -176,6 +185,8 @@ docs/                  # rehber dokümanlar
 - [docs/RAPOR_TASLAGI.md](docs/RAPOR_TASLAGI.md): rapor taslağı (Faz 5): bölümler, tablolar, aday kaynakça
 - [docs/SUNUM_TASLAGI.md](docs/SUNUM_TASLAGI.md): slaytlar ve 5 dakikalık demo akışı
 - [docs/PANEL.md](docs/PANEL.md): etkileşimli panel (`python -m planlayici.panel`): kullanım, demo, süreler
+- [docs/UZLASMA_DENETIMI.md](docs/UZLASMA_DENETIMI.md): uzlaşma önerilerinin çözücüyle denetimi (ön kayıt ve sonuçlar)
+- [docs/BELIRSIZLIK.md](docs/BELIRSIZLIK.md): güven aralıkları (Wilson) ve kıyas testleri (McNemar)
 - [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md): araçla yazılan setlerin etiket kontrol formu, Y33/EY18 kararı
 - [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md): kurulum, çalıştırma, deneme ve teslime kadar kalan işler
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni

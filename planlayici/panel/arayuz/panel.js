@@ -822,7 +822,7 @@ function oneriSatiri(d) {
   if (d.eylem === "degistir" && d.yeni_kosul) ayrinti.push(`${hedef} şöyle olur: ${d.yeni_kosul.aciklama}`);
   else if (d.eylem === "kapat" && hedef) ayrinti.push(`${hedef} kapatılır.`);
   else if (d.eylem === "tercihe_cevir" && hedef) ayrinti.push(`${hedef} tercihe çevrilir.`);
-  if (d.neden && d.neden !== "Program kuruluyor.") ayrinti.push(d.neden);
+  if (d.neden && (d.durum !== "cozuyor" || d.eylem === "tercihe_cevir")) ayrinti.push(d.neden);
   const guncel = D.cozumGuncel && D.uzlasma && D.uzlasmaImzasi === imza();
   return el("li", { class: `oneri ${d.durum}` },
     el("span", { class: `rozet ${sinif}` }, yazi),

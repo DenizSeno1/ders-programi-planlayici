@@ -131,4 +131,62 @@ sonuçlarını aynen üretir.
 
 ## Sonuçlar
 
-Test koşusundan sonra eklenecek.
+8 Aralık 2026, commit `56df62b` (çalışma ağacı temiz), istem `ad8c28f51d`, 4 model × 3 tekrar × 7
+senaryo = 84 koşu. Hiçbir koşu atılmadı; çözücü hiçbir öneride süre sınırına takılmadı (`belirsiz` 0).
+Tablo: `python -m planlayici.degerlendirme.rapor --uzlasma --etiket uzlasma-v1`.
+
+| Ölçüt | qwen3.5:2b | qwen3.5:4b | qwen3.5:9b | gemma4:12b |
+|---|---|---|---|---|
+| **Değiştirerek çözen koşu** [Wilson %95, n = 7] | 0.14 [0.03–0.51] | 0.67 [0.32–0.89] | 0.81 [0.44–0.96] | 0.71 [0.36–0.92] |
+| Herhangi bir önerisi çözen koşu | 0.76 [0.40–0.94] | 0.81 [0.44–0.96] | 0.95 [0.59–1.00] | 1.00 [0.65–1.00] |
+| Çözen öneri / öneri | 31/39 (0.79) | 48/62 (0.77) | 57/60 (0.95) | 50/57 (0.88) |
+| Geçerli yapı / öneri | 34/39 (0.87) | 57/62 (0.92) | 57/60 (0.95) | 53/57 (0.93) |
+| Değiştirme önerisi: çözen / önerilen | 3/11 | 16/30 | 19/22 | 17/24 |
+| Tercihe çevirme: çözen / önerilen | 13/13 | 22/22 | 20/20 | 33/33 |
+| Kapatma: çözen / önerilen | 15/15 | 10/10 | 18/18 | – |
+| Yedeğe düşen koşu (cevap uzunluk sınırında kesildi) | 5 | 0 | 1 | 0 |
+| LLM süresi (sn / koşu) | 8.5 | 3.4 | 7.9 | 2.9 |
+
+Senaryo bazında, değiştirerek çözen tekrar / 3:
+
+| Senaryo | qwen3.5:2b | qwen3.5:4b | qwen3.5:9b | gemma4:12b |
+|---|---|---|---|---|
+| S1 | 0 | 3 | 3 | 3 |
+| S2 | 0 | 0 | 3 | 0 |
+| S3 | 0 | 0 | 0 | 3 |
+| S4 | 0 | 3 | 3 | 3 |
+| ES1 | 0 | 2 | 2 | 3 |
+| ES2 | 0 | 3 | 3 | 0 |
+| ES3 | 3 | 3 | 3 | 3 |
+
+Bulgular:
+
+1. **Ana ölçüt.** qwen3.5:9b, gemma4:12b ve qwen3.5:4b'de koşuların üçte ikisinden fazlasında koşulu
+   değiştirerek çözen bir öneri var (0.67–0.81); qwen3.5:2b'de 0.14. Aralıklar çok geniş: 7 senaryoyla
+   ilk üç model ayırt edilemiyor. Model çiftleri için kesin McNemar (keşif amaçlı, senaryo bazında
+   çoğunluk) hiçbir çiftte 0.05'in altına inmedi; en küçüğü 2b ile 9b arasında (p = 0.062).
+2. **Denetim, makul görünen yanlış önerileri yakaladı.** Değiştirme önerilerinden 3'ü (gemma4:12b),
+   9'u (qwen3.5:4b) ve 3'ü (qwen3.5:2b) geçerli bir koşuldu ama çelişkiyi gidermiyordu. Örnek:
+   gemma4:12b S2'de üç tekrarda da 3. sınıfın gelebildiği günleri artırmayı önerdi ("3. sınıfın okula
+   gelebildiği günlere Perşembe günü de eklensin"); S2'deki çelişki bununla kalkmıyor. Denetimden önce
+   öneriler yalnızca metindi ve bu tür öneri de öbürleri gibi gösteriliyordu; artık ✗ rozeti ve
+   nedeniyle çıkıyor.
+3. **Tercihe çevirme ve kapatma her zaman çözdü** (131/131), önceden yazıldığı gibi. "Herhangi bir
+   önerisi çözen koşu" yalnızca iki durumda 1'in altına düştü: cevap kesilip yedeğe düşüldü
+   (qwen3.5:2b 5, qwen3.5:9b 1 koşu) ya da bütün öneriler çözmeyen veya geçersiz `degistir` idi
+   (qwen3.5:4b, S2'de 3 ve ES1'de 1 koşu). Bu ölçüt, modelin çelişkiyi anlamasından çok tercihe
+   çevirme ya da kapatma önerip önermediğini gösteriyor.
+4. **Geçersiz önerilerin çoğu "değişiklik yok".** Metin bir değişiklik anlatıyor ama yazılan yeni
+   koşul eskisinin aynısı: qwen modellerinde 13 geçersiz önerinin 11'i, gemma4:12b'de 4'ün 1'i (ör.
+   S2'de "...derslerinin aynı gün olabileceği şekilde kuralı gevşetilsin"). gemma4:12b'nin öteki 3'ü
+   bölüm verisine uymuyordu (S4'te haftada 4 saatlik derse 3 saatlik blok); qwen3.5:2b'nin 2'si
+   koşulun hedefini değiştirdi. Metinle yapısal değişikliğin uyumu ölçüt değildi; bu gözlem sonradan.
+5. **Yapısal cevap uzun.** qwen3.5:2b'nin 21 cevabından 5'i (S4'te 3, ES1'de 2), qwen3.5:9b'nin 1'i
+   (ES1) uzunluk sınırında kesildi; uzlaştırıcı kural tabanlı yedeğe düştü (öneri yok; kural gereği
+   ana ölçütte çözmemiş sayıldı).
+6. **Geliştirme setiyle tutarlı.** gemma4:12b donmuş istemle geliştirme setinde dört koşuda 3/5 ve
+   4/5 vermişti; testte 0.71.
+
+Sınırlılık: "çözüyor" yalnızca program kurulduğunu söyler. Önerinin kullanıcı için kabul edilebilir
+olup olmadığı ve açıklama metninin doğruluğu ölçülmedi. 7 senaryo az: aralıklar geniş, modellerin
+sırası (2b dışında) bu ölçümle söylenemez.

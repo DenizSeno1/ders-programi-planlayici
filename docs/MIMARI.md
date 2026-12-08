@@ -48,6 +48,10 @@ Bir üniversite bölümünün **haftalık ders programı** hazırlanır:
                                               │    çelişen koşullar → Türkçe açıklama  │
                                               │    + uzlaşma önerileri (hangisi        │
                                               │    gevşetilirse çözüm çıkar)           │
+                                              ├──────────────────────────────────────┤
+                                              │ 6. Öneri denetimi (çözücü)             │
+                                              │    her öneri koşullara uygulanıp       │
+                                              │    denenir: program kuruluyor mu?      │
                                               └──────────────────────────────────────┘
 ```
 
