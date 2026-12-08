@@ -15,16 +15,18 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 - Genelleme ve model kıyası (Faz 4): ikinci bölüm, dört model (qwen3.5 2b/4b/9b, gemma4:12b).
   [GENELLEME.md](GENELLEME.md)
 - Ekler: program kalitesi aşaması, anlamsal ölçüt, HTML demo, yeniden puanlama komutu.
+- Etkileşimli panel: tarayıcıda istek yazıp programı görmek, koşullarla oynamak, sonuçlara bakmak
+  (`python -m planlayici.panel`). [PANEL.md](PANEL.md)
 - Rapor ve sunum taslağı; kaynakça doğrulandı. [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md),
   [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)
-- 127 test geçiyor.
+- 141 test geçiyor.
 
 **Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
 
 | # | İş | Kim (öneri) | Ayrıntı |
 |---|---|---|---|
-| 1 | Kurulum; testleri ve LLM'siz demoyu çalıştırmak | Herkes | Bölüm 2 |
-| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #11) | Deniz | Bölüm 5 |
+| 1 | Kurulum; testleri ve paneli çalıştırmak | Herkes | Bölüm 2 |
+| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #12) | Deniz | Bölüm 5 |
 | 3 | Araçla yazılan setlerin etiket kontrolü; Y33/EY18 kararı | Furkan ve Deniz kontrol eder, karar ekipçe | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
 | 4 | Kaynakçanın bağlantılarını açıp künyeleri istenen biçime çevirmek | Göktuğ | Bölüm 7 |
 | 5 | Raporu kendi cümlelerinizle yazmak, [EKİP] yerlerini doldurmak | Göktuğ: 1–3. bölümler; Furkan: 4–5; herkes: 6–7 ve ekler | Bölüm 7 |
@@ -58,7 +60,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/teslim-hazirligi
+git switch ozellik/panel
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -66,8 +68,8 @@ Copy-Item .env.example .env
 python -m pytest -q
 ```
 
-- Son satırda `127 passed` yazmalı.
-- `ozellik/teslim-hazirligi`, PR'lar birleşene kadar her şeyin bir arada olduğu dal. PR'lar
+- Son satırda `141 passed` yazmalı.
+- `ozellik/panel`, PR'lar birleşene kadar her şeyin (panel dahil) bir arada olduğu dal. PR'lar
   birleşince `git switch main` ve `git pull`.
 - `Activate.ps1` *"running scripts is disabled on this system"* hatası verirse ortamı etkinleştirmeden
   de çalışabilirsiniz: `python` yerine `.\.venv\Scripts\python.exe` yazın, ör.
@@ -80,7 +82,18 @@ python -m pytest -q
 
 ### 2.3 LLM'siz deneme
 
-`.env`'de `LLM_SAGLAYICI=mock` kaldıkça model gerekmez. Bu komutlar internetsiz çalışır:
+En kolayı panel:
+
+```powershell
+python -m planlayici.panel
+```
+
+Tarayıcıda panel açılır. Soldan bir senaryo seçip (ör. S7) **Altın koşullarla çöz**'e basın: program bir
+saniyenin altında gelir. Koşulları kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte
+yeniden kurulur. S1–S4 çelişkili senaryolar. Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut
+penceresinde Ctrl+C.
+
+`.env`'de `LLM_SAGLAYICI=mock` kaldıkça model gerekmez. Bu komutlar da internetsiz çalışır:
 
 | Komut | Ne görürsünüz |
 |---|---|
@@ -137,6 +150,10 @@ PowerShell penceresinde bu model kullanılır; pencere kapanınca `.env`'deki de
 `LLM_MODEL` ortam değişkeni tanımlanmışsa `.env`'deki değer hiç okunmaz.
 
 ### 2.5 LLM'li deneme
+
+Panelde (`python -m planlayici.panel`) model listesinden gemma4:12b'yi seçip **Modeli ısıt**'a, sonra
+istekleri yazıp **LLM ile planla**'ya basın. Ajanların adımları canlı görünür; gemma4:12b ile bir senaryo
+4–8 sn sürdü ([PANEL.md](PANEL.md)). Komut satırından:
 
 | Komut | Ne görürsünüz |
 |---|---|
@@ -203,6 +220,7 @@ Açık PR'lar bir yığın: her biri bir öncekinin üstüne kurulu.
 | #8 | `ozellik/demo` → #7 | HTML demo |
 | #9 | `ozellik/rapor-taslagi` → #8 | Rapor ve sunum taslağı |
 | #10 | `ozellik/teslim-hazirligi` → #9 | Kaynakça, yeniden puanlama, etiket formu, bu rehber |
+| #12 | `ozellik/panel` → #10 | Etkileşimli panel ([PANEL.md](PANEL.md)) |
 | #11 | `dokuman/durum-guncelleme` → `main` | Yol haritasının durumu ve kilometre taşları; README'deki eski "buradan başla" satırı. Yığından ayrı; bağlantıları #10'daki belgelere gittiği için **en son** birleştirin |
 
 Sırayla, birer birer:
@@ -223,8 +241,8 @@ git pull
 python -m pytest -q
 ```
 
-`127 passed` görmelisiniz. Yığının tamamı main'le birleştirilerek önceden denendi: çakışma çıkmadı ve
-testler geçti.
+`141 passed` görmelisiniz. Yığının tamamı (#4–#12 ve #11) main'le birleştirilerek önceden denendi:
+çakışma çıkmadı ve testler geçti.
 
 ## 6. Ölçümleri yeniden koşmak
 
@@ -331,9 +349,12 @@ kaynak belge yazılı.
 ## 8. Sunum ve demo provası
 
 Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
+Demo panelle yapılır ([PANEL.md](PANEL.md), "Demo akışı"); `python -m planlayici.demo` sayfaları yedek.
 
 Prova listesi (sunumun yapılacağı bilgisayarda):
 
+- [ ] `python -m planlayici.panel`; model gemma4:12b, **Modeli ısıt**. Üst barda "LLM hazır ·
+      gemma4:12b" görünmeli. Sarıysa birden çok model yüklü: **Diğer modelleri boşalt**.
 - [ ] Ollama açık; `ollama ps`'te yalnızca demo modeli yüklü. Başka model varsa `ollama stop <ad>`.
       İki model birden yüklüyken demo adımları 3–4 kat yavaşladı.
 - [ ] `$env:LLM_MODEL = "gemma4:12b"; $env:LLM_DUSUNME = "none"`
@@ -378,6 +399,7 @@ Demo internet istemez; model ve kod bilgisayarda.
 | [ANLAMSAL_METRIK.md](ANLAMSAL_METRIK.md) | Anlamsal ölçüt |
 | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) | Etiket kontrol formu ve Y33/EY18 kararı |
 | [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md), [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md) | Rapor ve sunum taslakları |
+| [PANEL.md](PANEL.md) | Etkileşimli panel: kullanım, demo akışı, süreler |
 | [KATKI.md](KATKI.md) | Dal, commit ve PR düzeni |
 | [YAPILACAKLAR.md](YAPILACAKLAR.md) | Faz 1–3'ün iş listesi (tamamlandı) |
 | `YOL_HARITASI.md` (main'de) | Fazlar, takvim, görev dağılımı |

@@ -31,6 +31,26 @@ alın.
 
 ## Demo akışı (5 dk)
 
+### Panelle (önerilen)
+
+`python -m planlayici.panel` ([PANEL.md](PANEL.md)). Tek pencerede istek yazılır, ajanların adımları
+canlı görünür, program ve koşullar yan yana durur; koşullar canlı değiştirilebilir.
+
+| Adım | Panelde | Gösterilecek | Süre (gemma4:12b) |
+|---|---|---|---|
+| 0. Hazırlık | Model gemma4:12b, **Modeli ısıt** | Üst barda "LLM hazır" | ilk yükleme ~7 sn |
+| 1. İstek → program | Örnek isteklerden ikisini ekle, **LLM ile planla** | Canlı adımlar; koşullar tablosu (zorunlu / tercih, ✓); bir koşulun üstüne gelince programda ilgili dersler | 4–8 sn |
+| 2. Simülasyon | Bir koşulu kapat ya da tercihe çevir | Program yeniden kurulur, ✓ / ✗ değişir | 0,4–2 sn |
+| 3. Çelişki | Senaryo S4, **LLM ile planla**; sonra çelişen koşulu **Tercihe çevir** | "Çözüm yok", çelişen çift, uzlaştırıcının açıklaması; tercihe çevirince program çıkar | 7 sn; tercihe çevirince ~8 sn |
+| 4. Kıyas | Senaryo S7, **sadece LLM ile kıyasla** açık, **LLM ile planla** | Zincirin programı geçerli; sadece LLM'in ihlalleri, çakışan hücreler kırmızı | 14 sn |
+| 5. Sonuçlar | **Deney sonuçları** sekmesi | 205/205 ve 0/141; modellerin yan yana sonuçları | anında |
+
+Süreler 8 Aralık 2026'da aynı makinede panelin API'siyle ölçüldü (PANEL.md, "Ölçülen süreler").
+Model bellekte değilse ilk istek modeli yükler; sunumdan hemen önce **Modeli ısıt**. LLM çalışmazsa aynı
+akış **Altın koşullarla çöz** ile modelsiz yürür.
+
+### Komut satırıyla (yedek)
+
 Hazırlık (sunumdan önce, aynı makinede):
 
 ```bash

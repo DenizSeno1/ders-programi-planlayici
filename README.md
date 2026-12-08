@@ -69,6 +69,9 @@ Yerel LLM bağlamak için: [docs/YEREL_LLM.md](docs/YEREL_LLM.md)
 ## Kullanım
 
 ```bash
+# Etkileşimli panel (tarayıcıda): istek yaz, programı gör, koşullarla oyna, deney sonuçlarına bak
+python -m planlayici.panel
+
 # LLM'siz deneme: koşullar doğrudan JSON'dan → çözücü → grupların haftalık tablosu
 python -m planlayici --kosullar veriler/ornek_kosullar.json
 
@@ -152,6 +155,7 @@ planlayici/            # ana Python paketi
   degerlendirme/       # bağımsız program denetleyicisi + metrikler
   boru_hatti.py        # uçtan uca zincir
   demo.py              # sunum için tek sayfalık HTML çıktı
+  panel/               # etkileşimli panel: yerel web sunucusu + arayüz (ek paket yok)
 veriler/               # bölüm verileri (dersler, hocalar, derslikler ...): örnek + ikinci bölüm
 deneyler/              # Türkçe istek ↔ beklenen koşul setleri; ikinci_bolum/: genelleme setleri
 sonuclar/              # deney çıktıları (repoya girmez)
@@ -171,6 +175,7 @@ docs/                  # rehber dokümanlar
 - [docs/ANLAMSAL_METRIK.md](docs/ANLAMSAL_METRIK.md): yorumlamada ikincil ölçüt, anlamsal eşleşme
 - [docs/RAPOR_TASLAGI.md](docs/RAPOR_TASLAGI.md): rapor taslağı (Faz 5): bölümler, tablolar, aday kaynakça
 - [docs/SUNUM_TASLAGI.md](docs/SUNUM_TASLAGI.md): slaytlar ve 5 dakikalık demo akışı
+- [docs/PANEL.md](docs/PANEL.md): etkileşimli panel (`python -m planlayici.panel`): kullanım, demo, süreler
 - [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md): araçla yazılan setlerin etiket kontrol formu, Y33/EY18 kararı
 - [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md): kurulum, çalıştırma, deneme ve teslime kadar kalan işler
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni

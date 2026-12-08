@@ -1,0 +1,295 @@
+"""Panel testleri: işlemler (HTTP'siz), arka plan işleri ve yerel HTTP sunucusu. LLM yerine mock."""
+
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from planlayici.alan import Bolum
+from planlayici.boru_hatti import isteklerden_kosullar
+from planlayici.llm.istemci import MockIstemci
+from planlayici.panel import islemler
+from planlayici.panel.sunucu import PanelSunucusu
+
+KOK = Path(__file__).resolve().parents[1]
+
+
+def _senaryo(kimlik: str) -> dict:
+    return next(s for s in islemler.senaryolar() if s["id"] == kimlik)
+
+
+def _kosul(**alanlar) -> dict:
+    return {"zorunlu": True, "agirlik": 5, "kaynak_metin": "", **alanlar}
+
+
+CUMA_H1 = _kosul(tip="zaman_yasak", hedef_turu="hoca", hedef_id="H1", gunler=["Cuma"], saatler=None)
+
+
+def _mock(cevaplar) -> MockIstemci:
+    istemci = MockIstemci(cevaplar)
+    istemci.model = "mock-model"
+    return istemci
+
+
+# --- veri ve LLM'siz çözüm ---------------------------------------------------------------------
+
+
+def test_bolum_ve_senaryolar():
+    b1, b2 = islemler.bolum_sozlugu(1), islemler.bolum_sozlugu(2)
+    assert (len(b1["dersler"]), b1["toplam_saat"], len(b1["gruplar"])) == (14, 40, 3)
+    assert (len(b2["dersler"]), b2["toplam_saat"], len(b2["gruplar"])) == (18, 50, 4)
+    assert sum(g["saat"] for g in b1["gruplar"]) == 40
+    assert all(d["uygun_derslikler"] for d in b1["dersler"] + b2["dersler"])
+    kimlikler = [s["id"] for s in islemler.senaryolar()]
+    assert kimlikler[:8] == [f"S{i}" for i in range(1, 9)] and kimlikler[8:] == [f"ES{i}" for i in range(1, 7)]
+    with pytest.raises(islemler.PanelHatasi):
+        islemler.bolum_sozlugu(3)
+
+
+def test_coz_cozulebilir_senaryo():
+    s = _senaryo("S7")
+    sonuc = islemler.coz_yukle(1, s["beklenen_kosullar"], kalite=True)
+    c = sonuc["cozum"]
+    assert c["durum"] == "cozuldu" and c["gecerli"]
+    assert len(c["atamalar"]) == 40 and c["temel_ihlaller"] == []
+    assert c["kosul_sonuclari"] == [True] * len(s["beklenen_kosullar"])
+    assert c["kalite"]["kalite_cezasi"] == c["kalite_cezasi"]
+    assert sonuc["uzlasma"] is None
+    assert all(k["aciklama"] for k in sonuc["kosullar"])
+
+
+def test_coz_celiskili_senaryo_kural_tabanli_aciklama():
+    sonuc = islemler.coz_yukle(1, _senaryo("S4")["beklenen_kosullar"], kalite=False)
+    c = sonuc["cozum"]
+    assert c["durum"] == "cozumsuz" and c["atamalar"] is None
+    assert c["celisen_kosullar"] == [0, 1] and not c["temel_kurallar_cozumsuz"]
+    assert sonuc["uzlasma"]["kaynak"] == "kural" and sonuc["uzlasma"]["oneriler"]
+
+
+def test_kosul_dogrula_ve_hata_mesajlari():
+    k = islemler.kosul_dogrula(1, CUMA_H1)
+    assert "Cuma" in k["aciklama"] and set(k["ilgili_dersler"]) == {"MAT101", "MAT201"}
+    with pytest.raises(islemler.PanelHatasi, match="H99"):
+        islemler.kosul_dogrula(1, {**CUMA_H1, "hedef_id": "H99"})
+    with pytest.raises(islemler.PanelHatasi, match="^Koşul geçersiz") as hata:
+        islemler.kosul_dogrula(1, {"tip": "ders_blok", "ders_id": "BMT301", "zorunlu": True})
+    assert "Value error" not in str(hata.value)
+    # Arayüzün eklediği alanlar (aciklama, etkin…) koşul şemasına girmeden atılır
+    assert islemler.kosullari_oku([{**CUMA_H1, "aciklama": "x", "etkin": True}])[0].hedef_id == "H1"
+
+
+def test_yerel_adres():
+    assert islemler._yerel("http://localhost:11434/v1") == "http://127.0.0.1:11434/v1"
+    assert islemler._yerel("http://localhostx:1/v1") == "http://localhostx:1/v1"
+    assert islemler._yerel("https://example.com/localhost") == "https://example.com/localhost"
+
+
+# --- deney sonuçları özeti ---------------------------------------------------------------------
+
+
+def _yaz(klasor, ad, set_adi, yontem, ozet, etiket="faz3", model="m1", senaryolar=None):
+    veri = {
+        "ozet": ozet,
+        "ayarlar": {"set": set_adi, "yontem": yontem, "sinir": None, "etiket": etiket, "llm_kontrol_yok": True},
+        "ortam": {
+            "zaman": f"2026-12-20T10:00:{len(list(klasor.iterdir())):02d}", "git_commit": "c1",
+            "git_degisiklik_var": False, "istem_surumu": "abc",
+            "llm": None if yontem == "altin" else {"model": model, "dusunme": "none"},
+            "llm_kullanim": None if yontem == "altin" else
+            {"cagri_sayisi": 1, "prompt_token": 1, "cevap_token": 1, "kesilen_cevap": 0},
+        },
+    }
+    if senaryolar is not None:
+        veri["senaryolar"] = senaryolar
+    (klasor / ad).write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+
+
+def _yorumlama(tam):
+    return {"ornek_sayisi": 40, "mikro_f1": tam, "tam_eslesme_orani": tam, "hatali_ornek_sayisi": 0,
+            "zorluga_gore": {}, "dogrulama": {"ilk_denemede_gecerli_orani": 1.0}, "ortalama_sure_sn": 1.0}
+
+
+def _senaryo_ozeti(oran):
+    return {"senaryo_sayisi": 2, "cozum_bulma_orani": oran, "tam_uyumlu_cozum_orani": oran,
+            "ortalama_kosul_uyum": oran, "cozulemezde_program_orani": 0.0, "celiski_tespit_orani": 1.0,
+            "celiski_dogru_orani": 1.0, "ortalama_sure_sn": 2.0}
+
+
+def test_sonuc_ozeti(tmp_path):
+    assert islemler.sonuc_ozeti(tmp_path / "yok")["dosya_sayisi"] == 0
+    for i, tam in enumerate([0.95, 1.0]):  # ortalama 0.975: rapor gibi 0.97 yazılmalı
+        _yaz(tmp_path, f"y{i}.json", "yorumlama", "zincir", _yorumlama(tam))
+    _yaz(tmp_path, "z.json", "senaryo", "zincir", _senaryo_ozeti(1.0), senaryolar=[
+        {"id": "S1", "program_var": False}, {"id": "S5", "program_var": True, "gecerli": True}])
+    _yaz(tmp_path, "s.json", "senaryo", "sadece_llm", _senaryo_ozeti(0.0), senaryolar=[
+        {"id": "S1", "program_var": True, "gecerli": False}, {"id": "S5", "program_var": True, "gecerli": False}])
+    _yaz(tmp_path, "baska.json", "senaryo", "altin", _senaryo_ozeti(1.0), etiket="baska", senaryolar=[
+        {"id": "S5", "program_var": True, "gecerli": True}])
+
+    d = islemler.sonuc_ozeti(tmp_path)  # varsayılan etiket: faz3,faz4
+    assert d["dosya_sayisi"] == 5 and d["etiketler"] == ["baska", "faz3"]
+    assert d["programlar"]["zincir"] == {"kosu": 1, "senaryo": 2, "program": 1, "gecerli": 1}
+    assert d["programlar"]["sadece_llm"] == {"kosu": 1, "senaryo": 2, "program": 2, "gecerli": 0}
+    assert d["programlar"]["altin"]["kosu"] == 0
+    satir = next(s for s in d["bolumler"][0]["satirlar"] if s["baslik"] == "Yorumlama tam eşleşme, öz-kontrol kapalı")
+    hucre = satir["hucreler"]["m1"]
+    assert hucre["n"] == 2 and hucre["ort_metin"] == "0.97" and hucre["metin"] == "0.97 ± 0.04"
+    assert islemler.sonuc_ozeti(tmp_path, etiket=None)["programlar"]["altin"]["gecerli"] == 1
+
+
+# --- LLM işleri (mock) -------------------------------------------------------------------------
+
+
+def test_isteklerden_kosullar_ilerleme_bildirir():
+    bolum = Bolum.yukle(KOK / "veriler" / "ornek_bolum.json")
+    cagrilar = []
+    istemci = MockIstemci([json.dumps({"kosullar": [CUMA_H1]}), json.dumps({"kosullar": []})])
+    kosullar, _, _ = isteklerden_kosullar(
+        ["a", "b"], bolum, istemci, llm_kontrol=False,
+        ilerleme=lambda sira, istek, yorum: cagrilar.append((sira, istek, yorum is None)),
+    )
+    assert cagrilar == [(0, "a", True), (0, "a", False), (1, "b", True), (1, "b", False)]
+    assert len(kosullar) == 1
+
+
+def test_planla_isi_cozulebilir(monkeypatch):
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock([json.dumps({"kosullar": [CUMA_H1]})]))
+    is_ = islemler.Is("planla")
+    s = islemler.planla_isi(is_, 1, ["Ahmet Hoca cuma gelemiyor"], "mock-model", llm_kontrol=False)
+    assert s["cozum"]["durum"] == "cozuldu" and s["cozum"]["kosul_sonuclari"] == [True]
+    assert s["kosullar"][0]["istek_no"] == 0 and s["kosullar"][0]["kosul"]["hedef_id"] == "H1"
+    assert s["istek_bilgileri"][0]["kosul_sayisi"] == 1 and s["istek_bilgileri"][0]["llm_cagrisi"] == 1
+    assert s["uzlasma"] is None and s["kiyas"] is None and s["kullanim"]["cagri_sayisi"] == 1
+    adimlar = is_.sozluk()["adimlar"]
+    assert [a["ad"] for a in adimlar] == ["Yorumlama", "İstek 1/1", "Çözücü"]
+    assert all(a["durum"] == "bitti" and "_t" not in a for a in adimlar)
+
+
+def test_planla_isi_celiskide_llm_uzlastirici(monkeypatch):
+    yalniz_pzt = _kosul(tip="zaman_yasak", hedef_turu="hoca", hedef_id="H1",
+                        gunler=["Salı", "Çarşamba", "Perşembe", "Cuma"], saatler=None)
+    max3 = _kosul(tip="gunluk_max_saat", hedef_turu="hoca", hedef_id="H1", max_saat=3)
+    cevaplar = [json.dumps({"kosullar": [yalniz_pzt]}), json.dumps({"kosullar": [max3]}),
+                json.dumps({"aciklama": "7 saat tek güne sığmıyor.", "oneriler": ["Salıyı açın."]})]
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock(cevaplar))
+    s = islemler.planla_isi(islemler.Is("planla"), 1, ["i1", "i2"], "m", llm_kontrol=False, kalite=False)
+    assert s["cozum"]["durum"] == "cozumsuz" and s["cozum"]["celisen_kosullar"] == [0, 1]
+    assert s["uzlasma"] == {"aciklama": "7 saat tek güne sığmıyor.", "oneriler": ["Salıyı açın."], "kaynak": "llm"}
+
+
+def test_is_yoneticisi_hata_ve_mesgul():
+    yonetici = islemler.IsYoneticisi()
+    olay = threading.Event()
+
+    def bekleyen(is_):
+        is_.adim("Bekliyor")
+        olay.wait(5)
+        raise islemler.PanelHatasi("olmadı")
+
+    is_ = yonetici.baslat("deneme", bekleyen)
+    with pytest.raises(islemler.Mesgul):
+        yonetici.baslat("ikinci", lambda i: {})
+    olay.set()
+    for _ in range(100):
+        if not yonetici.calisiyor_mu():
+            break
+        time.sleep(0.02)
+    d = yonetici.getir(is_.id).sozluk()
+    assert d["durum"] == "hata" and d["hata"] == "olmadı" and d["adimlar"][0]["durum"] == "hata"
+    assert yonetici.baslat("ucuncu", lambda i: {"tamam": True})  # kilit bırakıldı
+
+
+# --- HTTP sunucusu -----------------------------------------------------------------------------
+
+
+@pytest.fixture
+def sunucu(tmp_path, monkeypatch):
+    monkeypatch.setattr(islemler, "llm_durumu", lambda: {"ulasilabilir": False, "modeller": [], "yuklu": []})
+    s = PanelSunucusu(("127.0.0.1", 0), tmp_path)
+    t = threading.Thread(target=s.serve_forever, daemon=True)
+    t.start()
+    yield f"http://127.0.0.1:{s.server_address[1]}"
+    s.shutdown()
+    s.server_close()
+
+
+def _istek(adres, yol, govde=None, basliklar=None):
+    veri = None if govde is None else (govde if isinstance(govde, bytes) else json.dumps(govde).encode("utf-8"))
+    h = {"Content-Type": "application/json"} if govde is not None else {}
+    h.update(basliklar or {})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(adres + yol, data=veri, headers=h), timeout=60) as y:
+            return y.status, y.headers, y.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers, e.read()
+
+
+def _json(adres, yol, govde=None, basliklar=None):
+    kod, _, govde = _istek(adres, yol, govde, basliklar)
+    return kod, json.loads(govde.decode("utf-8"))
+
+
+def test_sunucu_sayfalar_ve_veri(sunucu):
+    kod, basliklar, govde = _istek(sunucu, "/")
+    assert kod == 200 and "Ders Programı Planlayıcı" in govde.decode("utf-8")
+    assert basliklar["Cache-Control"] == "no-store"
+    assert _istek(sunucu, "/panel.js")[0] == 200 and _istek(sunucu, "/panel.css")[0] == 200
+    kod, durum = _json(sunucu, "/api/durum")
+    assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [1, 2] and not durum["llm_isi_suruyor"]
+    assert len(_json(sunucu, "/api/senaryolar")[1]) == 14
+    assert _json(sunucu, "/api/bolum/2")[1]["toplam_saat"] == 50
+    assert _json(sunucu, "/api/sonuclar")[1]["dosya_sayisi"] == 0
+
+
+def test_sunucu_hatalar(sunucu):
+    assert _json(sunucu, "/api/yok")[0] == 404
+    assert _json(sunucu, "/api/is/olmayan")[0] == 404
+    kod, d = _json(sunucu, "/api/bolum/9")
+    assert kod == 400 and "bölüm" in d["hata"].lower()
+    kod, d = _json(sunucu, "/api/coz", {"bolum": 1, "kosullar": [{"tip": "uydurma"}]})
+    assert kod == 400 and d["hata"].startswith("Koşul geçersiz")
+    kod, _, _ = _istek(sunucu, "/api/coz", b"bolum=1", {"Content-Type": "text/plain"})
+    assert kod == 400
+    assert _json(sunucu, "/api/planla", {"bolum": 1, "istekler": ["  "]})[0] == 400
+    # Başka adla gelen istek (DNS rebinding) reddedilir
+    assert _istek(sunucu, "/api/senaryolar", basliklar={"Host": "kotu.example:80"})[0] == 403
+
+
+def test_sunucu_coz_ve_sayfa(sunucu):
+    kosullar = _senaryo("S7")["beklenen_kosullar"]
+    kod, d = _json(sunucu, "/api/coz", {"bolum": 1, "kosullar": kosullar, "kalite": False})
+    assert kod == 200 and d["cozum"]["durum"] == "cozuldu" and len(d["cozum"]["atamalar"]) == 40
+    kod, d = _json(sunucu, "/api/kosul", {"bolum": 1, "kosul": CUMA_H1})
+    assert kod == 200 and d["kosul"]["hedef_id"] == "H1"
+    kod, basliklar, govde = _istek(sunucu, "/api/sayfa", {"bolum": 1, "kosullar": kosullar, "kalite": False,
+                                                         "istekler": ["a"], "kip": "Deneme"})
+    assert kod == 200 and "attachment" in basliklar["Content-Disposition"]
+    html = govde.decode("utf-8")
+    assert html.startswith("<!DOCTYPE html>") and "Deneme" in html and "BMT201" in html
+
+
+def test_sunucu_planla_isi(sunucu, monkeypatch):
+    olay = threading.Event()
+
+    def cevap(mesajlar, sema):
+        olay.wait(10)
+        return json.dumps({"kosullar": [CUMA_H1]})
+
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock(cevap))
+    govde = {"bolum": 1, "istekler": ["Ahmet Hoca cuma gelemiyor"], "model": "m", "llm_kontrol": False}
+    kod, d = _json(sunucu, "/api/planla", govde)
+    assert kod == 202
+    assert _json(sunucu, "/api/planla", govde)[0] == 409  # aynı anda tek LLM işi
+    assert _json(sunucu, "/api/durum")[1]["llm_isi_suruyor"] is True
+    olay.set()
+    for _ in range(200):
+        is_ = _json(sunucu, f"/api/is/{d['is']}")[1]
+        if is_["durum"] != "calisiyor":
+            break
+        time.sleep(0.05)
+    assert is_["durum"] == "bitti", is_
+    assert is_["sonuc"]["cozum"]["durum"] == "cozuldu" and is_["sonuc"]["cozum"]["kosul_sonuclari"] == [True]

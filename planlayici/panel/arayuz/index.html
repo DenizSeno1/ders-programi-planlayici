@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ders Programı Planlayıcı · Panel</title>
+<link rel="stylesheet" href="/panel.css">
+<script src="/panel.js" defer></script>
+</head>
+<body>
+<header class="ust">
+  <div class="ust-ic">
+    <div class="marka">
+      <h1>Ders Programı Planlayıcı</h1>
+      <p class="ikincil-metin">Türkçe istek → LLM ajanları → koşullar → OR-Tools CP-SAT → program</p>
+    </div>
+    <nav class="sekmeler" role="tablist" aria-label="Bölümler">
+      <button role="tab" id="sekme-planla" aria-controls="panel-planla" aria-selected="true" data-sekme="planla">Planla</button>
+      <button role="tab" id="sekme-veri" aria-controls="panel-veri" aria-selected="false" data-sekme="veri" tabindex="-1">Bölüm verisi</button>
+      <button role="tab" id="sekme-sonuclar" aria-controls="panel-sonuclar" aria-selected="false" data-sekme="sonuclar" tabindex="-1">Deney sonuçları</button>
+      <button role="tab" id="sekme-nasil" aria-controls="panel-nasil" aria-selected="false" data-sekme="nasil" tabindex="-1">Nasıl çalışır</button>
+    </nav>
+    <div class="llm-cip" id="llm-cip" title="Yerel LLM sunucusunun durumu">
+      <span class="nokta" aria-hidden="true"></span><span id="llm-cip-metin">LLM: bakılıyor…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================== PLANLA ============================== -->
+  <section class="sekme-paneli" id="panel-planla" role="tabpanel" aria-labelledby="sekme-planla">
+    <div class="planla-duzen">
+      <aside class="sol">
+        <div class="kart">
+          <div class="alan">
+            <span class="alan-ad" id="bolum-etiket">Bölüm</span>
+            <div class="secim" id="bolum-secimi" role="radiogroup" aria-labelledby="bolum-etiket"></div>
+          </div>
+
+          <div class="alan">
+            <label class="alan-ad" for="senaryo">Senaryo</label>
+            <select id="senaryo"><option value="">Senaryo seçin (isteğe bağlı)</option></select>
+            <div id="senaryo-bilgi" class="senaryo-bilgi" hidden></div>
+          </div>
+
+          <div class="alan">
+            <label class="alan-ad" for="istekler">İstekler <span class="ikincil-metin">(her satıra bir istek)</span></label>
+            <textarea id="istekler" rows="6" spellcheck="false"
+              placeholder="Ahmet Hoca cuma günleri gelemiyor&#10;2. sınıfların dersleri mümkünse sabah olsun"></textarea>
+            <div class="ornekler" id="ornekler" aria-label="Örnek istekler"></div>
+          </div>
+
+          <details class="ayarlar" open>
+            <summary>Ayarlar</summary>
+            <div class="alan">
+              <label class="alan-ad" for="model">Model</label>
+              <select id="model"></select>
+            </div>
+            <label class="onay"><input type="checkbox" id="oz-kontrol" checked>
+              <span>Öz-kontrol <span class="ikincil-metin">doğrulayıcı koşulu LLM'e yeniden sordurur; daha yavaş</span></span></label>
+            <label class="onay"><input type="checkbox" id="kalite" checked>
+              <span>Kalite aşaması <span class="ikincil-metin">toplu saatler, aynı derslik; çoğunlukla +1–2 sn, bazen 5–10 sn</span></span></label>
+            <label class="onay"><input type="checkbox" id="kiyas">
+              <span>Sadece LLM ile kıyasla <span class="ikincil-metin">programı bir de LLM'e tek başına yazdırır; yavaş</span></span></label>
+          </details>
+
+          <div class="dugmeler">
+            <button class="dugme birincil" id="planla-dugme" type="button" title="Ctrl+Enter">LLM ile planla</button>
+            <button class="dugme" id="altin-dugme" type="button" disabled title="Önce bir senaryo seçin">Altın koşullarla çöz</button>
+            <button class="dugme hayalet" id="elle-dugme" type="button">Koşulları elle kur</button>
+          </div>
+          <p class="ikincil-metin kucuk" id="planla-not"></p>
+        </div>
+
+        <div class="kart" id="llm-kart">
+          <h2 class="kart-baslik">Yerel LLM</h2>
+          <div id="llm-ayrinti" class="llm-ayrinti">Bakılıyor…</div>
+          <div class="dugmeler satir">
+            <button class="dugme kucuk" id="isit-dugme" type="button">Modeli ısıt</button>
+            <button class="dugme kucuk" id="bosalt-dugme" type="button" hidden>Diğer modelleri boşalt</button>
+            <button class="dugme kucuk hayalet" id="llm-yenile" type="button">Yenile</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="sag" id="sonuc-alani">
+        <div class="kart" id="ilerleme-kart" hidden>
+          <h2 class="kart-baslik" id="ilerleme-baslik">Çalışıyor</h2>
+          <ol class="adimlar" id="adimlar" aria-live="polite"></ol>
+          <div id="is-hata" class="kutu kotu" hidden></div>
+        </div>
+
+        <div class="kart bos-durum" id="bos-durum">
+          <h2>Başlamak için</h2>
+          <ol>
+            <li><b>LLM'siz:</b> soldan bir senaryo seçip <b>Altın koşullarla çöz</b>'e basın. Model gerekmez, sonuç bir saniyede gelir.</li>
+            <li><b>Modelle:</b> istekleri yazıp <b>LLM ile planla</b>'ya basın. İstekler koşula çevrilir, program kurulur.</li>
+            <li><b>Simülasyon:</b> çıkan koşulları açıp kapatın, zorunluyu tercihe çevirin ya da yeni koşul ekleyin. Program her değişiklikte yeniden kurulur.</li>
+          </ol>
+          <p class="ikincil-metin">Çelişen istekler için S1–S4 ya da ES1–ES3 senaryolarını deneyin: çözücü birlikte sağlanamayan en küçük koşul kümesini bulur.</p>
+        </div>
+
+        <div id="sonuc" hidden>
+          <div id="durum-bandi" class="durum-bandi"></div>
+          <div id="uyarilar"></div>
+
+          <div class="kart">
+            <div class="kart-ust">
+              <h2 class="kart-baslik">Koşullar <span class="ikincil-metin" id="kosul-sayisi"></span></h2>
+              <div class="dugmeler satir">
+                <button class="dugme kucuk" id="kosul-ekle-dugme" type="button">+ Koşul ekle</button>
+                <button class="dugme kucuk hayalet" id="json-dugme" type="button">JSON</button>
+                <button class="dugme kucuk hayalet" id="sayfa-dugme" type="button" title="Bu durumu tek sayfalık HTML olarak indir (sunum yedeği)">Sayfayı indir</button>
+              </div>
+            </div>
+            <p class="ikincil-metin kucuk">Kutucukla koşulu kapatıp açın, türe tıklayarak zorunluyu tercihe çevirin. Program her değişiklikte yeniden kurulur. Bir satırın üstüne gelince programda ilgili dersler ve saatler vurgulanır.</p>
+            <div class="tablo-kap"><table class="tablo kosul-tablosu" id="kosul-tablosu"></table></div>
+            <div id="kosul-formu" class="kosul-formu" hidden></div>
+            <pre id="json-gorunum" class="json-gorunum" hidden></pre>
+            <details id="yorum-ayrinti" class="yorum-ayrinti" hidden>
+              <summary>Yorumlama ayrıntısı</summary>
+              <div class="tablo-kap"><table class="tablo" id="yorum-tablosu"></table></div>
+            </details>
+          </div>
+
+          <div class="kart" id="celiski-kart" hidden>
+            <h2 class="kart-baslik">Çözüm yok: çelişen koşullar</h2>
+            <p id="celiski-metin"></p>
+            <div id="celiski-eylemler" class="celiski-eylemler"></div>
+            <div class="uzlasma" id="uzlasma"></div>
+            <div class="dugmeler satir">
+              <button class="dugme kucuk" id="uzlas-dugme" type="button">LLM'e açıklat</button>
+            </div>
+          </div>
+
+          <div class="kart" id="program-kart" hidden>
+            <div class="kart-ust">
+              <h2 class="kart-baslik">Program</h2>
+              <div class="secim kucuk" id="gorunum-secimi" role="radiogroup" aria-label="Görünüm">
+                <button type="button" role="radio" data-gorunum="grup" aria-checked="true">Sınıflar</button>
+                <button type="button" role="radio" data-gorunum="hoca" aria-checked="false">Hocalar</button>
+                <button type="button" role="radio" data-gorunum="derslik" aria-checked="false">Derslikler</button>
+              </div>
+            </div>
+            <div class="varlik-secimi" id="varlik-secimi"></div>
+            <div id="izgaralar"></div>
+          </div>
+
+          <div class="kart" id="kiyas-kart" hidden>
+            <div class="kart-ust">
+              <h2 class="kart-baslik">Kıyas: programı yalnızca LLM yazarsa</h2>
+              <div class="secim kucuk" id="kiyas-gorunum" role="radiogroup" aria-label="Kıyas görünümü"></div>
+            </div>
+            <div id="kiyas-ozet"></div>
+            <ul id="kiyas-ihlaller" class="ihlaller"></ul>
+            <div class="varlik-secimi" id="kiyas-varlik"></div>
+            <div id="kiyas-izgara"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== BÖLÜM VERİSİ ============================== -->
+  <section class="sekme-paneli" id="panel-veri" role="tabpanel" aria-labelledby="sekme-veri" hidden>
+    <div class="kart">
+      <div class="kart-ust">
+        <h2 class="kart-baslik" id="veri-baslik">Bölüm verisi</h2>
+        <div class="secim kucuk" id="veri-bolum-secimi" role="radiogroup" aria-label="Bölüm"></div>
+      </div>
+      <p class="ikincil-metin" id="veri-ozet"></p>
+    </div>
+    <div class="veri-izgara" id="veri-icerik"></div>
+  </section>
+
+  <!-- ============================== DENEY SONUÇLARI ============================== -->
+  <section class="sekme-paneli" id="panel-sonuclar" role="tabpanel" aria-labelledby="sekme-sonuclar" hidden>
+    <div class="suzgecler">
+      <label>Koşu etiketi
+        <select id="etiket-secimi"></select>
+      </label>
+      <label>Ölçüt
+        <select id="olcut-secimi"></select>
+      </label>
+      <button class="dugme kucuk hayalet" id="sonuc-yenile" type="button">Yenile</button>
+    </div>
+    <div id="sonuc-icerik"></div>
+  </section>
+
+  <!-- ============================== NASIL ÇALIŞIR ============================== -->
+  <section class="sekme-paneli" id="panel-nasil" role="tabpanel" aria-labelledby="sekme-nasil" hidden>
+    <div class="kart metin">
+      <h2>Zincir: dili LLM, programı çözücü</h2>
+      <div class="akis" aria-label="Zincirin adımları">
+        <div class="akis-adim"><b>İstekler</b><span>Türkçe, serbest metin</span></div>
+        <div class="akis-ok" aria-hidden="true">→</div>
+        <div class="akis-adim llm"><b>Ayrıştırıcı</b><span>LLM isteği JSON koşullara çevirir</span></div>
+        <div class="akis-ok" aria-hidden="true">→</div>
+        <div class="akis-adim llm"><b>Doğrulayıcı</b><span>şema, kimlikler, isteğe bağlı LLM öz-kontrolü; en çok 3 deneme</span></div>
+        <div class="akis-ok" aria-hidden="true">→</div>
+        <div class="akis-adim cozucu"><b>Çözücü</b><span>OR-Tools CP-SAT: temel kurallar kesin, tercihler ceza</span></div>
+        <div class="akis-ok" aria-hidden="true">→</div>
+        <div class="akis-adim"><b>Program</b><span>ya da çözüm yoksa en küçük çelişki kümesi + uzlaştırıcının açıklaması</span></div>
+      </div>
+      <p>LLM yalnızca dili anlamakla görevli. Programı kuran çözücü çakışmayı, kapasiteyi ve ders saatlerini <b>garanti eder</b>. LLM bir isteği yanlış anlarsa program yine geçerli olur ama o istek yanlış uygulanır; bu yüzden panel çıkarılan her koşulu Türkçe olarak ve programda sağlanıp sağlanmadığıyla gösterir.</p>
+      <h3>Zorunlu ve tercih</h3>
+      <p><b>Zorunlu</b> koşul sağlanmazsa program yoktur ("gelemiyor", "kesinlikle", "olmalı"). <b>Tercih</b> mümkünse sağlanır; ağırlığı (1–10) önemini belirler ("mümkünse", "tercihen"). Panelde bir koşulun türüne tıklayarak ikisi arasında geçebilirsiniz.</p>
+      <h3>Koşul tipleri</h3>
+      <div class="tablo-kap"><table class="tablo">
+        <thead><tr><th>Tip</th><th>Anlamı</th><th>Örnek istek</th></tr></thead>
+        <tbody>
+          <tr><td><code>zaman_yasak</code></td><td>Hoca, ders ya da sınıfın dersi bu gün/saatlere konmaz</td><td>Ahmet Hoca cuma günleri gelemiyor</td></tr>
+          <tr><td><code>zaman_zorunlu</code></td><td>Dersler yalnızca bu gün/saatlerde olur</td><td>2. sınıfların dersleri mümkünse sabah olsun</td></tr>
+          <tr><td><code>ders_blok</code></td><td>Ders işlendiği her gün tam bu uzunlukta blok</td><td>Algoritma Analizi ikişer saat blok halinde işlensin</td></tr>
+          <tr><td><code>ders_derslik</code></td><td>Dersin bütün saatleri bu derslikte</td><td>Veri Yapıları D-101'de olsun</td></tr>
+          <tr><td><code>gunluk_max_saat</code></td><td>Hoca ya da sınıfın günde en çok bu kadar dersi</td><td>1. sınıfın günde 3 saatten fazla dersi olmasın</td></tr>
+          <tr><td><code>bos_gun</code></td><td>Haftada en az bir gün tamamen boş (gün belirtilmeden)</td><td>Ayşe Hoca'nın bir günü boş kalsın</td></tr>
+          <tr><td><code>ayni_gun_olmasin</code></td><td>Listelenen derslerden ikisi aynı gün olmaz</td><td>Matematik I ile Fizik I aynı gün olmasın</td></tr>
+        </tbody>
+      </table></div>
+      <p class="ikincil-metin">Saat uzlaşımları: "sabah" 09–13, "öğleden sonra" 13–17. Hafta 5 gün × 8 saatlik dilim (09:00–17:00).</p>
+      <h3>Çelişki</h3>
+      <p>Çözüm yoksa çözücü, zorunlu koşulları birer birer çıkarıp yeniden çözerek <b>en küçük çelişki kümesini</b> bulur: kümedeki koşullardan herhangi biri kaldırılırsa ya da tercihe çevrilirse kalanlar birlikte sağlanabilir. Bunu LLM değil çözücü bulduğu için kesindir. Uzlaştırıcı ajan ise bu kümeyi Türkçe açıklar ve öneri yazar; açıklamaların doğruluğu ölçülmedi.</p>
+      <h3>Kıyas: sadece LLM</h3>
+      <p>Aynı model programı tek başına yazdığında ders saatleri eksik ya da fazla çıkıyor, hoca ve derslik çakışıyor. Faz 3–4'te zincirin verdiği 205 programın hepsi geçerliydi; sadece LLM'in verdiği 141 programın hiçbiri değildi. Ayrıntı <b>Deney sonuçları</b> sekmesinde.</p>
+      <h3>Gizlilik</h3>
+      <p>Panel bu bilgisayarda çalışır ve internete bağlanmaz: çözücü yereldir, LLM'e yerel sunucu (Ollama) üzerinden gidilir. Kişiler ve bölümler kurgusaldır.</p>
+      <p class="ikincil-metin">Belgeler: repoda <code>docs/PANEL.md</code>, <code>docs/MIMARI.md</code>, <code>docs/KOSUL_SEMASI.md</code>, <code>docs/EKIP_REHBERI.md</code>.</p>
+    </div>
+  </section>
+</main>
+
+<div class="bildirimler" id="bildirimler" aria-live="polite"></div>
+</body>
+</html>
