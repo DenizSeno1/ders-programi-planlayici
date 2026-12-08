@@ -58,7 +58,8 @@ değil.
      isteklik yorumlama seti ve 8 + 6 senaryo (beklenen çelişki kümeleriyle).
   4. Önceden kaydedilmiş protokollerle deneyler: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
      bölüme genelleme ve dört yerel modelin kıyası (Faz 4), uzlaşma önerilerinin ölçümü.
-  5. Açık kod: tek komutla tekrarlanan deneyler, 173 test, sunum için HTML demo ve etkileşimli panel.
+  5. Açık kod: Windows, macOS ve Linux'ta tek komutla kurulum; tek komutla tekrarlanan deneyler;
+     198 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
 
 ## 2. İlgili çalışmalar
 
@@ -554,7 +555,7 @@ Gelecek çalışmalar:
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 173 test
+pytest                                                                     # 198 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven        # güven aralıkları (§5.7)
@@ -575,8 +576,17 @@ verir. Uzlaşma ölçümünü yeniden koşmak (Ollama gerekir, model başına):
 python -m planlayici.degerlendirme.uzlasma --set test --tekrar 3 --etiket uzlasma-v1 --model gemma4:12b
 ```
 
-Kurulum ve bütün komutlar:
-[EKIP_REHBERI.md](EKIP_REHBERI.md); panelin kullanımı: [PANEL.md](PANEL.md).
+Kurulum tek komutla yapılır: Windows'ta `kurulum.cmd`, macOS / Linux'ta `./kurulum.sh`. Betik
+Python 3.12–3.14'ü bulur, sanal ortamı ve `.env`'i kurar, Ollama'yı ve bağlam penceresini denetler,
+testleri çalıştırır. `python -m planlayici.kontrol` kurulumu sonradan denetler. Testler, kurulum
+denetimi ve kurulum betikleri her PR'da GitHub Actions'ta Windows, macOS ve Linux'ta, Python 3.12, 3.13
+ve 3.14 ile çalışır ([KURULUM.md](KURULUM.md)).
+
+Panelin Ollama'sız demo kipi (kayıttan oynatma, `--kayittan`) gemma4:12b'nin kaydedilmiş cevaplarını
+kullanır ve yalnızca sunum içindir. Deney komutları kaydı okumaz; bu rapordaki sayıların hiçbiri
+kayıttan üretilmedi.
+
+Bütün komutlar: [EKIP_REHBERI.md](EKIP_REHBERI.md); panelin kullanımı: [PANEL.md](PANEL.md).
 
 ### B. Kaynakça
 
@@ -664,7 +674,8 @@ Projede yapay zekâ iki ayrı rolde kullanıldı:
      istem ayarı (Faz 2), Faz 3 ve Faz 4'ün protokolleri, ölçümleri ve sonuç belgeleri, ikinci bölümün
      verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, etkileşimli panel, yeniden
      puanlama komutu, etiket kontrol formu, uzlaşma önerilerinin çözücü denetimi ve ölçümü, güven
-     aralıkları, bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
+     aralıkları, kurulum betikleri ve denetimi, panelin kayıttan oynatma kipi ve demo kaydı, otomatik
+     testler (CI), bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
      ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
    - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti ve APA 7'ye çevirdi (Ek B).
    - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil

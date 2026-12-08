@@ -39,6 +39,13 @@ Ya da Ollama uygulamasında **Settings → Context length**. OpenAI uyumlu uç n
 başına ayarlanamaz. `python -m planlayici.llm.dene` istemin token sayısını gösterir; deney
 komutu, uzunluk sınırında kesilen cevap olursa uyarır.
 
+Ayarın tuttuğunu görmek için:
+
+- `python -m planlayici.kontrol --model-yukle`: modeli belleğe yükler ve Ollama'nın bildirdiği bağlam
+  uzunluğunu okur. 8192'den kısaysa hata verir.
+- Panel bağlamı üst barda gösterir ve kısaysa uyarır.
+- Kurulum betiği (`kurulum.cmd`) ayarı Windows'ta okur; kısaysa ayarlamayı sorar.
+
 ## 2. `.env` ayarı
 
 ```ini
@@ -53,7 +60,12 @@ LLM_ZAMAN_ASIMI_SN=300    # tek çağrı için en uzun bekleme
 ```
 
 LLM başka bir makinede çalışıyorsa `LLM_BASE_URL` içindeki `localhost` yerine o makinenin
-adresini yazın.
+adresini yazın. Ollama'yı ağa açmak ve güvenlik notu: [KURULUM.md](KURULUM.md), "Başka bilgisayardaki
+Ollama'yı kullanmak".
+
+Yalnızca panel için bir ayar daha var: `LLM_KAYIT`. `oynat` yazılırsa panel LLM'i hiç çağırmaz,
+kayıttaki cevapları kullanır (Ollama'sız demo). `kaydet` yazılırsa canlı cevapları kayda da yazar.
+Deney komutları bu ayarı okumaz. Ayrıntı: [KURULUM.md](KURULUM.md), "Kayıttan oynatma".
 
 ## 3. Yapılandırılmış (JSON) çıktı
 
@@ -93,6 +105,9 @@ ayrıştırıcı ajanın **gerçek istemiyle** test setinde olmayan örnek bir i
 çevrilmesi. Her adımın süresini ve token sayısını, son adımda koşulun beklenenle aynı olup
 olmadığını yazdırır. Mock moddaysanız bunu söyler. Bağlantı/model hatalarında ne yapılacağını
 Türkçe olarak gösterir.
+
+Kurulumun bütününü (Python, paketler, `.env`, Ollama, model, bağlam penceresi) tek komutla
+denetlemek için: `python -m planlayici.kontrol --model-yukle`.
 
 Sonra zinciri gerçek LLM ile deneyin:
 

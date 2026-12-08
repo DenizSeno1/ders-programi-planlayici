@@ -108,14 +108,6 @@ const D = {
 };
 
 const AYAR_ANAHTARI = "planlayici-panel";
-const ORNEKLER = {
-  1: [
-    "Ahmet Hoca cuma günleri gelemiyor",
-    "2. sınıfların dersleri mümkünse sabah olsun",
-    "Algoritma Analizi ikişer saat blok halinde işlensin",
-  ],
-  2: [],
-};
 
 function ayarlariYukle() {
   try { D.ayar = JSON.parse(localStorage.getItem(AYAR_ANAHTARI) || "{}"); } catch (_) { D.ayar = {}; }
@@ -297,7 +289,8 @@ function orneklerGoster() {
     const anahtar = i.toLocaleLowerCase("tr").replace(/[.!?\s]+$/u, "");
     if (!gorulen.has(anahtar) && liste.length < 6) { gorulen.add(anahtar); liste.push(i); }
   };
-  (ORNEKLER[D.bolumNo] || []).forEach(ekle);
+  // Örnek istekler sunucudan gelir (islemler.ORNEK_ISTEKLER; kayıttan oynatma da bunları kaydeder)
+  (((D.durum && D.durum.ornek_istekler) || {})[D.bolumNo] || []).forEach(ekle);
   for (const s of D.senaryolar) if (s.bolum === D.bolumNo && s.cozulebilir) s.istekler.forEach(ekle);
   doldur($("#ornekler"), ...liste.map((i) => el("button", {
     type: "button", title: `İsteklere ekle: ${i}`, onclick: () => istekEkle(i),
@@ -313,21 +306,30 @@ function istekEkle(metin) {
 
 // ==================================================================== yerel LLM
 
+function bellekAyrintisi(m) {
+  const p = [];
+  if (m.gpu_yuzde != null) p.push(`GPU %${m.gpu_yuzde}`);
+  if (m.baglam) p.push(`bağlam ${m.baglam}`);
+  return p.length ? ` (${p.join(", ")})` : "";
+}
+
 function llmGoster(llm) {
   D.llm = llm;
   const cip = $("#llm-cip");
   const metin = $("#llm-cip-metin");
   const sec = $("#model");
-  cip.classList.remove("hazir", "uyari", "kapali");
+  const kayit = (llm && llm.kayit) || null;
+  cip.classList.remove("hazir", "uyari", "kapali", "kayit");
   if (!llm || !llm.ulasilabilir) {
     cip.classList.add("kapali");
     metin.textContent = "LLM kapalı · LLM'siz kipler çalışır";
     doldur(sec, el("option", { value: "" }, "LLM sunucusu kapalı"));
     sec.disabled = true;
-    doldur($("#llm-ayrinti"), 
+    doldur($("#llm-ayrinti"),
       el("div", { class: "kutu uyari" }, (llm && llm.hata) || "LLM sunucusuna ulaşılamadı."),
       el("p", { class: "ikincil-metin kucuk" },
-        "Ollama'yı başlatıp Yenile'ye basın. Altın koşullar ve elle kurulan koşullar model olmadan çalışır."),
+        "Ollama'yı başlatıp Yenile'ye basın. Altın koşullar ve elle kurulan koşullar model olmadan çalışır. "
+        + "Ollama'sız bilgisayarda paneli kayıttan oynatmayla açın: baslat --kayittan (docs/KURULUM.md)."),
     );
     $("#isit-dugme").disabled = true;
     $("#bosalt-dugme").hidden = true;
@@ -340,9 +342,34 @@ function llmGoster(llm) {
     m + (m === "gemma4:12b" ? " (önerilen)" : ""))));
   sec.value = llm.modeller.includes(onceki) ? onceki : (llm.onerilen_model || llm.modeller[0] || "");
   const secili = sec.value;
+
+  if (kayit && kayit.kip === "oynat") {
+    cip.classList.add("kayit");
+    metin.textContent = "Kayıttan oynatma · LLM çağrılmıyor";
+    doldur($("#llm-ayrinti"),
+      el("div", {}, "Kayıt: ", el("code", {}, kayit.dosya), ` · ${kayit.kayit_sayisi} cevap · ${kayit.modeller.join(", ")}`),
+      kayit.guncelleme ? el("div", {}, `Kaydedildi: ${kayit.guncelleme.replace("T", " ")}`) : null,
+      kayit.guncel ? null : el("div", { class: "kutu uyari" },
+        "Kayıt istemlerin eski bir sürümüyle yapılmış; bazı akışlar kayıtta olmayabilir. Canlı modelle yeniden kaydedin: python -m planlayici.llm.kayit --kaydet"),
+      el("p", { class: "ikincil-metin kucuk" },
+        "Model cevapları daha önce canlı modelle kaydedildi; çözücü, doğrulama ve öneri denetimi şimdi bu bilgisayarda çalışıyor. "
+        + "Kayıtta S1–S8, ES1–ES6 senaryoları ve örnek istekler var (öz-kontrol ve kıyas açık ya da kapalı). "
+        + "Kayıtta olmayan yeni bir istek hata verir; canlı model için paneli --kayittan olmadan açın."),
+    );
+    $("#isit-dugme").disabled = true;
+    $("#bosalt-dugme").hidden = true;
+    planlaDugmesi();
+    return;
+  }
+
   const yuklu = llm.yuklu || [];
   const baskalari = yuklu.filter((m) => m.ad !== secili);
-  if (yuklu.length > 1) {
+  const esik = llm.onerilen_baglam || 8192;
+  const kisa = yuklu.filter((m) => m.baglam && m.baglam < esik);
+  if (kisa.length) {
+    cip.classList.add("uyari");
+    metin.textContent = `LLM açık · bağlam penceresi kısa (${kisa[0].baglam})`;
+  } else if (yuklu.length > 1) {
     cip.classList.add("uyari");
     metin.textContent = `LLM açık · bellekte ${yuklu.length} model (yavaşlatır)`;
   } else if (yuklu.some((m) => m.ad === secili)) {
@@ -351,11 +378,17 @@ function llmGoster(llm) {
   } else {
     metin.textContent = `LLM açık · ${secili || "model"} bellekte değil`;
   }
-  doldur($("#llm-ayrinti"), 
+  if (kayit && kayit.kip === "kaydet") metin.textContent += " · kaydediliyor";
+  doldur($("#llm-ayrinti"),
     el("div", {}, "Sunucu: ", el("code", {}, llm.base_url)),
     el("div", {}, `Düşünme: ${llm.dusunme} · ${llm.modeller.length} model kurulu`),
-    el("div", {}, "Bellekte: ", yuklu.length ? yuklu.map((m) => `${m.ad}${m.gpu_yuzde != null ? ` (GPU %${m.gpu_yuzde})` : ""}`).join(", ") : "model yok"),
+    el("div", {}, "Bellekte: ", yuklu.length ? yuklu.map((m) => m.ad + bellekAyrintisi(m)).join(", ") : "model yok"),
+    kisa.length ? el("div", { class: "kutu uyari" },
+      `Bağlam penceresi ${esik} tokenden kısa (${kisa.map((m) => `${m.ad}: ${m.baglam}`).join(", ")}). `
+      + `Uzun istemler sessizce kırpılır ve yorumlar bozulur. OLLAMA_CONTEXT_LENGTH=${esik} yapıp Ollama'yı yeniden başlatın (docs/KURULUM.md).`) : null,
     yuklu.length > 1 ? el("div", { class: "kutu uyari" }, "Birden çok model bellekte: demo adımları 3–4 kat yavaşlar. Seçili model dışındakileri boşaltın.") : null,
+    kayit && kayit.kip === "kaydet" ? el("div", { class: "kutu" },
+      `Kayıt açık: canlı cevaplar ${kayit.dosya} dosyasına da yazılıyor (şu an ${kayit.kayit_sayisi} cevap).`) : null,
     !yuklu.some((m) => m.ad === secili) && secili ? el("p", { class: "ikincil-metin kucuk" }, "İlk istek modeli belleğe yükler (yarım dakikayı bulabilir). Sunumdan önce “Modeli ısıt”a basın.") : null,
   );
   $("#isit-dugme").disabled = D.mesgul || !secili;
@@ -492,12 +525,13 @@ function planla() {
       D.istekler = s.istekler;
       D.uyarilar = s.uyarilar || [];
       D.istekBilgileri = s.istek_bilgileri || [];
-      D.kip = `LLM: ${model} · öz-kontrol ${ozKontrol ? "açık" : "kapalı"}`;
+      const kayittan = !!(s.llm && s.llm.kayit === "oynat");
+      D.kip = `LLM${kayittan ? " (kayıttan)" : ""}: ${model} · öz-kontrol ${ozKontrol ? "açık" : "kapalı"}`;
       D.duzenlendi = false;
       D.kiyas = s.kiyas;
       D.kiyasGorunum = null;
       D.kiyasSecili = null;
-      D.kullanim = { ...(s.kullanim || {}), sure: s.sure_sn };
+      D.kullanim = { ...(s.kullanim || {}), sure: s.sure_sn, kayittan };
       cozumuAl(s.cozum, D.kosullar.map((_, i) => i));
       D.uzlasma = s.uzlasma;
       D.uzlasmaImzasi = imza();
@@ -676,8 +710,11 @@ function durumBandi() {
   }
   parcalar.push(olcu("Kip", kipMetni()));
   if (D.kullanim && D.kullanim.cagri_sayisi != null) {
-    parcalar.push(olcu("LLM", `${D.kullanim.cagri_sayisi} çağrı · toplam ${sn(D.kullanim.sure)}`,
-      `${D.kullanim.prompt_token ?? "?"} istem + ${D.kullanim.cevap_token ?? "?"} cevap token`));
+    parcalar.push(D.kullanim.kayittan
+      ? olcu("LLM", `${D.kullanim.cagri_sayisi} cevap kayıttan · toplam ${sn(D.kullanim.sure)}`,
+        "Kayıttan oynatma: model çağrılmadı, kaydedilmiş cevaplar kullanıldı")
+      : olcu("LLM", `${D.kullanim.cagri_sayisi} çağrı · toplam ${sn(D.kullanim.sure)}`,
+        `${D.kullanim.prompt_token ?? "?"} istem + ${D.kullanim.cevap_token ?? "?"} cevap token`));
   }
   b.className = `durum-bandi ${c.durum === "cozuldu" ? "iyi" : "kotu"}${D.cozumGuncel ? "" : " bayat"}`;
   doldur(b, ...parcalar);

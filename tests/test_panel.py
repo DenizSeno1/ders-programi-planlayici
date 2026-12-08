@@ -257,6 +257,9 @@ def test_sunucu_sayfalar_ve_veri(sunucu):
     assert _istek(sunucu, "/panel.js")[0] == 200 and _istek(sunucu, "/panel.css")[0] == 200
     kod, durum = _json(sunucu, "/api/durum")
     assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [1, 2] and not durum["llm_isi_suruyor"]
+    # Örnek istekler tek yerde (sunucu); kayıttan oynatma da aynılarını kaydeder
+    assert durum["ornek_istekler"] == {"1": list(islemler.ORNEK_ISTEKLER[1]), "2": []}
+    assert "Ahmet Hoca cuma" not in (KOK / "planlayici" / "panel" / "arayuz" / "panel.js").read_text(encoding="utf-8")
     assert len(_json(sunucu, "/api/senaryolar")[1]) == 14
     assert _json(sunucu, "/api/bolum/2")[1]["toplam_saat"] == 50
     assert _json(sunucu, "/api/sonuclar")[1]["dosya_sayisi"] == 0

@@ -34,17 +34,22 @@ Ayrıntılar: [docs/MIMARI.md](docs/MIMARI.md)
 
 ## Kurulum
 
-Gereken: **Python 3.12 veya 3.13** ve git.
+Gereken: **Python 3.12, 3.13 veya 3.14** ve git. Kurulacakların tam listesi ve model önerileri:
+[docs/YOL_HARITASI.md](docs/YOL_HARITASI.md#2-kurulacaklar)
 
-**Windows (PowerShell):**
+Python 3.15 henüz desteklenmiyor: OR-Tools'un 3.15 için paketi yok. Kurulum betiği uygun Python'u
+bulur, `.venv`'i kurar, paketleri yükler, `.env`'i oluşturur, Ollama'yı ve bağlam penceresini denetler,
+testleri çalıştırır. Yeniden çalıştırılabilir.
+
+**Windows (PowerShell).** Repoyu kısa bir yola klonlayın; uzun yolda OR-Tools yüklenemiyor.
 
 ```powershell
+New-Item -ItemType Directory -Force C:\projeler | Out-Null
+cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
+.\kurulum.cmd                 # Ollama'sız bilgisayarda: .\kurulum.cmd --kayittan
+.\baslat.cmd                  # paneli açar
 ```
 
 **macOS / Linux:**
@@ -52,20 +57,24 @@ Copy-Item .env.example .env
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+./kurulum.sh                  # Ollama'sız bilgisayarda: ./kurulum.sh --kayittan
+./baslat.sh                   # paneli açar
 ```
 
-Kurulumu doğrulamak için testleri çalıştırın:
+- LLM'siz kipler model kurulmadan çalışır. Ollama'sız bir bilgisayarda (ör. sunum) panel, gerçek
+  modelin kaydedilmiş cevaplarıyla demonun bütün akışını gösterir: `--kayittan`.
+- Kurulumu sonradan denetlemek için: `python -m planlayici.kontrol`.
+- Ayrıntılar, seçenekler, elle kurulum ve sorun giderme: [docs/KURULUM.md](docs/KURULUM.md).
+- Yerel LLM: [docs/YEREL_LLM.md](docs/YEREL_LLM.md).
+
+Elle kurmak isterseniz:
 
 ```bash
-pytest
+python -m venv .venv                     # Windows'ta birden çok Python varsa: py -3.14 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt   # Windows: .venv\Scripts\python.exe -m pip ...
+cp .env.example .env                     # Windows: Copy-Item .env.example .env
+.venv/bin/python -m pytest -q
 ```
-
-`.env` içinde varsayılan `LLM_SAGLAYICI=mock` olduğu için proje **LLM kurulmadan da** çalışır.
-Yerel LLM bağlamak için: [docs/YEREL_LLM.md](docs/YEREL_LLM.md)
 
 ## Kullanım
 
@@ -81,6 +90,14 @@ python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkü
 
 # LLM bağlantı testi
 python -m planlayici.llm.dene
+
+# Kurulum denetimi: Python, paketler, çözücü, .env, Ollama ve bağlam penceresi, demo kaydı, sonuçlar
+python -m planlayici.kontrol --model-yukle
+
+# Panel, Ollama'sız: LLM'in cevapları gerçek modelin kaydından (veriler/demo_kaydi.json)
+python -m planlayici.panel --kayittan
+python -m planlayici.llm.kayit --denetle        # bütün demo akışları kayıttan oynuyor mu (LLM'siz)
+python -m planlayici.llm.kayit --kaydet         # istemler değişince: canlı modelle yeniden kaydet
 
 # Demo: istekler, çıkarılan koşullar ve program tek HTML sayfada (sonuclar/demo.html)
 python -m planlayici.demo "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun" --ac
@@ -165,7 +182,14 @@ planlayici/            # ana Python paketi
   oneri_denetimi.py    # uzlaşma önerilerini çözücüyle dener
   demo.py              # sunum için tek sayfalık HTML çıktı
   panel/               # etkileşimli panel: yerel web sunucusu + arayüz (ek paket yok)
+  llm/kayit.py         # panel demosu için LLM cevaplarını kaydetme / kayıttan oynatma
+  kontrol.py           # kurulum denetimi (python -m planlayici.kontrol)
+  kurulum.py           # kurulum betiklerinin ortak adımları
+kurulum.cmd, .ps1, .sh # tek komutla kurulum (Windows / macOS, Linux)
+baslat.cmd, baslat.sh  # paneli açar
+.github/workflows/     # CI: üç işletim sistemi x Python 3.12–3.14'te testler ve kurulum betiği
 veriler/               # bölüm verileri (dersler, hocalar, derslikler ...): örnek + ikinci bölüm
+                       # demo_kaydi.json: kayıttan oynatma için gemma4:12b'nin cevapları
 deneyler/              # Türkçe istek ↔ beklenen koşul setleri; ikinci_bolum/: genelleme setleri
 sonuclar/              # deney çıktıları (repoya girmez)
 tests/                 # pytest testleri
@@ -189,4 +213,5 @@ docs/                  # rehber dokümanlar
 - [docs/BELIRSIZLIK.md](docs/BELIRSIZLIK.md): güven aralıkları (Wilson) ve kıyas testleri (McNemar)
 - [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md): araçla yazılan setlerin etiket kontrol formu, Y33/EY18 kararı
 - [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md): kurulum, çalıştırma, deneme ve teslime kadar kalan işler
+- [docs/KURULUM.md](docs/KURULUM.md): başka bilgisayarda kurulum, kayıttan oynatma (Ollama'sız demo), denetim, CI
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni
