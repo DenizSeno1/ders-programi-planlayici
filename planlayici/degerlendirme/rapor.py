@@ -433,13 +433,10 @@ _KIYAS_KOSULARI = (
 )
 
 
-def model_kiyas_tablosu(sonuclar: list[dict], etiket: str | None = None, bolum: int = 1) -> str:
-    """Bir bölümde modelleri yan yana koyar: her hücre o modelin bütün koşularının ortalaması ± sapması.
-
-    Satırlar metrik, sütunlar model. Altın yöntemi LLM kullanmadığı için tabloda yoktur.
-    """
+def _llm_kosulari(sonuclar: list[dict], etiket: str | None, bolum: int) -> list[dict]:
+    """Bir bölümün LLM kullanan tam set koşuları (model kıyası bunlardan kurulur)."""
     setler = BOLUM_SETLERI[bolum]
-    llm_kosulari = [
+    return [
         s
         for s in sonuclar
         if s["ayarlar"].get("set") in setler.values()
@@ -448,6 +445,34 @@ def model_kiyas_tablosu(sonuclar: list[dict], etiket: str | None = None, bolum: 
         and _llm(s).get("model")
         and _etiket_uyar(s, etiket)
     ]
+
+
+def model_kiyas_verisi(sonuclar: list[dict], etiket: str | None = None, bolum: int = 1) -> dict:
+    """Model kıyası tablosunun sayıları (panel bunları grafik ve tablo olarak gösterir).
+
+    {"modeller": [...], "satirlar": [{"baslik", "basamak", "degerler": {model: [koşu değerleri]}}]}
+    Değer listeleri model_kiyas_tablosu'ndaki ortalama ± sapmanın hesaplandığı listelerdir.
+    """
+    setler = BOLUM_SETLERI[bolum]
+    llm_kosulari = _llm_kosulari(sonuclar, etiket, bolum)
+    modeller = sorted({_llm(s)["model"] for s in llm_kosulari})
+    satirlar = []
+    for baslik, rol, yontem, kontrol_yok, alan, basamak in MODEL_KIYAS_SATIRLARI:
+        degerler = {}
+        for m in modeller:
+            kosular = _sutun_kosulari(llm_kosulari, setler[rol], yontem, kontrol_yok, m, None)
+            degerler[m] = [d for d in (_deger(s, alan) for s in kosular) if d is not None]
+        satirlar.append({"baslik": baslik, "alan": alan, "basamak": basamak, "degerler": degerler})
+    return {"modeller": modeller, "satirlar": satirlar}
+
+
+def model_kiyas_tablosu(sonuclar: list[dict], etiket: str | None = None, bolum: int = 1) -> str:
+    """Bir bölümde modelleri yan yana koyar: her hücre o modelin bütün koşularının ortalaması ± sapması.
+
+    Satırlar metrik, sütunlar model. Altın yöntemi LLM kullanmadığı için tabloda yoktur.
+    """
+    setler = BOLUM_SETLERI[bolum]
+    llm_kosulari = _llm_kosulari(sonuclar, etiket, bolum)
     modeller = sorted({_llm(s)["model"] for s in llm_kosulari})
     if not modeller:
         return "Henüz sonuç yok."

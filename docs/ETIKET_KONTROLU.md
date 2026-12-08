@@ -51,9 +51,15 @@ iki gün" karşılanıyor. EY16'da Fizik I'in hocası EH8. EY19'da Murat Kaplan'
 dersi EEM105 ve EEM405. ES2'de 4. sınıfın tam dört dersi var. Bu ön kontrol bağımsız bir kontrolün
 yerini tutmaz.
 
-## Karar bekleyen: Y33 ve EY18
+## Karar: Y33 ve EY18
 
-Karar: ______ (kim, tarih)
+**Karar: (a), etiket olduğu gibi bırakıldı.** Samet Karaca, 8 Aralık 2026.
+
+Gerekçe aşağıdaki önerinin dört maddesi: cümlenin ilk yarısı bir izin bildiriyor, bir şey istemiyor;
+modeller ortak bir okumada buluşmuyor; sonuçlar görüldükten sonra seçilecek bir yön etiketi ölçülen
+modellere göre ayarlamak olur; hiçbir seçenekte modellerin sıralaması tersine dönmüyor. Etiket
+kontrolünde (Tablo 1, EY18 satırı) bu okumaya katılmayan olursa ekipçe yeniden konuşun; değişiklik iki
+örneğe birlikte ve "Bir etiket değişirse" bölümündeki adımlarla yapılır.
 
 İki sette aynı kalıpta birer istek var:
 
@@ -109,8 +115,8 @@ puanlamadan çıkarın, raporda eski ve yeni sayıyı birlikte verin. Cümleyi y
 silmek) önerilmez: istek değişir ve iki örneğin dört modelde yeniden koşulması gerekir.
 
 Hangi kararı verirseniz verin, iki örneğe aynısını uygulayın ve raporun hata analizinde bu kalıbı ayrıca
-anlatın. (b) seçilirse testlerdeki set boyutları da değişir (40 → 39, 20 → 19 ve zorluk dağılımı;
-`tests/test_degerlendirme.py`).
+anlatın (şu an RAPOR_TASLAGI.md, 5.4'ün 1. bulgusu). (b) seçilirse testlerdeki set boyutları da
+değişir (40 → 39, 20 → 19 ve zorluk dağılımı; `tests/test_degerlendirme.py`).
 
 ## Bir etiket değişirse
 

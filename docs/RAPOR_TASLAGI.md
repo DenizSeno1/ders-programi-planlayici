@@ -2,16 +2,20 @@
 
 **Çalışma başlığı:** Türkçe isteklerden ders programı: LLM ajanları ve kısıt programlama
 
+**Ders:** Yapay Zekaya Giriş · **Dönem:** [EKİP] · **Danışman:** [EKİP]
+
+**Ekip** (soyadına göre): Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol
+
 Bu taslak repodaki belgelerden derlendi. Sayılar ilgili belgelerin tablolarından alındı ve her
 bölümde kaynağı gösterildi; sayı değişirse önce o belge düzeltilir. Ekip metni kendi cümleleriyle
 yeniden yazmalı. **[EKİP]** işaretli yerler ekibin kararını ya da bilgisini ister.
 
-- [EKİP] Ders adı, dönem, ekip üyeleri, danışman
+- [EKİP] Dönem ve danışman (yukarıda)
 - [EKİP] Raporun biçimi (sayfa sınırı, şablon, dil)
-- [EKİP] Kaynakça: künyeler 8 Aralık 2026'da yayıncı sayfası, DOI, bildiri kitabı ya da arXiv
-  kaydından tek tek kontrol edildi, bağlantıları Ek B'ye eklendi. Kontrolü bir yapay zekâ aracı
-  (Claude Code) web aramasıyla yaptı. Teslimden önce biriniz bağlantıları açıp bakmalı ve künyeleri
-  raporun istediği biçime (APA, IEEE vb.) çevirmeli.
+- [EKİP] Kaynakça APA 7 biçiminde (Ek B). Künyeler 8 Aralık 2026'da yayıncı sayfası, DOI, bildiri
+  kitabı ya da arXiv kaydından tek tek kontrol edildi; kontrolü ve biçim çevirisini bir yapay zekâ
+  aracı (Claude Code) web aramasıyla yaptı. Teslimden önce biriniz bağlantıları açıp bakmalı; ders
+  başka bir biçim (IEEE vb.) istiyorsa çevirin.
 
 ## Özet
 
@@ -60,17 +64,17 @@ Her başlık için kaynaklar. Künyeler ve bağlantılar Ek B'de.
   Ders Programı Yarışması, ITC 2007 (McCollum vd., 2010). Bu çalışmalarda kısıtlar biçimsel olarak
   verilir; doğal dilden kısıt çıkarma konuları değildir.
 - **Kısıt programlama ve çelişki açıklama.** CP-SAT, OR-Tools'un SAT tabanlı kısıt çözücüsü
-  (Perron ve Furnon, OR-Tools; Perron vd., 2023). Çözümsüz bir kısıt kümesinde en küçük çelişen alt kümeyi silme
+  (Perron ve Didier, 2026; Perron vd., 2023). Çözümsüz bir kısıt kümesinde en küçük çelişen alt kümeyi silme
   yöntemiyle bulmak: Chinneck ve Dravnieks (1991). Tercihli açıklama: Junker (2004, QuickXplain).
 - **LLM ile optimizasyon modelleme.** Doğal dil tanımından optimizasyon modeli kurma: NL4Opt
-  yarışması (Ramamonjison vd., 2023), OptiMUS (AhmadiTeshnizi vd., 2024), Chain-of-Experts (Xiao vd.,
+  yarışması (Ramamonjison vd., 2022), OptiMUS (AhmadiTeshnizi vd., 2024), Chain-of-Experts (Xiao vd.,
   2024). Doğal dilden kısıt modeline: Tsouros vd. (2023). Bu çalışmalarda LLM çoğunlukla modelin
   kendisini (kod ya da matematiksel model) yazar.
 - **LLM'lerin planlama sınırları.** LLM'ler tek başına planlama ve kısıt sağlamada zayıf: PlanBench
   (Valmeekam vd., 2023), TravelPlanner (Xie vd., 2024). LLM'i dış bir doğrulayıcıyla birlikte
   kullanma önerisi: LLM-Modulo (Kambhampati vd., 2024).
 - **Yapılandırılmış çıktı.** JSON şemasıyla kısıtlı üretim (Willard ve Louf, 2023). Bu çalışmada
-  Ollama'nın şema destekli çıktısı kullanıldı.
+  Ollama'nın (Ollama, 2026) şema destekli çıktısı kullanıldı.
 
 **Bu çalışmanın yeri.** LLM model ya da kod yazmıyor; sabit bir şemaya uygun koşul listesi üretiyor.
 Bu sayede her koşul tek tek doğrulanabiliyor ve altın etiketle karşılaştırılabiliyor. Problem Türkçe
@@ -197,8 +201,9 @@ Programlar çözücüden bağımsız bir denetleyiciyle ölçülür; çözücü 
 ### 4.4 Modeller ve ayarlar
 
 - Ollama 0.40.21, RTX 5070 Ti 16 GB; sıcaklık 0, bağlam 8192, düşünme kapalı, JSON şeması zorunlu.
-- Faz 3: qwen3.5:9b. Faz 4: ayrıca qwen3.5:2b, qwen3.5:4b ve gemma4:12b. İstemler yalnızca qwen3.5:9b
-  ile ayarlandı.
+  Çözücü OR-Tools 9.15'in CP-SAT'ı (Perron ve Didier, 2026).
+- Modeller: Qwen3.5 (Qwen Team, 2026) ve Gemma 4 (Gemma Team, 2026). Faz 3: qwen3.5:9b. Faz 4: ayrıca
+  qwen3.5:2b, qwen3.5:4b ve gemma4:12b. İstemler yalnızca qwen3.5:9b ile ayarlandı.
 
 ### 4.5 Protokol
 
@@ -326,9 +331,14 @@ xychart-beta
 Bulgular:
 
 1. **gemma4:12b iki bölümde de en iyisi**, istemler onunla ayarlanmadığı halde. Tek hatası iki sette
-   de aynı izin cümlesi ("... sabaha konmasa da olur"). Bu cümleyi dört model de yanlış çıkardı; etiketi
-   ekipçe gözden geçirilmeli. Seçenekler ve sonuçlara etkileri:
-   [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md#karar-bekleyen-y33-ve-ey18). Öz-kontrol gemma4:12b'de hiçbir isteği reddetmedi.
+   de aynı izin cümlesi (Y33 ve EY18: "X sabaha konmasa da olur; ama Y kesinlikle ... olmalı"). Etiket
+   yalnızca ikinci yarıyı koşula çeviriyor; ilk yarı bir izin bildiriyor, bir şey istemiyor. Dört model
+   de bütün koşularda bu iki isteğe fazladan bir tercih ekledi, ama tercihin yönü modelden modele ters
+   ("sabah olsun" ya da "sabah olmasın"; gemma4:12b iki sette iki ayrı yönde). Etiket olduğu gibi
+   bırakıldı (8 Aralık 2026): sonuçlar görüldükten sonra seçilecek bir yön, etiketi ölçülen modellere
+   göre ayarlamak olurdu. Öteki seçeneklerin hiçbirinde modellerin sıralaması tersine dönmüyor; sayılara
+   etkileri: [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md#karar-y33-ve-ey18). Öz-kontrol gemma4:12b'de hiçbir
+   isteği reddetmedi.
 2. **Model boyutu tek başına belirleyici değil.** 2b her yerde en düşük; ama bölüm 2'de 4b 9b'yi geçti.
    Kimlik kırpma 9b'ye (ve 2b'ye) özgü; 4b ve gemma4:12b'de hiç görülmedi.
 3. **Kötü yorumlamada zincirin güvencesi daralıyor.** 2b ile zincirin programları temel kurallara uyuyor
@@ -442,81 +452,95 @@ Gelecek çalışmalar:
 - Ad → kimlik eşlemesini LLM'e bırakmamak (kodla eşlemek ya da doğrulayıcının geri bildiriminde en yakın
   kimliği önermek); Faz 4'teki kimlik kırpmasına karşı. Her model için ayrı istem ayarı ve düşünmenin
   etkisi de ölçülmedi.
-- Etkileşimli arayüz: mevcut programı bozmadan yeni istekle yeniden planlama
+- Mevcut programı en az değişiklikle güncelleyen yeniden planlama. Panel (Ek A) koşullar değişince
+  programı baştan çözüyor; yeni bir istek gelince öteki dersleri yerinde tutmaya çalışmıyor.
 
 ## Ekler
 
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 127 test
+pytest                                                                     # 141 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10  # program kalitesi
 python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4             # anlamsal ölçüt
 python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4    # atılan koşullar (Faz 4)
+python -m planlayici.panel                                                 # etkileşimli panel (PANEL.md)
 python -m planlayici.demo --senaryo S4 --altin --ac                        # demo sayfası
 python -m planlayici.degerlendirme.yeniden_puanla --etiket faz3,faz4       # etiket düzelirse
 ```
 
 Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe `sonuclar_yedek_2026-12-07.zip` olarak iletildi.
 Zip repo kökünde açılınca yukarıdaki komutlar bu taslaktaki tabloları verir. Kurulum ve bütün komutlar:
-[EKIP_REHBERI.md](EKIP_REHBERI.md).
+[EKIP_REHBERI.md](EKIP_REHBERI.md); panelin kullanımı: [PANEL.md](PANEL.md).
 
 ### B. Kaynakça
 
-Künyeler 8 Aralık 2026'da kontrol edildi: yazarlar, yıl, yayın yeri ve sayfalar yayıncı sayfası, DOI,
-bildiri kitabı (PMLR, ICLR, NeurIPS) ya da arXiv kaydıyla karşılaştırıldı.
+APA 7 biçiminde. Künyeler 8 Aralık 2026'da kontrol edildi: yazarlar, yıl, yayın yeri ve sayfalar
+yayıncı sayfası, DOI, bildiri kitabı (PMLR, LIPIcs, ICLR, NeurIPS) ya da arXiv kaydıyla karşılaştırıldı;
+sürüm tarihleri GitHub'daki sürüm sayfalarından alındı.
 
-- AhmadiTeshnizi, A., Gao, W., Udell, M. (2024). OptiMUS: Scalable optimization modeling with (MI)LP
-  solvers and large language models. *Proceedings of the 41st International Conference on Machine
-  Learning (ICML 2024)*, PMLR 235, 577–596. https://proceedings.mlr.press/v235/ahmaditeshnizi24a.html
-- Burke, E. K., Petrovic, S. (2002). Recent research directions in automated timetabling. *European
-  Journal of Operational Research*, 140(2), 266–280. https://doi.org/10.1016/S0377-2217(02)00069-3
-- Chinneck, J. W., Dravnieks, E. W. (1991). Locating minimal infeasible constraint sets in linear
-  programs. *ORSA Journal on Computing*, 3(2), 157–168. https://doi.org/10.1287/ijoc.3.2.157
+- AhmadiTeshnizi, A., Gao, W., & Udell, M. (2024). OptiMUS: Scalable optimization modeling with (MI)LP
+  solvers and large language models. *Proceedings of Machine Learning Research, 235*, 577–596.
+  https://proceedings.mlr.press/v235/ahmaditeshnizi24a.html
+- Burke, E. K., & Petrovic, S. (2002). Recent research directions in automated timetabling. *European
+  Journal of Operational Research, 140*(2), 266–280. https://doi.org/10.1016/S0377-2217(02)00069-3
+- Chinneck, J. W., & Dravnieks, E. W. (1991). Locating minimal infeasible constraint sets in linear
+  programs. *ORSA Journal on Computing, 3*(2), 157–168. https://doi.org/10.1287/ijoc.3.2.157
+- Gemma Team. (2026). *Gemma 4 technical report* [Preprint]. arXiv. https://arxiv.org/abs/2607.02770
 - Junker, U. (2004). QuickXplain: Preferred explanations and relaxations for over-constrained
-  problems. *Proceedings of the 19th National Conference on Artificial Intelligence (AAAI 2004)*,
-  167–172. https://dblp.uni-trier.de/rec/conf/aaai/Junker04.html
-- Kambhampati, S., Valmeekam, K., Guan, L., Verma, M., Stechly, K., Bhambri, S., Saldyt, L., Murthy,
-  A. (2024). Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. *ICML 2024*,
-  PMLR 235, 22895–22907. https://proceedings.mlr.press/v235/kambhampati24a.html
+  problems. In *Proceedings of the 19th National Conference on Artificial Intelligence (AAAI 2004)*
+  (pp. 167–172). AAAI Press. https://dblp.uni-trier.de/rec/conf/aaai/Junker04.html
+- Kambhampati, S., Valmeekam, K., Guan, L., Verma, M., Stechly, K., Bhambri, S., Saldyt, L., & Murthy,
+  A. (2024). Position: LLMs can't plan, but can help planning in LLM-Modulo frameworks. *Proceedings of
+  Machine Learning Research, 235*, 22895–22907. https://proceedings.mlr.press/v235/kambhampati24a.html
 - McCollum, B., Schaerf, A., Paechter, B., McMullan, P., Lewis, R., Parkes, A. J., Di Gaspero, L.,
-  Qu, R., Burke, E. K. (2010). Setting the research agenda in automated timetabling: The second
-  international timetabling competition. *INFORMS Journal on Computing*, 22(1), 120–130.
+  Qu, R., & Burke, E. K. (2010). Setting the research agenda in automated timetabling: The second
+  international timetabling competition. *INFORMS Journal on Computing, 22*(1), 120–130.
   https://doi.org/10.1287/ijoc.1090.0320
-- Perron, L., Didier, F., Gay, S. (2023). The CP-SAT-LP solver. *29th International Conference on
-  Principles and Practice of Constraint Programming (CP 2023)*, LIPIcs 280.
-  https://doi.org/10.4230/LIPIcs.CP.2023.3
-- Perron, L., Furnon, V. *OR-Tools* (sürüm 9.15). Google. https://developers.google.com/optimization/
-  (Atıf biçimi: https://developers.google.com/optimization/support/cite)
-- Ramamonjison, R., Yu, T., Li, R., Li, H., Carenini, G., Ghaddar, B., He, S. vd. (2023). NL4Opt
-  competition: Formulating optimization problems based on their natural language descriptions.
-  *Proceedings of the NeurIPS 2022 Competitions Track*, PMLR 220, 189–203.
-  https://proceedings.mlr.press/v220/ramamonjison23a.html
-- Schaerf, A. (1999). A survey of automated timetabling. *Artificial Intelligence Review*, 13(2),
+- Ollama. (2026). *Ollama* (Version 0.40.21) [Computer software]. https://ollama.com
+- Perron, L., & Didier, F. (2026). *CP-SAT* (Version 9.15) [Computer software]. Google.
+  https://developers.google.com/optimization/cp/cp_solver
+- Perron, L., Didier, F., & Gay, S. (2023). The CP-SAT-LP solver (Invited talk). *Leibniz
+  International Proceedings in Informatics, 280*, 3:1–3:2. https://doi.org/10.4230/LIPIcs.CP.2023.3
+- Qwen Team. (2026, February). *Qwen3.5: Towards native multimodal agents*.
+  https://qwen.ai/blog?id=qwen3.5
+- Ramamonjison, R., Yu, T., Li, R., Li, H., Carenini, G., Ghaddar, B., He, S., Mostajabdaveh, M.,
+  Banitalebi-Dehkordi, A., Zhou, Z., & Zhang, Y. (2022). NL4Opt competition: Formulating optimization
+  problems based on their natural language descriptions. *Proceedings of Machine Learning Research,
+  220*, 189–203. https://proceedings.mlr.press/v220/ramamonjison23a.html
+- Schaerf, A. (1999). A survey of automated timetabling. *Artificial Intelligence Review, 13*(2),
   87–127. https://doi.org/10.1023/A:1006576209967
-- Tsouros, D., Verhaeghe, H., Kadıoğlu, S., Guns, T. (2023). Holy Grail 2.0: From natural language to
-  constraint models. PTHG 2023 çalıştayı (CP 2023). arXiv:2308.01589. https://arxiv.org/abs/2308.01589
-- Valmeekam, K., Marquez, M., Olmo, A., Sreedharan, S., Kambhampati, S. (2023). PlanBench: An extensible
-  benchmark for evaluating large language models on planning and reasoning about change. *NeurIPS 2023
-  Datasets and Benchmarks Track*. https://arxiv.org/abs/2206.10498
-- Willard, B. T., Louf, R. (2023). Efficient guided generation for large language models.
-  arXiv:2307.09702. https://arxiv.org/abs/2307.09702
-- Xiao, Z., Zhang, D., Wu, Y., Xu, L., Wang, Y. J., Han, X., Fu, X., Zhong, T., Zeng, J., Song, M.,
-  Chen, G. (2024). Chain-of-Experts: When LLMs meet complex operations research problems. *ICLR 2024*.
+- Tsouros, D., Verhaeghe, H., Kadıoğlu, S., & Guns, T. (2023). *Holy Grail 2.0: From natural language
+  to constraint models* [Preprint]. arXiv. https://arxiv.org/abs/2308.01589
+- Valmeekam, K., Marquez, M., Olmo, A., Sreedharan, S., & Kambhampati, S. (2023). PlanBench: An
+  extensible benchmark for evaluating large language models on planning and reasoning about change.
+  *Advances in Neural Information Processing Systems, 36*. https://arxiv.org/abs/2206.10498
+- Willard, B. T., & Louf, R. (2023). *Efficient guided generation for large language models*
+  [Preprint]. arXiv. https://arxiv.org/abs/2307.09702
+- Xiao, Z., Zhang, D., Wu, Y., Xu, L., Wang, Y. J., Han, X., Fu, X., Zhong, T., Zeng, J., Song, M., &
+  Chen, G. (2024). Chain-of-Experts: When LLMs meet complex operations research problems. In *The
+  Twelfth International Conference on Learning Representations (ICLR 2024)*.
   https://proceedings.iclr.cc/paper_files/paper/2024/hash/d45ee77826332c100a1e15f7765b99ff-Abstract-Conference.html
-- Xie, J., Zhang, K., Chen, J., Zhu, T., Lou, R., Tian, Y., Xiao, Y., Su, Y. (2024). TravelPlanner: A
-  benchmark for real-world planning with language agents. *ICML 2024*, PMLR 235, 54590–54613.
-  https://proceedings.mlr.press/v235/xie24j.html
+- Xie, J., Zhang, K., Chen, J., Zhu, T., Lou, R., Tian, Y., Xiao, Y., & Su, Y. (2024). TravelPlanner: A
+  benchmark for real-world planning with language agents. *Proceedings of Machine Learning Research,
+  235*, 54590–54613. https://proceedings.mlr.press/v235/xie24j.html
 
-Yazılım ve modeller:
+Notlar (kontrol edecek kişi için):
 
-- Ollama (sürüm 0.40.21). https://ollama.com
-- Qwen3.5 (qwen3.5:2b, qwen3.5:4b, qwen3.5:9b). Model kartı: https://huggingface.co/Qwen/Qwen3.5-9B ·
-  Ollama: https://ollama.com/library/qwen3.5
-- Gemma 4 (gemma4:12b). Model kartı: https://ai.google.dev/gemma/docs/core/model_card_4 · Ollama:
-  https://ollama.com/library/gemma4
+- Düzenli yayımlanan bildiri serileri (PMLR, LIPIcs, NeurIPS) APA 7'nin dergi kalıbıyla yazıldı.
+  Konferanslar: OptiMUS, LLM-Modulo ve TravelPlanner ICML 2024; NL4Opt NeurIPS 2022 Competitions Track;
+  CP-SAT-LP CP 2023'te davetli konuşma; PlanBench NeurIPS 2023 Datasets and Benchmarks Track; Holy
+  Grail 2.0 PTHG 2023 çalıştayı (CP 2023).
+- NL4Opt'un yılı PMLR sayfasındaki atıfa göre 2022 (sayfa adresinde "23" geçse de).
+- CP-SAT, OR-Tools paketinin çözücüsü (https://developers.google.com/optimization/); atıf biçimi
+  Google'ın önerisine göre (https://developers.google.com/optimization/support/cite). Sürüm tarihleri:
+  OR-Tools 9.15 12 Ocak 2026, Ollama 0.40.21 4 Aralık 2026.
+- Modeller Ollama kütüphanesinden indirildi: qwen3.5:2b, qwen3.5:4b ve qwen3.5:9b
+  (https://ollama.com/library/qwen3.5; model kartı https://huggingface.co/Qwen/Qwen3.5-9B), gemma4:12b
+  (https://ollama.com/library/gemma4; model kartı https://ai.google.dev/gemma/docs/core/model_card_4).
+  Qwen3.5 ve Gemma 4 künyeleri model kartlarındaki atıf önerisinden.
 
 ### C. Yapay zekâ araçlarının kullanımı
 
@@ -535,9 +559,9 @@ Projede yapay zekâ iki ayrı rolde kullanıldı:
    - 6–8 Aralık arasında Claude Code şunları yazdı ve koştu: LLM istemcisinin ayarları ve deney
      altyapısı (çelişki ölçütü, hata türü analizi, tekrarlı ölçüm, rapor komutları), geliştirme seti ve
      istem ayarı (Faz 2), Faz 3 ve Faz 4'ün protokolleri, ölçümleri ve sonuç belgeleri, ikinci bölümün
-     verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, yeniden puanlama komutu, etiket
-     kontrol formu, bu rapor ve sunum taslağı. Değişiklikler ekip üyesinin hesabıyla commit edildi ve
-     PR'larla ekibin incelemesine sunuldu.
-   - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti (Ek B).
+     verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, etkileşimli panel, yeniden
+     puanlama komutu, etiket kontrol formu, bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
+     ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
+   - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti ve APA 7'ye çevirdi (Ek B).
    - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil
      (Bölüm 6).

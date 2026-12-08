@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from planlayici.ajanlar.ayristirici import Ayristirici
@@ -33,16 +34,25 @@ def isteklerden_kosullar(
     istemci: LLMIstemci,
     llm_kontrol: bool = True,
     max_deneme: int = 3,
+    ilerleme: Callable[[int, str, YorumSonucu | None], None] | None = None,
 ) -> tuple[list[Kosul], list[YorumSonucu], list[str]]:
-    """Her isteği ajanlarla yorumlar; çözücüye verilebilecek koşulları toplar."""
+    """Her isteği ajanlarla yorumlar; çözücüye verilebilecek koşulları toplar.
+
+    `ilerleme(sira, istek, yorum)` verilirse her istekten önce `yorum=None` ile, sonra yorumla
+    çağrılır (panel ilerlemeyi böyle gösterir).
+    """
     ayristirici = Ayristirici(istemci, bolum)
     dogrulayici = Dogrulayici(istemci, bolum, llm_kontrol=llm_kontrol)
     kosullar: list[Kosul] = []
     yorumlar: list[YorumSonucu] = []
     uyarilar: list[str] = []
-    for istek in istekler:
+    for sira, istek in enumerate(istekler):
+        if ilerleme is not None:
+            ilerleme(sira, istek, None)
         yorum = yorumla(istek, ayristirici, dogrulayici, max_deneme=max_deneme)
         yorumlar.append(yorum)
+        if ilerleme is not None:
+            ilerleme(sira, istek, yorum)
         if not yorum.gecerli:
             uyarilar.append(f"'{istek}' tam doğrulanamadı: {'; '.join(yorum.hatalar)}")
         for k in yorum.kosullar:

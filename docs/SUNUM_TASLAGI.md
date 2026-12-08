@@ -1,14 +1,19 @@
 # Sunum taslağı ve demo akışı
 
 Slaytların içeriği ve konuşma notları. Sayılar [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md)'deki tablolardan;
-o belge değişirse burası da güncellenir. **[EKİP]**: sunum süresi, slayt şablonu, kimin hangi bölümü
-anlatacağı.
+o belge değişirse burası da güncellenir. Hedef süre ~20 dakika: 16 slayt, içinde 5 dakikalık demo;
+yedek slaytlar sonda. **[EKİP]**: slayt şablonu, kimin hangi bölümü anlatacağı.
+
+Bu tablodan bir slayt destesi hazırlandı (claude.ai'de; bağlantıyı Samet paylaşır): 16 slayt, bir
+kapanış slaytı ("Sorular?") ve 4 yedek slayt. Her slaytın konuşma notu var. Sayılar aşağıdaki
+tablolardan; deste değişirse bu tabloyla birlikte güncelleyin. Dersin şablonu isteniyorsa içerik
+oradan aktarılabilir.
 
 ## Slaytlar
 
 | # | Başlık | İçerik | Not |
 |---|---|---|---|
-| 1 | Türkçe isteklerden ders programı | Başlık, ekip, ders | [EKİP] |
+| 1 | Türkçe isteklerden ders programı | Başlık; Yapay Zekaya Giriş; Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol | Dönem ve danışman [EKİP] |
 | 2 | Problem | 5 gün × 8 saat; dersler, hocalar, derslikler, sınıflar. Temel kurallar + Türkçe istekler: "Ahmet Hoca cuma günleri gelemiyor", "2. sınıfların dersleri mümkünse sabah olsun" | "mümkünse" tercih, "gelemiyor" zorunlu: dilin inceliği programa yansıyor |
 | 3 | LLM tek başına yetmiyor | S7: aynı model programı kendisi yazınca 40 saat yerine 65 atama, 53 temel kural ihlali; Ayşe Hoca aynı anda iki derste | Merak uyandıran açılış; ayrıntısı 10. slaytta. Sayılar Faz 3 ölçümünden; canlı demoda farklı çıkabilir (aşağıda) |
 | 4 | Fikir: işbölümü | Mimari şeması (RAPOR_TASLAGI Şekil 1): LLM dili koşula çevirir, CP-SAT programı kurar, çözüm yoksa çelişki + açıklama | "LLM'in iyi olduğu iş ile çözücünün iyi olduğu iş" |
@@ -30,6 +35,26 @@ Slayt 10 için grafik: RAPOR_TASLAGI Şekil 2 (Mermaid). Slayt şablonuna aktar�
 alın.
 
 ## Demo akışı (5 dk)
+
+### Panelle (önerilen)
+
+`python -m planlayici.panel` ([PANEL.md](PANEL.md)). Tek pencerede istek yazılır, ajanların adımları
+canlı görünür, program ve koşullar yan yana durur; koşullar canlı değiştirilebilir.
+
+| Adım | Panelde | Gösterilecek | Süre (gemma4:12b) |
+|---|---|---|---|
+| 0. Hazırlık | Model gemma4:12b, **Modeli ısıt** | Üst barda "LLM hazır" | ilk yükleme ~7 sn |
+| 1. İstek → program | Örnek isteklerden ikisini ekle, **LLM ile planla** | Canlı adımlar; koşullar tablosu (zorunlu / tercih, ✓); bir koşulun üstüne gelince programda ilgili dersler | 4–8 sn |
+| 2. Simülasyon | Bir koşulu kapat ya da tercihe çevir | Program yeniden kurulur, ✓ / ✗ değişir | 0,4–2 sn |
+| 3. Çelişki | Senaryo S4, **LLM ile planla**; sonra çelişen koşulu **Tercihe çevir** | "Çözüm yok", çelişen çift, uzlaştırıcının açıklaması; tercihe çevirince program çıkar | 7 sn; tercihe çevirince ~8 sn |
+| 4. Kıyas | Senaryo S7, **sadece LLM ile kıyasla** açık, **LLM ile planla** | Zincirin programı geçerli; sadece LLM'in ihlalleri, çakışan hücreler kırmızı | 14 sn |
+| 5. Sonuçlar | **Deney sonuçları** sekmesi | 205/205 ve 0/141; modellerin yan yana sonuçları | anında |
+
+Süreler 8 Aralık 2026'da aynı makinede panelin API'siyle ölçüldü (PANEL.md, "Ölçülen süreler").
+Model bellekte değilse ilk istek modeli yükler; sunumdan hemen önce **Modeli ısıt**. LLM çalışmazsa aynı
+akış **Altın koşullarla çöz** ile modelsiz yürür.
+
+### Komut satırıyla (yedek)
 
 Hazırlık (sunumdan önce, aynı makinede):
 
