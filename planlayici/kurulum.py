@@ -287,7 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     hata += kontrol.yazdir(bulgular)
 
     baslik("Nasıl açılır")
-    baslat = "baslat.cmd" if os.name == "nt" else "./baslat.sh"
+    # PowerShell bulunduğu klasördeki betiği .\ olmadan çalıştırmaz; .\ cmd'de de çalışır
+    baslat = r".\baslat.cmd" if os.name == "nt" else "./baslat.sh"
     if kayittan:
         print(f"Panel: {baslat}   (kayıttan oynatma; canlı modele geçmek için .env'deki LLM_KAYIT satırını silin)")
     else:

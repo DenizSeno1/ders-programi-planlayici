@@ -110,7 +110,7 @@ yeniden çalışır. Yalnızca LLM'e gidecek soru kayıttan cevaplanır.
 .\baslat.cmd --kayittan        # macOS / Linux: ./baslat.sh --kayittan
 ```
 
-`kurulum.cmd --kayittan` ile kurulduysa `.env`'de `LLM_KAYIT=oynat` yazılıdır. O zaman `baslat.cmd`
+`kurulum.cmd --kayittan` ile kurulduysa `.env`'de `LLM_KAYIT=oynat` yazılıdır. O zaman `.\baslat.cmd`
 yeter.
 
 **Kayıtta ne var:**
@@ -217,9 +217,9 @@ LLM gerekmez: testler mock istemci kullanır, demo akışları kayıttan oynar. 
 | Linux: *"ensurepip is not available"* | `sudo apt install python3-venv` (sürüme uygun paket, ör. `python3.12-venv`), sonra betiği yeniden çalıştırın |
 | macOS / Linux: *"Permission denied"* | `chmod +x kurulum.sh baslat.sh` ya da `bash kurulum.sh` |
 | Denetimde *"Bağlam penceresi kısa"*; panelde sarı *"bağlam penceresi kısa"* | Ollama 8192'den kısa bağlamla çalışıyor; uzun istemleri sessizce kırpar. Windows: `setx OLLAMA_CONTEXT_LENGTH 8192`. macOS: Ollama ayarlarında Context length. Sonra Ollama'yı kapatıp açın ve `python -m planlayici.kontrol --model-yukle` ile yeniden bakın |
-| *"Yerel LLM sunucusuna ulaşılamadı"* | Ollama açık değil: Başlat menüsünden açın. Ollama'sız çalışmak için `baslat.cmd --kayittan` |
+| *"Yerel LLM sunucusuna ulaşılamadı"* | Ollama açık değil: Başlat menüsünden açın. Ollama'sız çalışmak için `.\baslat.cmd --kayittan` |
 | Panelde *"Bu istek kayıtta yok"* | Kayıttan oynatmada yalnızca kaydedilmiş istekler çalışır. Senaryo ya da örnek isteklerden birini seçin, ya da canlı modelle açın: `--kayittan`'sız ve `.env`'de `LLM_KAYIT` boş |
-| Panel açılmıyor, port dolu | Panel 8765–8774 arasında boş port arar. Hepsi doluysa `baslat.cmd --port 9000` |
+| Panel açılmıyor, port dolu | Panel 8765–8774 arasında boş port arar. Hepsi doluysa `.\baslat.cmd --port 9000` |
 | Testler geçmiyor | Doğru dalda mısınız (`git status`)? Betiği yeniden çalıştırın. Sürmezse çıktıyı ekiple paylaşın |
 
 Diğer sorunlar: [EKIP_REHBERI.md](EKIP_REHBERI.md), Bölüm 9.
