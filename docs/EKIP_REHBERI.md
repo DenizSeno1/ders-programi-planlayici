@@ -17,7 +17,8 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 - Ekler: program kalitesi aşaması, anlamsal ölçüt, HTML demo, yeniden puanlama komutu.
 - Etkileşimli panel: tarayıcıda istek yazıp programı görmek, koşullarla oynamak, sonuçlara bakmak
   (`python -m planlayici.panel`). [PANEL.md](PANEL.md)
-- Rapor ve sunum taslağı; kaynakça doğrulandı. [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md),
+- Rapor ve sunum taslağı; kaynakça doğrulandı ve APA 7'ye çevrildi; ders adı ve ekip yazıldı;
+  Y33/EY18 kararı verildi. [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md),
   [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)
 - 141 test geçiyor.
 
@@ -27,8 +28,8 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 |---|---|---|---|
 | 1 | Kurulum; testleri ve paneli çalıştırmak | Herkes | Bölüm 2 |
 | 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #12) | Deniz | Bölüm 5 |
-| 3 | Araçla yazılan setlerin etiket kontrolü; Y33/EY18 kararı | Furkan ve Deniz kontrol eder, karar ekipçe | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
-| 4 | Kaynakçanın bağlantılarını açıp künyeleri istenen biçime çevirmek | Göktuğ | Bölüm 7 |
+| 3 | Araçla yazılan setlerin etiket kontrolü (Y33/EY18 kararı verildi: etiket olduğu gibi kaldı) | Furkan ve Deniz | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
+| 4 | Kaynakçanın bağlantılarını açıp kontrol etmek (APA 7'ye çevrildi; ders başka biçim isterse çevirmek) | Göktuğ | Bölüm 7 |
 | 5 | Raporu kendi cümlelerinizle yazmak, [EKİP] yerlerini doldurmak | Göktuğ: 1–3. bölümler; Furkan: 4–5; herkes: 6–7 ve ekler | Bölüm 7 |
 | 6 | Slaytlar ve demo provası | Furkan: slaytlar; Samet: demo | Bölüm 8 |
 | 7 | Teslim tarihini yol haritasına yazmak; kalan kilometre taşlarını işaretlemek | Deniz | `docs/YOL_HARITASI.md` (PR #11 ile güncellendi) |
@@ -324,15 +325,17 @@ Taslak: [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md). Sayılar belgelerdeki tablolardan 
 kaynak belge yazılı.
 
 1. **[EKİP] yerlerini doldurun.** Listelemek için:
-   `Select-String -Path docs\RAPOR_TASLAGI.md, docs\SUNUM_TASLAGI.md -Pattern "EKİP"`. Raporda 7,
-   sunumda 4 yer var: ders adı, dönem, üyeler, danışman; raporun biçimi; kaynakça kontrolü; etiket
-   kontrolünün sonucu; Ek C'deki yapay zekâ beyanı; sunum süresi ve konuşmacılar; demo provası.
+   `Select-String -Path docs\RAPOR_TASLAGI.md, docs\SUNUM_TASLAGI.md -Pattern "EKİP"`. Raporda 8,
+   sunumda 4 satır çıkar: dönem ve danışman; raporun biçimi; kaynakça kontrolü; etiket kontrolünün
+   sonucu; Ek C'deki yapay zekâ beyanı ve ilk sürümün nasıl yazıldığı; slayt şablonu ve konuşmacılar;
+   demo modeli ve provası. Ders adı ve ekip üyeleri yazıldı.
 2. **Metni kendi cümlelerinizle yazın.** Taslağı bir yapay zekâ aracı derledi (Ek C). Bölümleri
    paylaşın (Bölüm 1'deki tablo). Sayıları değiştirmeyin; bir sayı yanlışsa önce kaynak belgedeki
    tabloyu düzeltin.
-3. **Kaynakça.** Ek B'deki 15 künyenin bağlantısını açın, bilgileri karşılaştırın ve dersin istediği
-   biçime (APA, IEEE vb.) çevirin. Künyeleri bir yapay zekâ aracı web aramasıyla kontrol etti; bir
-   insanın da bakması gerekiyor.
+3. **Kaynakça.** Ek B'deki 18 künye APA 7 biçiminde. Bağlantılarını açıp bilgileri karşılaştırın;
+   ders başka bir biçim (IEEE vb.) istiyorsa çevirin. Künyeleri bir yapay zekâ aracı web aramasıyla
+   kontrol etti ve biçimi o çevirdi; bir insanın da bakması gerekiyor. Ek B'nin sonundaki notlar neyin
+   nereden alındığını söylüyor.
 4. **Şekiller.**
    - Şekil 1–3 Mermaid ile yazıldı; GitHub'da dosyayı açınca çizilmiş görünür. Word'e almak için
      GitHub'daki görüntünün ekran görüntüsünü alın ya da kodu https://mermaid.live'a yapıştırıp PNG/SVG

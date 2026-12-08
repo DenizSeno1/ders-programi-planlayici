@@ -1,14 +1,14 @@
 # Sunum taslağı ve demo akışı
 
 Slaytların içeriği ve konuşma notları. Sayılar [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md)'deki tablolardan;
-o belge değişirse burası da güncellenir. **[EKİP]**: sunum süresi, slayt şablonu, kimin hangi bölümü
-anlatacağı.
+o belge değişirse burası da güncellenir. Hedef süre ~20 dakika: 16 slayt, içinde 5 dakikalık demo;
+yedek slaytlar sonda. **[EKİP]**: slayt şablonu, kimin hangi bölümü anlatacağı.
 
 ## Slaytlar
 
 | # | Başlık | İçerik | Not |
 |---|---|---|---|
-| 1 | Türkçe isteklerden ders programı | Başlık, ekip, ders | [EKİP] |
+| 1 | Türkçe isteklerden ders programı | Başlık; Yapay Zekaya Giriş; Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol | Dönem ve danışman [EKİP] |
 | 2 | Problem | 5 gün × 8 saat; dersler, hocalar, derslikler, sınıflar. Temel kurallar + Türkçe istekler: "Ahmet Hoca cuma günleri gelemiyor", "2. sınıfların dersleri mümkünse sabah olsun" | "mümkünse" tercih, "gelemiyor" zorunlu: dilin inceliği programa yansıyor |
 | 3 | LLM tek başına yetmiyor | S7: aynı model programı kendisi yazınca 40 saat yerine 65 atama, 53 temel kural ihlali; Ayşe Hoca aynı anda iki derste | Merak uyandıran açılış; ayrıntısı 10. slaytta. Sayılar Faz 3 ölçümünden; canlı demoda farklı çıkabilir (aşağıda) |
 | 4 | Fikir: işbölümü | Mimari şeması (RAPOR_TASLAGI Şekil 1): LLM dili koşula çevirir, CP-SAT programı kurar, çözüm yoksa çelişki + açıklama | "LLM'in iyi olduğu iş ile çözücünün iyi olduğu iş" |
