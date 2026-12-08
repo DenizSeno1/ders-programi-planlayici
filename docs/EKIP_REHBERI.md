@@ -31,7 +31,7 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 | 3 | Araçla yazılan setlerin etiket kontrolü (Y33/EY18 kararı verildi: etiket olduğu gibi kaldı) | Furkan ve Deniz | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
 | 4 | Kaynakçanın bağlantılarını açıp kontrol etmek (APA 7'ye çevrildi; ders başka biçim isterse çevirmek) | Göktuğ | Bölüm 7 |
 | 5 | Raporu kendi cümlelerinizle yazmak, [EKİP] yerlerini doldurmak | Göktuğ: 1–3. bölümler; Furkan: 4–5; herkes: 6–7 ve ekler | Bölüm 7 |
-| 6 | Slaytlar ve demo provası | Furkan: slaytlar; Samet: demo | Bölüm 8 |
+| 6 | Slaytları gözden geçirmek (deste hazır) ve demo provası | Furkan: slaytlar; Samet: demo | Bölüm 8 |
 | 7 | Teslim tarihini yol haritasına yazmak; kalan kilometre taşlarını işaretlemek | Deniz | `docs/YOL_HARITASI.md` (PR #11 ile güncellendi) |
 
 Dağılım YOL_HARITASI.md'deki öneriye göre; ekipçe netleştirin. Dört model Samet'in bilgisayarında kurulu
@@ -352,6 +352,7 @@ kaynak belge yazılı.
 ## 8. Sunum ve demo provası
 
 Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
+Slayt destesi hazır (21 slayt, konuşma notlarıyla); bağlantıyı Samet paylaşır.
 Demo panelle yapılır ([PANEL.md](PANEL.md), "Demo akışı"); `python -m planlayici.demo` sayfaları yedek.
 
 Prova listesi (sunumun yapılacağı bilgisayarda):

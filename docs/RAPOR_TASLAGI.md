@@ -560,8 +560,8 @@ Projede yapay zekâ iki ayrı rolde kullanıldı:
      altyapısı (çelişki ölçütü, hata türü analizi, tekrarlı ölçüm, rapor komutları), geliştirme seti ve
      istem ayarı (Faz 2), Faz 3 ve Faz 4'ün protokolleri, ölçümleri ve sonuç belgeleri, ikinci bölümün
      verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, etkileşimli panel, yeniden
-     puanlama komutu, etiket kontrol formu, bu rapor ve sunum taslağı. Değişiklikler ekip üyesinin
-     hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
+     puanlama komutu, etiket kontrol formu, bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
+     ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
    - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti ve APA 7'ye çevirdi (Ek B).
    - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil
      (Bölüm 6).

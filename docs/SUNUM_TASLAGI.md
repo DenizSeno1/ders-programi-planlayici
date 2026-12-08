@@ -4,6 +4,11 @@ Slaytların içeriği ve konuşma notları. Sayılar [RAPOR_TASLAGI.md](RAPOR_TA
 o belge değişirse burası da güncellenir. Hedef süre ~20 dakika: 16 slayt, içinde 5 dakikalık demo;
 yedek slaytlar sonda. **[EKİP]**: slayt şablonu, kimin hangi bölümü anlatacağı.
 
+Bu tablodan bir slayt destesi hazırlandı (claude.ai'de; bağlantıyı Samet paylaşır): 16 slayt, bir
+kapanış slaytı ("Sorular?") ve 4 yedek slayt. Her slaytın konuşma notu var. Sayılar aşağıdaki
+tablolardan; deste değişirse bu tabloyla birlikte güncelleyin. Dersin şablonu isteniyorsa içerik
+oradan aktarılabilir.
+
 ## Slaytlar
 
 | # | Başlık | İçerik | Not |
