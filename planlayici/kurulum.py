@@ -252,7 +252,10 @@ def main(argv: list[str] | None = None) -> int:
 
     baslik("Deney sonuçları")
     zip_yolu = Path(args.sonuc_zip).expanduser() if args.sonuc_zip else zip_bul()
-    if zip_yolu is None:
+    mevcut = len(list((KOK / "sonuclar").glob("*.json")))
+    if zip_yolu is None and mevcut:
+        print(f"sonuclar/ klasöründe {mevcut} sonuç dosyası var; {ZIP_KALIBI} bulunamadı, yeni dosya eklenmedi.")
+    elif zip_yolu is None:
         print(f"{ZIP_KALIBI} bulunamadı: panelin Deney sonuçları sekmesi boş kalır (gerisi çalışır). Zip'i "
               "repo klasörüne koyup kurulumu yeniden çalıştırın ya da --sonuc-zip ile verin.")
     elif not zip_yolu.is_file():
