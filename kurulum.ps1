@@ -25,6 +25,27 @@ function Write-Adim([string]$Metin) { Write-Host ""; Write-Host "== $Metin" -For
 function Write-Uyari([string]$Metin) { Write-Host "UYARI: $Metin" -ForegroundColor Yellow }
 function Write-Hata([string]$Metin) { Write-Host "HATA: $Metin" -ForegroundColor Red }
 
+# Dosya Gezgini'nden çift tıklanınca pencere iş bitince kapanır; çıktı okunabilsin diye sonda beklenir.
+# Çift tıklama: kurulum.cmd "cmd /c" ile başlamış (KURULUM_CMD_C) ve o cmd'yi explorer.exe başlatmış.
+# PowerShell'den, açık bir cmd penceresinden ya da CI'da çalıştırılınca beklenmez.
+function Test-CiftTiklama {
+    if ($env:CI -or -not $env:KURULUM_CMD_C) { return $false }
+    try {
+        $ben = Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction Stop
+        $cmd = Get-CimInstance Win32_Process -Filter "ProcessId=$($ben.ParentProcessId)" -ErrorAction Stop
+        $ust = Get-CimInstance Win32_Process -Filter "ProcessId=$($cmd.ParentProcessId)" -ErrorAction Stop
+        return ($cmd.Name -eq "cmd.exe") -and ($ust.Name -eq "explorer.exe")
+    } catch { return $false }
+}
+
+function Exit-Kurulum([int]$Kod) {
+    if (Test-CiftTiklama) {
+        Write-Host ""
+        Read-Host "Pencereyi kapatmak için Enter'a basın" | Out-Null
+    }
+    exit $Kod
+}
+
 function Read-Evet([string]$Soru, [bool]$Varsayilan = $false) {
     if ($Sessiz) { return $Varsayilan }
     $ek = if ($Varsayilan) { "[E/h]" } else { "[e/H]" }
@@ -88,7 +109,7 @@ if (-not $py) {
 }
 if (-not $py) {
     Write-Hata "Uygun Python yok. https://www.python.org/downloads/ adresinden Python 3.14'ü kurun ('Add python.exe to PATH' kutusunu işaretleyin), sonra bu betiği yeniden çalıştırın."
-    exit 1
+    Exit-Kurulum 1
 }
 Write-Host "Python $($py.Surum): $($py.Yol)"
 
@@ -111,7 +132,7 @@ if (-not (Test-Path -LiteralPath $VenvPy)) {
     & $py.Yol -m venv $Venv
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $VenvPy)) {
         Write-Hata ".venv oluşturulamadı (yukarıdaki hataya bakın)."
-        exit 1
+        Exit-Kurulum 1
     }
     Write-Host ".venv oluşturuldu."
 } else {
@@ -121,9 +142,9 @@ Write-Host "Paketler yükleniyor (ilk kurulumda OR-Tools, numpy, pandas gibi pak
 & $VenvPy -m pip install --quiet --disable-pip-version-check -r (Join-Path $Kok "requirements.txt")
 if ($LASTEXITCODE -ne 0) {
     Write-Hata "Paketler yüklenemedi. İnternet bağlantısını ve yukarıdaki hatayı kontrol edin; 'path too long' ya da DLL hatasında repoyu C:\projeler gibi kısa bir yola taşıyın."
-    exit 1
+    Exit-Kurulum 1
 }
 Write-Host "Paketler hazır."
 
 & $VenvPy -m planlayici.kurulum @args
-exit $LASTEXITCODE
+Exit-Kurulum $LASTEXITCODE
