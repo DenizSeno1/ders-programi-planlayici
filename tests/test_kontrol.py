@@ -1,5 +1,6 @@
 """Kurulum denetimi (planlayici.kontrol), kurulum adımları (planlayici.kurulum) ve kurulum betikleri."""
 
+import io
 import os
 import shutil
 import subprocess
@@ -133,12 +134,25 @@ def test_zip_klasor_disina_cikamaz(tmp_path):
     assert not (tmp_path / "disari.txt").exists()
 
 
-def test_baglam_yeterli_ve_soru():
+def test_baglam_yeterli_ve_soru(monkeypatch, capsys):
     assert kurulum.baglam_yeterli("8192") and kurulum.baglam_yeterli("32768")
     assert not kurulum.baglam_yeterli("4096") and not kurulum.baglam_yeterli(None)
     assert not kurulum.baglam_yeterli("sekiz")
     assert kurulum.sor("?", sessiz=True, varsayilan=True) is True
     assert kurulum.sor("?", sessiz=True) is False
+    # Sistem ayarı (setx) ne sessizken ne de konsol yokken sorulmadan değişir
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
+    assert kurulum.sor("?", sessiz=True, varsayilan=True, sorulamazsa=False) is False
+    assert kurulum.sor("?", sessiz=False, varsayilan=True, sorulamazsa=False) is False
+    calisan = []
+    monkeypatch.setattr(kurulum.subprocess, "run",
+                        lambda *a, **k: calisan.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(kurulum, "windows_baglam_ayari", lambda: "4096")
+    monkeypatch.delenv("OLLAMA_CONTEXT_LENGTH", raising=False)
+    kurulum.baglam_adimi(sessiz=True)
+    kurulum.baglam_adimi(sessiz=False)
+    assert calisan == []
+    assert "OLLAMA_CONTEXT_LENGTH" in capsys.readouterr().out
 
 
 # --- betikler -----------------------------------------------------------------------------------

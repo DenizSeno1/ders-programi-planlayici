@@ -68,8 +68,9 @@ eksik olanı tamamlar.
 7. **Denetim:** `python -m planlayici.kontrol`. Model kuruluysa belleğe yükleyip bağlam penceresini
    gerçekten ölçer. Hata varsa betiğin çıkış kodu 1'dir.
 
-Hiçbir şey sormadan indirme yapılmaz ve sistem ayarı değiştirilmez. `--sessiz` ile hiç soru sorulmaz;
-o zaman indirme ve ayar değişikliği de yapılmaz.
+Python paketleri (2. adım) dışında hiçbir şey sormadan indirilmez, sistem ayarı da sormadan
+değiştirilmez. `--sessiz` ile ya da konsol yokken (CI) hiç soru sorulmaz: Python ve model indirilmez,
+ayar değiştirilmez; bulunan zip yine açılır.
 
 ### Seçenekler
 
@@ -82,7 +83,7 @@ o zaman indirme ve ayar değişikliği de yapılmaz.
 | `--model-indir` | Model kurulu değilse sormadan indirir |
 | `--sonuc-zip YOL` | Deney sonuçlarının zip'i (verilmezse aranır) |
 | `--test-yok` | Testleri atlar |
-| `--sessiz` | Hiçbir şey sormaz; indirme ve sistem ayarı değişikliği yapmaz (CI için) |
+| `--sessiz` | Hiçbir şey sormaz: Python ve model indirmez, sistem ayarına dokunmaz; paketleri kurar, bulduğu zip'i açar (CI için) |
 
 ## Hangi bilgisayarda ne çalışır
 

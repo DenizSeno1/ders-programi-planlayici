@@ -12,7 +12,7 @@ Seçenekler (iki betikte de aynı):
     --model-indir     model kurulu değilse sormadan indir (ollama pull, ~8 GB)
     --sonuc-zip YOL   deney sonuçlarının zip'i (verilmezse repo klasöründe ve İndirilenler'de aranır)
     --test-yok        testleri atla
-    --sessiz          hiçbir şey sorma: indirme yapma, sistem ayarına dokunma (CI için)
+    --sessiz          hiçbir şey sorma: model indirme, sistem ayarına dokunma (CI için)
 
 Betik yeniden çalıştırılabilir: var olan .env'e ve açılmış sonuçlara dokunmaz.
 """
@@ -40,10 +40,14 @@ def baslik(metin: str) -> None:
     print(f"\n== {metin}")
 
 
-def sor(soru: str, sessiz: bool, varsayilan: bool = False) -> bool:
-    """Evet/hayır sorusu. Sessizken ya da konsol yokken (CI) varsayılan cevap döner."""
+def sor(soru: str, sessiz: bool, varsayilan: bool = False, sorulamazsa: bool | None = None) -> bool:
+    """Evet/hayır sorusu; Enter `varsayilan`ı seçer.
+
+    Sessizken ya da konsol yokken (CI) soru sorulmaz: `sorulamazsa` döner (verilmezse `varsayilan`).
+    Sistem ayarı gibi işler `sorulamazsa=False` ile sorulur: kimse "evet" demeden yapılmaz.
+    """
     if sessiz or not (sys.stdin and sys.stdin.isatty()):
-        return varsayilan
+        return varsayilan if sorulamazsa is None else sorulamazsa
     try:
         cevap = input(f"{soru} [{'E/h' if varsayilan else 'e/H'}] ").strip().lower()
     except EOFError:
@@ -170,7 +174,8 @@ def baglam_adimi(sessiz: bool) -> None:
             return
         print(f"OLLAMA_CONTEXT_LENGTH {'yok' if deger is None else deger}: Ollama kısa bağlamla çalışırsa "
               "uzun istemleri sessizce kırpar ve yorumlar bozulur.")
-        if sor(f"Kullanıcı ortam değişkeni OLLAMA_CONTEXT_LENGTH={BAGLAM} yapılsın mı?", sessiz, varsayilan=True):
+        if sor(f"Kullanıcı ortam değişkeni OLLAMA_CONTEXT_LENGTH={BAGLAM} yapılsın mı?", sessiz,
+               varsayilan=True, sorulamazsa=False):
             r = subprocess.run(["setx", "OLLAMA_CONTEXT_LENGTH", str(BAGLAM)], capture_output=True, text=True)
             if r.returncode == 0:
                 print("Ayarlandı. Ollama'yı kapatıp yeniden açın (görev çubuğundaki simge → Quit Ollama, "
@@ -235,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--model-indir", action="store_true", help="model yoksa sormadan indir")
     ap.add_argument("--sonuc-zip", default=None, help="deney sonuçlarının zip'i")
     ap.add_argument("--test-yok", action="store_true", help="testleri atla")
-    ap.add_argument("--sessiz", action="store_true", help="soru sorma, indirme yapma")
+    ap.add_argument("--sessiz", action="store_true", help="soru sorma, model indirme, sistem ayarına dokunma")
     args = ap.parse_args(argv)
     os.chdir(KOK)
 

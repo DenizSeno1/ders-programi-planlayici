@@ -6,7 +6,7 @@
 #   --model-indir     model kurulu değilse sormadan indir (ollama pull)
 #   --sonuc-zip YOL   deney sonuçlarının zip'i (verilmezse repo klasöründe ve İndirilenler'de aranır)
 #   --test-yok        testleri atla
-#   --sessiz          hiçbir şey sorma, indirme yapma (CI)
+#   --sessiz          hiçbir şey sorma: Python'u ve modeli indirme, sistem ayarına dokunma (CI)
 #
 # Bu betik Python 3.12–3.14'ü bulur (3.15 için OR-Tools paketi henüz yok), .venv'i kurar ve paketleri
 # yükler; gerisini (.env, deney sonuçları, Ollama, testler, denetim) python -m planlayici.kurulum yapar.
