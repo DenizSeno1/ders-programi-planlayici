@@ -29,7 +29,7 @@ Komut tarayıcıda `http://127.0.0.1:8765` adresini açar. Komut penceresi açı
 - Önerilen model **gemma4:12b**: Faz 4'te en doğru model ve demoda en hızlısı. `.env`'de
   `LLM_MODEL=gemma4:12b` yazarsanız panel onu seçili açar.
 - **Deney sonuçları** sekmesi `sonuclar/` klasöründeki JSON dosyalarını okur. Dosyalar repoya girmez:
-  ekipte paylaşılan `sonuclar_yedek_2026-12-07.zip`'i açın (EKIP_REHBERI.md, bölüm 4).
+  ekipte paylaşılan `sonuclar_yedek_2026-12-08.zip`'i açın (EKIP_REHBERI.md, bölüm 4).
 
 ## Sekmeler
 
@@ -39,7 +39,7 @@ Soldan bölüm, isteğe bağlı bir senaryo ve istekler seçilir. Üç kip var:
 
 | Düğme | Ne yapar | LLM |
 |---|---|---|
-| **LLM ile planla** (Ctrl+Enter) | İstekler ayrıştırıcı ve doğrulayıcı ajanlarla koşula çevrilir, çözücü programı kurar; çözüm yoksa uzlaştırıcı açıklar. Her adım canlı görünür | gerekir |
+| **LLM ile planla** (Ctrl+Enter) | İstekler ayrıştırıcı ve doğrulayıcı ajanlarla koşula çevrilir, çözücü programı kurar; çözüm yoksa uzlaştırıcı açıklar ve önerir, çözücü her öneriyi dener. Her adım canlı görünür | gerekir |
 | **Altın koşullarla çöz** | Seçili senaryonun elle etiketlenmiş koşullarıyla çözer. Bir saniyenin altında | gerekmez |
 | **Koşulları elle kur** | Boş başlar; koşulları formla eklersiniz | gerekmez |
 
@@ -61,8 +61,19 @@ Sonuç alanında:
   Program her değişiklikte yeniden kurulur; sürerken bantta "Yeniden çözülüyor…" görünür. Bir satırın
   üstüne gelince programda o koşulun dersleri ve gün/saatleri vurgulanır (yasak saatler taralı).
 - **Çelişki kartı** (çözüm yoksa): birlikte sağlanamayan en küçük koşul kümesi, her biri için
-  "Tercihe çevir" ve "Kapat" düğmeleri, uzlaştırıcının açıklaması. LLM'siz kipte kural tabanlı açıklama
-  görünür; **LLM'e açıklat** uzlaştırıcı ajanı çalıştırır.
+  "Tercihe çevir" ve "Kapat" düğmeleri, uzlaştırıcının açıklaması ve önerileri. LLM'siz kipte kural
+  tabanlı açıklama görünür; **LLM'e açıklat** uzlaştırıcı ajanı çalıştırır. Çözücü her öneriyi
+  koşullara uygulayıp dener ve yanına sonucu yazar:
+  - **✓ Çözüyor**: bu değişiklikle program kuruluyor. Yanındaki **Uygula** değişikliği koşullar
+    tablosuna işler ve programı kurar; koşulun kaynağında "uzlaşmayla değişti" yazar.
+  - **✗ Çözmüyor**: değişiklik geçerli ama zorunlu koşullar yine birlikte sağlanamıyor.
+  - **Geçersiz öneri**: LLM'in yazdığı değişiklik okunamadı, bölüm verisine uymuyor ya da koşulu
+    değiştirmiyor; nedeni altında yazar.
+  - **? Karar verilemedi**: çözücü 10 sn'de karar veremedi.
+
+  Tercihe çevirme önerisi çözse bile altında bir not çıkar: çelişkinin öbür koşulları yerinde
+  kaldıkça bu koşul tercih olarak da sağlanamaz (programda "✗ sağlanmadı" görünür). Açıklama
+  metninin doğruluğu ölçülmedi; önerilerin ölçümü: [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md).
 - **Program**: sınıflara, hocalara ya da dersliklere göre haftalık tablo. Aynı dersin ardışık saatleri
   tek blok görünür.
 - **Kıyas kartı**: sadece LLM'in programı, ihlal listesi ve tablosu. Çakışan hücreler kırmızı
@@ -98,20 +109,27 @@ tek başına yüklüyken, kalite aşaması açık:
 |---|---|---|---|
 | S7 (4 istek, çözülebilir) | öz-kontrol açık | 6,7 sn | yorumlama 6,1 · çözücü 0,4 |
 | S7 | öz-kontrol kapalı | 4,1 sn | yorumlama 3,3 · çözücü 0,4 |
-| S4 (3 istek, çözülemez) | öz-kontrol açık | 7,2 sn | yorumlama 4,5 · çözücü 0,2 · uzlaştırıcı 2,1 |
+| S4 (3 istek, çözülemez) | öz-kontrol açık | 8,7 sn | yorumlama 5,1 · çözücü 0,2 · uzlaştırıcı 3,2 · öneri denetimi 0,1 (3 öneri: 2 ✓, 1 geçersiz) |
 | ES4 (ikinci bölüm, 4 istek) | öz-kontrol açık | 8,2 sn | yorumlama 6,8 · çözücü 0,9 |
 | S7 | öz-kontrol açık, kıyas açık | 13,8 sn | yorumlama 4,9 · çözücü 0,4 · sadece LLM 8,3 (3 ihlal) |
 | S5 (3 istek) | öz-kontrol açık, kıyas açık | 13,3 sn | yorumlama 3,7 · çözücü 0,6 · sadece LLM 8,9 (8 ihlal) |
 
 - Bunlar demo denemeleri, ölçüm değil. Altısında da çıkan koşullar altın etiketlerle aynıydı; doğruluk
   ölçümleri [ANA_DENEY.md](ANA_DENEY.md) ve [GENELLEME.md](GENELLEME.md)'de.
+- S4 satırı öneri denetimi eklendikten sonra yeniden ölçüldü: uzlaştırıcı önerileri artık yapısal
+  olarak da yazdığı için 2,1 sn'den 3,2 sn'ye çıktı; çözücünün önerileri denemesi 0,1 sn sürdü.
 - Model bellekte değilken ilk istek modeli yükler: bu makinede ilk istek 7 sn sürdü; yavaş diskte
   yarım dakikayı bulabilir. Sunumdan önce **Modeli ısıt**'a basın.
 - İki model birden bellekteyse adımlar 3–4 kat yavaşlar. Panel bunu üst bardaki göstergede sarıyla
   belirtir; **Diğer modelleri boşalt** seçili model dışındakileri bellekten çıkarır.
 - LLM'siz çözüm: altın koşullarla 0,4–1,8 sn (kalite aşaması dahil). Elle değişiklikten sonraki
-  yeniden çözüm koşullara göre değişir: S4'te Matematik I'in bloğu tercihe çevrilince 8 sn sürdü
-  (kalite aşaması kapalıyken 0,1 sn).
+  yeniden çözüm koşullara göre değişir: S4'te Matematik I'in bloğu tercihe çevrilince 5,6 sn sürdü
+  (kalite aşaması kapalıyken 0,1 sn); S1'de Ayşe Hoca'nın günlük sınırı tercihe çevrilince 1,1 sn.
+  Önerideki **Uygula** S4'te: günlük sınırı 4 saate çıkarmak 0,7 sn, tercihe çevirmek 1,8 sn.
+- Çelişen bir koşul tercihe çevrilince arama, sağlanamayacak tercihi sağlamaya uğraşırken 30 sn'yi
+  doldurabiliyordu (önceden S1'de zaman aşımı, S4'te 8 sn). Panel artık önce yalnız zorunlularla bir
+  program bulup aramaya ipucu olarak veriyor ve tek başına bile sağlanamayan tercihi baştan
+  "sağlanmadı" sayıyor (`zorunlu_ipucu`); en iyi tercih cezası değişmiyor.
 
 ## Demo akışı (panelle, ~5 dk)
 
@@ -123,8 +141,10 @@ Ayrıntılı sunum planı [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)'de. Panelle öner
    koşullar tablosunda zorunlu/tercih ve ✓ görünür, programda bir koşulun üstüne gelinince ilgili
    dersler vurgulanır.
 3. **Simülasyon**: bir koşulu kapatın ya da tercihe çevirin; program saniyeler içinde yeniden kurulur.
-4. **Çelişki**: senaryo S4, **LLM ile planla**. "Çözüm yok", çelişen çift ve uzlaştırıcının açıklaması.
-   Çelişen koşullardan birini **Tercihe çevir**: program çıkar, tercih "✗ sağlanmadı" olur.
+4. **Çelişki**: senaryo S4, **LLM ile planla**. "Çözüm yok", çelişen çift, uzlaştırıcının açıklaması
+   ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir öneride **Uygula**: koşul değişir
+   ("uzlaşmayla değişti") ve program çıkar. İsterseniz çelişen koşullardan birini **Tercihe çevir**:
+   program yine çıkar ama tercih "✗ sağlanmadı" olur.
 5. **Kıyas**: senaryo S7, **sadece LLM ile kıyasla** açık, **LLM ile planla**. Zincirin programı
    geçerli; aşağıda sadece LLM'in programı, ihlalleri ve çakışan hücreleri.
 6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları.

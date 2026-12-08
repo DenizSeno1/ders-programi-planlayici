@@ -295,6 +295,14 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--vurgu); out
 .uzlasma { border-left: 3px solid var(--cizgi-guclu); padding: .1rem 0 .1rem .8rem; font-size: .92rem; }
 .uzlasma ul { margin: .3rem 0; padding-left: 1.2rem; }
 .uzlasma .kaynak-notu { font-size: .8rem; color: var(--metin-2); }
+.uzlasma .oneri-listesi { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .4rem; margin: .5rem 0; }
+.oneri { display: flex; gap: .3rem .6rem; align-items: center; flex-wrap: wrap; border: 1px solid var(--cizgi); border-radius: 8px; padding: .45rem .6rem; }
+.oneri .rozet { flex: none; }
+.oneri .metin { flex: 1 1 240px; }
+.oneri .ayrinti { flex-basis: 100%; font-size: .82rem; color: var(--metin-2); }
+.oneri.cozmuyor .metin, .oneri.gecersiz .metin { color: var(--metin-2); }
+.oneri.cozmuyor .metin { text-decoration: line-through; text-decoration-color: var(--kotu); }
+.uzlasma .denetim-ozeti { font-weight: 600; font-size: .88rem; margin: .4rem 0 0; }
 
 /* --- Program ızgarası ---------------------------------------------------------------------- */
 .varlik-secimi { display: flex; flex-wrap: wrap; gap: .3rem; margin: .6rem 0 .4rem; }

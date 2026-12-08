@@ -273,16 +273,20 @@ def _kaliteyi_iyilestir(
     sinir: float,
     tohum: int,
     num_workers: int,
+    imkansizlar: list[int] = (),
 ) -> tuple[_Kurulum, cp_model.CpSolver] | None:
     """Ikinci cozum: tercih cezasi <= ilk cozumunku, amac once tercih sonra kalite.
 
     Ilk cozum ipucu olarak verilir. Sure deterministik zamanla sinirlanir (num_workers=1 ve sabit
     tohumla sonuc makineden bagimsiz tekrarlanir); duvar saati siniri yalnizca emniyet icindir.
+    imkansizlar: zorunlularla birlikte hicbir programda saglanamayan tercihler (0'a sabitlenir).
     Iyilestirme bulunamazsa None.
     """
     k = _kur(bolum, kosullar, list(range(len(kosullar))))
     for i in zorunlular:
         k.model.add(k.e[i] == 1)
+    for i in imkansizlar:
+        k.model.add(k.e[i] == 0)
     tercih = sum(kosullar[i].agirlik * (1 - k.e[i]) for i in tercihler)
     if tercihler:
         k.model.add(tercih <= tercih_cezasi)
@@ -316,6 +320,31 @@ def _program(k: _Kurulum, solver: cp_model.CpSolver) -> Program:
     return Program(atamalar=atamalar)
 
 
+def _zorunlu_cozum(
+    bolum: Bolum,
+    kosullar: list[Kosul],
+    idxler: list[int],
+    sinir: float,
+    tohum: int,
+    num_workers: int,
+) -> tuple[bool | None, dict | None]:
+    """Verilen koşullar (hepsi zorunlu sayilarak) birlikte saglanabilir mi? None: belirsiz.
+
+    Saglanabiliyorsa bulunan atama da (x degiskenleri) doner; tercihli aramaya ipucu olur.
+    """
+    k = _kur(bolum, kosullar, idxler)
+    for i in idxler:
+        k.model.add(k.e[i] == 1)
+    solver = cp_model.CpSolver()
+    _parametreler(solver, sinir, tohum, num_workers)
+    durum = solver.solve(k.model)
+    if durum in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return True, {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
+    if durum == cp_model.INFEASIBLE:
+        return False, None
+    return None, None
+
+
 def _tutarli_mi(
     bolum: Bolum,
     kosullar: list[Kosul],
@@ -325,17 +354,24 @@ def _tutarli_mi(
     num_workers: int,
 ) -> bool | None:
     """Verilen koşullar (hepsi zorunlu sayilarak) birlikte saglanabilir mi? None: belirsiz."""
-    k = _kur(bolum, kosullar, idxler)
-    for i in idxler:
-        k.model.add(k.e[i] == 1)
-    solver = cp_model.CpSolver()
-    _parametreler(solver, sinir, tohum, num_workers)
-    durum = solver.solve(k.model)
-    if durum in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return True
-    if durum == cp_model.INFEASIBLE:
-        return False
-    return None
+    return _zorunlu_cozum(bolum, kosullar, idxler, sinir, tohum, num_workers)[0]
+
+
+def zorunlular_saglanabilir_mi(
+    bolum: Bolum,
+    kosullar: list[Kosul],
+    zaman_siniri_sn: float = 10.0,
+    tohum: int = 0,
+    num_workers: int = 1,
+) -> bool | None:
+    """Temel kurallar ve zorunlu koşullar birlikte sağlanabilir mi? None: süre içinde belirsiz.
+
+    Tercihler yok sayılır: tercih hiçbir zaman programı imkânsız kılmaz, yalnızca cezasını
+    artırır. "Bu koşullarla program kurulur mu?" sorusunun kesin cevabı budur; amaç ifadesi
+    olmadığı için tek bir uygunluk araması yeter (öneri denetimi bunu kullanır).
+    """
+    zorunlular = [i for i, k in enumerate(kosullar) if k.zorunlu]
+    return _tutarli_mi(bolum, kosullar, zorunlular, zaman_siniri_sn, tohum, num_workers)
 
 
 def _celiskiyi_kucult(
@@ -363,12 +399,21 @@ def coz(
     num_workers: int = 1,
     kalite: bool = False,
     kalite_siniri_sn: float = 15.0,
+    zorunlu_ipucu: bool = False,
 ) -> CozumSonucu:
     """Temel kurallar + zorunlu kosullar altinda programi cozer; tercihlerin cezasini enazlar.
 
     num_workers=1 ve sabit tohumla sonuc tekrarlanabilir. kalite=True ise cozum bulunduktan sonra
     program kalitesi en cok kalite_siniri_sn (deterministik zaman) boyunca iyilestirilir; cozumsuz
     durumda kalite asamasi calismaz, sonuc ayni kalir.
+
+    zorunlu_ipucu=True ise tercih varken once iki on adim calisir. (1) Yalniz zorunlu kosullarla
+    bir program aranir ve tercihli aramaya ipucu olarak verilir: zorunlular saglanabildigi surece sure
+    dolsa da bir program doner. (2) Zorunlularla birlikte tek basina bile saglanamayan tercih hicbir
+    programda saglanamaz; degiskeni bastan 0'a sabitlenir. En iyi cozum degismez, arama kisalir.
+    Celiskinin parcasi olan bir kosul tercihe cevrildiginde tek is parcacikli arama o tercihi
+    saglamaya ugrasirken 30 sn'yi doldurabiliyordu. Panel bunu kullanir; deneyler varsayilanla
+    (False) eski sonuclarini aynen uretir.
     """
     baslangic = time.monotonic()
 
@@ -387,9 +432,30 @@ def coz(
     if tercihler:
         k.model.minimize(sum(kosullar[i].agirlik * (1 - k.e[i]) for i in tercihler))
 
-    solver = cp_model.CpSolver()
-    _parametreler(solver, zaman_siniri_sn, tohum, num_workers)
-    durum = solver.solve(k.model)
+    durum, sinir, imkansizlar = None, zaman_siniri_sn, []
+    if zorunlu_ipucu and tercihler:
+        tutarli, ipucu = _zorunlu_cozum(
+            bolum, kosullar, zorunlular, zaman_siniri_sn, tohum, num_workers
+        )
+        if tutarli is False:  # zorunlular tek başına çözümsüzse tercihler bir şey değiştirmez
+            durum = cp_model.INFEASIBLE
+        else:
+            if ipucu is not None:
+                for anahtar, deger in ipucu.items():
+                    k.model.add_hint(k.x[anahtar], deger)
+            for i in tercihler:
+                kalan = zaman_siniri_sn - gecen()
+                if kalan < 1.0:
+                    break
+                deneme = zorunlular + [i]
+                if _tutarli_mi(bolum, kosullar, deneme, min(kalan / 2, 5.0), tohum, num_workers) is False:
+                    imkansizlar.append(i)
+                    k.model.add(k.e[i] == 0)
+        sinir = zaman_siniri_sn - gecen()
+    if durum is None:
+        solver = cp_model.CpSolver()
+        _parametreler(solver, sinir, tohum, num_workers)
+        durum = solver.solve(k.model)
 
     if durum in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         program = _program(k, solver)
@@ -401,7 +467,8 @@ def coz(
             ilk = {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
             kalite_baslangic = time.monotonic()
             iyi = _kaliteyi_iyilestir(
-                bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers
+                bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers,
+                imkansizlar,
             )
             kalite_sure = time.monotonic() - kalite_baslangic
             if iyi is not None:

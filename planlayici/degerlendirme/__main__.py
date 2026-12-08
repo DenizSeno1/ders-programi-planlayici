@@ -112,7 +112,11 @@ def ortam_bilgisi(istemci=None) -> dict:
 def _uzlasma_metni(uzlasma) -> str | None:
     if uzlasma is None:
         return None
-    return "\n".join([uzlasma.aciklama, *(f"- {o}" for o in uzlasma.oneriler)])
+    if uzlasma.degisiklikler:  # çözücünün denetim sonucu her önerinin sonuna yazılır
+        satirlar = [f"- {d.metin} [{d.durum}]" for d in uzlasma.degisiklikler]
+    else:
+        satirlar = [f"- {o}" for o in uzlasma.oneriler]
+    return "\n".join([uzlasma.aciklama, *satirlar])
 
 
 def main() -> None:

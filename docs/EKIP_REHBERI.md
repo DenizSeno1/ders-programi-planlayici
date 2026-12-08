@@ -20,14 +20,18 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 - Rapor ve sunum taslağı; kaynakça doğrulandı ve APA 7'ye çevrildi; ders adı ve ekip yazıldı;
   Y33/EY18 kararı verildi. [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md),
   [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)
-- 141 test geçiyor.
+- Uzlaşma önerileri çözücüyle sınanıyor: panelde ✓ / ✗ ve **Uygula**; dört modelde ölçüldü.
+  [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md)
+- Raporun sayılarına güven aralıkları ve kıyas testleri eklendi (sonradan yapılan analiz).
+  [BELIRSIZLIK.md](BELIRSIZLIK.md)
+- 173 test geçiyor.
 
 **Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
 
 | # | İş | Kim (öneri) | Ayrıntı |
 |---|---|---|---|
 | 1 | Kurulum; testleri ve paneli çalıştırmak | Herkes | Bölüm 2 |
-| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #12) | Deniz | Bölüm 5 |
+| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #13) | Deniz | Bölüm 5 |
 | 3 | Araçla yazılan setlerin etiket kontrolü (Y33/EY18 kararı verildi: etiket olduğu gibi kaldı) | Furkan ve Deniz | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
 | 4 | Kaynakçanın bağlantılarını açıp kontrol etmek (APA 7'ye çevrildi; ders başka biçim isterse çevirmek) | Göktuğ | Bölüm 7 |
 | 5 | Raporu kendi cümlelerinizle yazmak, [EKİP] yerlerini doldurmak | Göktuğ: 1–3. bölümler; Furkan: 4–5; herkes: 6–7 ve ekler | Bölüm 7 |
@@ -61,7 +65,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/panel
+git switch ozellik/dogrulanmis-oneriler
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -69,9 +73,10 @@ Copy-Item .env.example .env
 python -m pytest -q
 ```
 
-- Son satırda `141 passed` yazmalı.
-- `ozellik/panel`, PR'lar birleşene kadar her şeyin (panel dahil) bir arada olduğu dal. PR'lar
-  birleşince `git switch main` ve `git pull`.
+- Son satırda `173 passed` yazmalı.
+- `ozellik/dogrulanmis-oneriler`, PR'lar birleşene kadar her şeyin (panel ve doğrulanmış öneriler
+  dahil) bir arada olduğu dal. Önceden kurduysanız: `git fetch`, sonra `git switch
+  ozellik/dogrulanmis-oneriler`. PR'lar birleşince `git switch main` ve `git pull`.
 - `Activate.ps1` *"running scripts is disabled on this system"* hatası verirse ortamı etkinleştirmeden
   de çalışabilirsiniz: `python` yerine `.\.venv\Scripts\python.exe` yazın, ör.
   `.\.venv\Scripts\python.exe -m pytest -q`.
@@ -184,12 +189,12 @@ Komutların tam listesi README'de. Demo sayfaları gemma4:12b ile Samet'in bilgi
 
 ## 4. Sonuçları yeniden üretmek (zip ile)
 
-Sonuç dosyaları repoya girmiyor. Samet `sonuclar_yedek_2026-12-07.zip` dosyasını paylaşacak (0,6 MB):
-145 sonuç JSON'u (`sonuclar/`), gerçek modelle üretilmiş 15 demo sayfası (`demo_sayfalari/`) ve
-`BENIOKU.txt`. Zip'i İndirilenler'e kaydettiyseniz repo kökünde:
+Sonuç dosyaları repoya girmiyor. Samet `sonuclar_yedek_2026-12-08.zip` dosyasını paylaşacak (0,7 MB):
+163 sonuç JSON'u (`sonuclar/`; Faz 3, Faz 4 ve uzlaşma ölçümü), gerçek modelle üretilmiş 15 demo
+sayfası (`demo_sayfalari/`) ve `BENIOKU.txt`. 7 Aralık'taki zip'in yerine geçer. Zip'i İndirilenler'e kaydettiyseniz repo kökünde:
 
 ```powershell
-Expand-Archive -Path "$HOME\Downloads\sonuclar_yedek_2026-12-07.zip" -DestinationPath C:\projeler\sonuc_yedegi
+Expand-Archive -Path "$HOME\Downloads\sonuclar_yedek_2026-12-08.zip" -DestinationPath C:\projeler\sonuc_yedegi
 New-Item -ItemType Directory -Force sonuclar | Out-Null
 Copy-Item C:\projeler\sonuc_yedegi\sonuclar\* -Destination sonuclar\
 ```
@@ -204,6 +209,8 @@ Raporun tabloları LLM'siz, saniyeler içinde yeniden çıkar:
 | `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi` | 5.4: model kıyası |
 | `python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10` | 5.5: program kalitesi (zip gerekmez; birkaç dakika sürebilir) |
 | `python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4` | 5.6: anlamsal ölçüt |
+| `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven` | 5.7: güven aralıkları ve kıyas testleri |
+| `python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma` | 5.8: uzlaşma önerileri |
 
 `--cikti tablo.md` eklerseniz tablo dosyaya da yazılır. `demo_sayfalari/` içindeki sayfalar tarayıcıda
 açılır; canlı demo çalışmazsa yedek olarak kullanılabilir (Bölüm 8).
@@ -222,6 +229,7 @@ Açık PR'lar bir yığın: her biri bir öncekinin üstüne kurulu.
 | #9 | `ozellik/rapor-taslagi` → #8 | Rapor ve sunum taslağı |
 | #10 | `ozellik/teslim-hazirligi` → #9 | Kaynakça, yeniden puanlama, etiket formu, bu rehber |
 | #12 | `ozellik/panel` → #10 | Etkileşimli panel ([PANEL.md](PANEL.md)) |
+| #13 | `ozellik/dogrulanmis-oneriler` → #12 | Uzlaşma önerilerinin çözücüyle denetimi ve ölçümü, güven aralıkları ([UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md), [BELIRSIZLIK.md](BELIRSIZLIK.md)) |
 | #11 | `dokuman/durum-guncelleme` → `main` | Yol haritasının durumu ve kilometre taşları; README'deki eski "buradan başla" satırı. Yığından ayrı; bağlantıları #10'daki belgelere gittiği için **en son** birleştirin |
 
 Sırayla, birer birer:
@@ -242,7 +250,7 @@ git pull
 python -m pytest -q
 ```
 
-`141 passed` görmelisiniz. Yığının tamamı (#4–#12 ve #11) main'le birleştirilerek önceden denendi:
+`173 passed` görmelisiniz. Yığının tamamı (#4–#13 ve #11) main'le birleştirilerek önceden denendi:
 çakışma çıkmadı ve testler geçti.
 
 ## 6. Ölçümleri yeniden koşmak
@@ -253,8 +261,13 @@ yeniden koşmak gerekmez: `yeniden_puanla` yeter ([ETIKET_KONTROLU.md](ETIKET_KO
 
 Kurallar:
 
-- İstemlere (`planlayici/ajanlar/istemler.py`) dokunmayın. Sonuç dosyasında `ortam.istem_surumu`
-  `ca80d8a1cf` olmalı; değilse istemler değişmiştir ve sonuç raporla kıyaslanamaz.
+- İstemlere (`planlayici/ajanlar/istemler.py`) dokunmayın. `ortam.istem_surumu` bu dosyanın özeti.
+  Faz 3–4 sonuçlarında `ca80d8a1cf`. #13'te yalnızca uzlaştırıcının istemi değişti (yapısal
+  öneriler); ayrıştırıcı ve doğrulayıcınınki aynı kaldı. Bu daldan koşulan her ölçümde `ad8c28f51d`
+  görünür. Faz 3–4'ün yorumlama, program ve çelişki kümesi ölçütlerini değiştiren bir şey yok
+  (ayrıştırıcı, doğrulayıcı ve çözücünün varsayılan yolu aynı); ama çözülemez senaryolarda
+  uzlaştırıcının cevabı uzadığı ve öneriler çözücüyle denendiği için süre biraz artar. Başka bir değer
+  görürseniz istemler değişmiştir ve sonuç raporla kıyaslanamaz.
 - Ayarlar: `LLM_DUSUNME=none`, sıcaklık 0, bağlam 8192, `LLM_JSON_MODU=sema`.
 - Tercihen Samet'in bilgisayarında koşun: dört model orada kurulu ve süreler orada ölçüldü.
 - Sıcaklık 0'da bile tekrarlar arasında küçük oynama olur (Faz 3'te ±0,01; qwen3.5:4b öz-kontrol
@@ -314,10 +327,23 @@ foreach ($m in "qwen3.5:2b", "qwen3.5:4b", "gemma4:12b") {
 Sonra tabloları Bölüm 4'teki komutlarla yeniden üretin. Yalnızca bir seti koşuyorsanız döngüden o setin
 satırlarını bırakın.
 
+**Uzlaşma önerileri** (dört model; model başına 1–4 dk). Test seti bir kez koşuldu; aynı etiketle
+yeniden koşmadan önce `sonuclar\uzlasma_test_*` dosyalarını taşıyın:
+
+```powershell
+$env:LLM_DUSUNME = "none"
+foreach ($m in "qwen3.5:2b", "qwen3.5:4b", "qwen3.5:9b", "gemma4:12b") {
+    python -m planlayici.degerlendirme.uzlasma --set test --tekrar 3 --etiket uzlasma-v1 --model $m
+    ollama stop $m
+}
+python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma
+```
+
 **Deney etiketleri (git tag).** `deney-v1` Faz 3'ün protokol commit'ini (2f0e60b), `deney-v1-faz4`
 Faz 4'ünkini (f9329de) gösterir. Ölçümler bu commit'lerde, değişiklik olmayan bir çalışma ağacında
 yapıldı; sonuç dosyalarındaki `ortam.git_commit` ve `ortam.git_degisiklik_var` alanları bunu kaydeder.
-İstemler o günden beri değişmedi; yeniden ölçüm için main yeter.
+Ayrıştırıcı ve doğrulayıcının istemleri o günden beri değişmedi (uzlaştırıcınınki #13'te değişti,
+yukarıda); yorumlama ve program ölçümlerini yeniden koşmak için main yeter.
 
 ## 7. Rapor
 
@@ -352,7 +378,7 @@ kaynak belge yazılı.
 ## 8. Sunum ve demo provası
 
 Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
-Slayt destesi hazır (21 slayt, konuşma notlarıyla); bağlantıyı Samet paylaşır.
+Slayt destesi hazır (22 slayt, konuşma notlarıyla); bağlantıyı Samet paylaşır.
 Demo panelle yapılır ([PANEL.md](PANEL.md), "Demo akışı"); `python -m planlayici.demo` sayfaları yedek.
 
 Prova listesi (sunumun yapılacağı bilgisayarda):
@@ -365,9 +391,12 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
 - [ ] `python -m planlayici.llm.dene`: modeli ısıtır, üç cevap gelmeli.
 - [ ] Yedek sayfalar hazır: zip'teki `demo_sayfalari\` klasöründe demonun üç adımı gemma4:12b ile
       (`demo_gemma_serbest.html`, `demo_gemma_s4.html`, `demo_gemma_s7.html`) ya da SUNUM_TASLAGI'ndaki
-      komutlarla üretilecek yenileri. LLM'siz yedek: `python -m planlayici.demo --senaryo S4 --altin --ac`.
+      komutlarla üretilecek yenileri. `demo_gemma_s4.html` 8 Aralık'ta yeni kodla üretildi: önerilerin
+      yanında çözücünün sonucu var. LLM'siz yedek: `python -m planlayici.demo --senaryo S4 --altin --ac`.
 - [ ] Üç demo adımını sırayla çalıştırıp süreleri ölçün (Samet'in bilgisayarında gemma4:12b ile
       8 / 10 / 18 sn).
+- [ ] Panelde S4, **LLM ile planla**: öneriler ✓ / ✗ rozetli çıkmalı; ✓ birinde **Uygula** programı
+      kurmalı (Samet'in bilgisayarında 8,7 sn, Uygula 0,7 sn).
 - [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı).
 - [ ] Sorulara hazırlık: SUNUM_TASLAGI'ndaki yedek slayt ve raporun 6. bölümü (sınırlılıklar).
 
@@ -387,6 +416,7 @@ Demo internet istemez; model ve kod bilgisayarda.
 | `.env`'deki model kullanılmıyor | Aynı adda ortam değişkeni `.env`'i ezer: `Get-ChildItem Env:LLM_*` ile bakın, `Remove-Item Env:LLM_MODEL` ile bu pencereden kaldırın |
 | Tablolar rapordakinden farklı | `sonuclar/`'da aynı koşu etiketli başka dosyalar var mı? Yalnızca zip'teki dosyalarla deneyin |
 | Testler geçmiyor | Doğru dalda mısınız (`git status`)? `pip install -r requirements.txt`'i yeniden çalıştırın |
+| Öneride "Karar verilemedi" ya da "Geçersiz öneri" | Karar verilemedi: çözücü 10 sn'de bitiremedi; değişikliği koşullar tablosunda elle deneyin. Geçersiz: LLM'in yazdığı değişiklik okunamadı ya da bölüm verisine uymuyor; nedeni altında yazar |
 | Demo sayfasında sarı uyarı kutusu | Doğrulayıcı bir koşulu tam doğrulayamadı ya da koşul atıldı; program o uyarıyla kuruldu (GENELLEME.md, atılan koşullar) |
 
 ## 10. Belgeler
@@ -404,6 +434,8 @@ Demo internet istemez; model ve kod bilgisayarda.
 | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) | Etiket kontrol formu ve Y33/EY18 kararı |
 | [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md), [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md) | Rapor ve sunum taslakları |
 | [PANEL.md](PANEL.md) | Etkileşimli panel: kullanım, demo akışı, süreler |
+| [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md) | Uzlaşma önerilerinin çözücüyle denetimi: ön kayıt ve sonuçlar |
+| [BELIRSIZLIK.md](BELIRSIZLIK.md) | Güven aralıkları ve kıyas testleri (sonradan yapılan analiz) |
 | [KATKI.md](KATKI.md) | Dal, commit ve PR düzeni |
 | [YAPILACAKLAR.md](YAPILACAKLAR.md) | Faz 1–3'ün iş listesi (tamamlandı) |
 | `YOL_HARITASI.md` (main'de) | Fazlar, takvim, görev dağılımı |

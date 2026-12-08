@@ -1,0 +1,91 @@
+[
+  {
+    "id": "UG1",
+    "bolum": 2,
+    "aciklama": "COZULEMEZ. Burak Tan (EH3) haftada 9 saat ders verir (EEM205 3 + EEM309 3 + EEM407 3). Günde en çok 2 saat ve bir gün boş: 4 gün x 2 = 8 < 9. Zaman_yasak Gül Erdem çelişkiye girmez. Uzlaşma örneği: sınırı 3'e çıkarmak (4 x 3 = 12).",
+    "istekler": [
+      "Burak Hoca günde en fazla 2 saat ders verebilir.",
+      "Burak Hoca'nın haftada bir günü tamamen boş olsun.",
+      "Gül Hoca pazartesi sabahları gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {"tip": "gunluk_max_saat", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "EH3", "max_saat": 2},
+      {"tip": "bos_gun", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "EH3"},
+      {"tip": "zaman_yasak", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "EH4", "gunler": ["Pazartesi"], "saatler": [9, 10, 11, 12]}
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [0, 1]
+  },
+  {
+    "id": "UG2",
+    "bolum": 1,
+    "aciklama": "COZULEMEZ, üç koşullu. Emre Şahin (H5) iki laboratuvar dersini (BMT103 2 + BMT203 2 = 4 saat) yalnızca cuma sabahı verebilir; cuma 9'da gelemeyince cuma sabahı 3 dilim kalır, 4 saat sığmaz. Elif Arslan'ın salı yasağı çelişkiye girmez.",
+    "istekler": [
+      "Programlama Laboratuvarı yalnızca cuma sabahı yapılsın.",
+      "Veri Yapıları Laboratuvarı da yalnızca cuma sabahı olsun.",
+      "Emre Hoca cuma günü saat 9'da gelemiyor.",
+      "Elif Hoca salı günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {"tip": "zaman_zorunlu", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "ders", "hedef_id": "BMT103", "gunler": ["Cuma"], "saatler": [9, 10, 11, 12]},
+      {"tip": "zaman_zorunlu", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "ders", "hedef_id": "BMT203", "gunler": ["Cuma"], "saatler": [9, 10, 11, 12]},
+      {"tip": "zaman_yasak", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "H5", "gunler": ["Cuma"], "saatler": [9]},
+      {"tip": "zaman_yasak", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "H6", "gunler": ["Salı"], "saatler": null}
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [0, 1, 2]
+  },
+  {
+    "id": "UG3",
+    "bolum": 1,
+    "aciklama": "COZULEMEZ, tek koşullu. 2. sınıfın (G2) haftada 14 saati var; günde en çok 2 saatle 5 x 2 = 10 < 14. Ahmet Yılmaz'ın cuma yasağı çelişkiye girmez. Çelişen küme tek koşul: uzlaşma ancak o koşulu değiştirerek olur (sınır 3: 15 >= 14).",
+    "istekler": [
+      "2. sınıfın günde en fazla 2 saat dersi olsun.",
+      "Ahmet Hoca cuma günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {"tip": "gunluk_max_saat", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "grup", "hedef_id": "G2", "max_saat": 2},
+      {"tip": "zaman_yasak", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "H1", "gunler": ["Cuma"], "saatler": null}
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [0]
+  },
+  {
+    "id": "UG4",
+    "bolum": 2,
+    "aciklama": "COZULEMEZ, üç koşullu. Devre Teorisi (EEM201, 2. sınıf, 4 saat) tek blok ve yalnızca sabah: blok ancak 9-12 olur; 2. sınıfın 12:00 dilimi yasak olunca sığmaz. Nihan Ateş'in perşembe yasağı çelişkiye girmez.",
+    "istekler": [
+      "Devre Teorisi dersi 4 saatlik tek blok halinde işlensin.",
+      "Devre Teorisi sabah saatlerinde olsun.",
+      "2. sınıfın 12:00-13:00 arasında dersi olmasın, öğle arası.",
+      "Nihan Hoca perşembe günleri gelemiyor."
+    ],
+    "beklenen_kosullar": [
+      {"tip": "ders_blok", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "ders_id": "EEM201", "blok_uzunlugu": 4},
+      {"tip": "zaman_zorunlu", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "ders", "hedef_id": "EEM201", "gunler": null, "saatler": [9, 10, 11, 12]},
+      {"tip": "zaman_yasak", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "grup", "hedef_id": "EG2", "gunler": null, "saatler": [12]},
+      {"tip": "zaman_yasak", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "hoca", "hedef_id": "EH6", "gunler": ["Perşembe"], "saatler": null}
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [0, 1, 2]
+  },
+  {
+    "id": "UG5",
+    "bolum": 1,
+    "aciklama": "COZULEMEZ, dört koşullu. Matematik I (4 saat) ve Veri Yapıları (3 saat) ikisi de Amfi'de ve yalnızca salı sabahı: salı sabahı 4 dilim, 7 saat sığmaz. Hocalar ve sınıflar farklı; sorun yalnızca derslik.",
+    "istekler": [
+      "Matematik I dersi Amfi'de yapılsın.",
+      "Veri Yapıları da Amfi'de olsun.",
+      "Matematik I yalnızca salı sabahı işlensin.",
+      "Veri Yapıları da yalnızca salı sabahı olsun."
+    ],
+    "beklenen_kosullar": [
+      {"tip": "ders_derslik", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "ders_id": "MAT101", "derslik_id": "AMFI"},
+      {"tip": "ders_derslik", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "ders_id": "BMT201", "derslik_id": "AMFI"},
+      {"tip": "zaman_zorunlu", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "ders", "hedef_id": "MAT101", "gunler": ["Salı"], "saatler": [9, 10, 11, 12]},
+      {"tip": "zaman_zorunlu", "zorunlu": true, "agirlik": 5, "kaynak_metin": "", "hedef_turu": "ders", "hedef_id": "BMT201", "gunler": ["Salı"], "saatler": [9, 10, 11, 12]}
+    ],
+    "cozulebilir": false,
+    "beklenen_celiski": [0, 1, 2, 3]
+  }
+]

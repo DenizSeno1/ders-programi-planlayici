@@ -169,7 +169,9 @@ Senaryo bazında başarı (başarılı tekrar / tekrar). Çözülebilir: tam uyu
   S3 ve S4'te açıklama doğru ve öneriler çelişkiyi gideriyor. S1'de açıklama asıl hesabı (2 gün × 4 saat
   = 8 < 9 saat) kurmuyor ve bir öneri ilgisiz (büyük derslik seçmek). S2'de ilk öneri (perşembeyi
   eklemek) çelişkiyi çözmüyor: dört ders üç güne de ayrı ayrı sığmaz. Raporda bu metinler doğrulanmış
-  gibi sunulmamalı.
+  gibi sunulmamalı. *Sonradan eklenen not (8 Aralık 2026):* öneriler artık çözücüyle sınanıyor ve
+  ayrı bir ölçümde ölçüldü ([UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md)). S2'deki perşembe önerisinin
+  benzeri orada gemma4:12b'de de çıktı ve çözmediği işaretlendi. Bu belgenin sonuçları değişmedi.
 - Y34'teki hata gösterimden: perşembe için saatler 9–16 tek tek yazılmış, altın etikette `null`
   (bütün gün). Anlam aynı ama ölçüt yanlış sayıyor. Ölçüt sonuçlara bakılarak değiştirilmedi (kural 1).
 - Y21 ve Y33 altı yorumlama koşusunun hepsinde yanlış: "3'ten sonra" 14–16 diye çıkarılıyor (altın

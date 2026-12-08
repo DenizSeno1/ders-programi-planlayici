@@ -561,7 +561,7 @@ function degisti() {
   if (D.cozum) {
     durumBandi();
     kosulTablosu();
-    for (const b of $$("#celiski-eylemler button, #uzlas-dugme")) b.disabled = true;
+    for (const b of $$("#celiski-eylemler button, #uzlasma button, #uzlas-dugme")) b.disabled = true;
   }
   if (!$("#json-gorunum").hidden) jsonGuncelle();
   clearTimeout(cozZamanlayici);
@@ -710,8 +710,8 @@ function kosulTablosu() {
         ? el("span", { class: "saglandi" }, "✓ sağlandı")
         : el("span", { class: "saglanmadi" }, "✗ sağlanmadı");
     } else durum = celisen.has(i) ? el("span", { class: "saglanmadi" }, "çelişiyor") : el("span", { class: "bekliyor" }, "–");
-    const kaynak = k.kaynak === "llm" ? (k.istek_no != null ? `istek ${k.istek_no + 1}` : "LLM")
-      : k.kaynak === "altin" ? "altın etiket" : "elle";
+    const kaynak = (k.kaynak === "llm" ? (k.istek_no != null ? `istek ${k.istek_no + 1}` : "LLM")
+      : k.kaynak === "altin" ? "altın etiket" : "elle") + (k.uzlasmayla ? " · uzlaşmayla değişti" : "");
     const tur = k.kosul.zorunlu ? "zorunlu" : `tercih · ${k.kosul.agirlik}`;
     const tr = el("tr", { class: `${k.etkin ? "" : "kapali"} ${celisen.has(i) ? "celisen" : ""}`.trim() || null },
       el("td", {}, el("input", {
@@ -785,16 +785,66 @@ function celiskiKarti() {
   }
   doldur($("#celiski-eylemler"), ...eylemler);
   const u = D.uzlasma;
+  const degisiklikler = u && u.degisiklikler && u.degisiklikler.length ? u.degisiklikler : null;
+  const cozen = degisiklikler ? degisiklikler.filter((d) => d.durum === "cozuyor").length : 0;
   doldur($("#uzlasma"), ...(u ? [
     el("div", { class: "kaynak-notu" }, u.kaynak === "llm"
-      ? "Uzlaştırıcı ajanın (LLM) açıklaması ve önerileri. Açıklamaların doğruluğu ölçülmedi."
+      ? (degisiklikler
+        ? "Uzlaştırıcı ajanın (LLM) açıklaması ve önerileri. Çözücü her öneriyi denedi; ✓ olanlarla program gerçekten kuruluyor. Açıklama metninin doğruluğu ölçülmedi."
+        : "Uzlaştırıcı ajanın (LLM) açıklaması ve önerileri. Açıklamaların doğruluğu ölçülmedi.")
       : "Kural tabanlı açıklama (LLM'siz yedek). Daha anlaşılır bir açıklama için “LLM'e açıklat”."),
     el("p", {}, u.aciklama),
-    u.oneriler && u.oneriler.length ? el("ul", {}, u.oneriler.map((o) => el("li", {}, o))) : null,
-  ] : []));
+    degisiklikler
+      ? [el("p", { class: "denetim-ozeti" }, `${degisiklikler.length} öneriden ${cozen} tanesi çelişkiyi çözüyor (çözücü denedi).`),
+        el("ul", { class: "oneri-listesi" }, degisiklikler.map(oneriSatiri))]
+      : u.oneriler && u.oneriler.length ? el("ul", {}, u.oneriler.map((o) => el("li", {}, o))) : null,
+  ] : []).flat());
   const llmVar = D.llm && D.llm.ulasilabilir && $("#model").value;
   $("#uzlas-dugme").hidden = !llmVar || c.temel_kurallar_cozumsuz || (u && u.kaynak === "llm");
   $("#uzlas-dugme").disabled = D.mesgul;
+}
+
+// Uzlaştırıcının bir önerisi ve çözücünün denemesinin sonucu (planlayici/oneri_denetimi.py)
+const ONERI_ROZETI = {
+  cozuyor: ["iyi", "✓ Çözüyor"],
+  cozmuyor: ["kotu", "✗ Çözmüyor"],
+  belirsiz: ["uyari", "? Karar verilemedi"],
+  gecersiz: ["uyari", "Geçersiz öneri"],
+  denetlenemez: ["notr", "Denenemedi"],
+  denenmedi: ["notr", "Denenmedi"],
+};
+
+function oneriSatiri(d) {
+  const [sinif, yazi] = ONERI_ROZETI[d.durum] || ONERI_ROZETI.denenmedi;
+  const i = d.kosul != null ? D.gonderilen[d.kosul] : undefined;
+  const hedef = i !== undefined ? `#${i}` : "";
+  const ayrinti = [];
+  if (d.eylem === "degistir" && d.yeni_kosul) ayrinti.push(`${hedef} şöyle olur: ${d.yeni_kosul.aciklama}`);
+  else if (d.eylem === "kapat" && hedef) ayrinti.push(`${hedef} kapatılır.`);
+  else if (d.eylem === "tercihe_cevir" && hedef) ayrinti.push(`${hedef} tercihe çevrilir.`);
+  if (d.neden && (d.durum !== "cozuyor" || d.eylem === "tercihe_cevir")) ayrinti.push(d.neden);
+  const guncel = D.cozumGuncel && D.uzlasma && D.uzlasmaImzasi === imza();
+  return el("li", { class: `oneri ${d.durum}` },
+    el("span", { class: `rozet ${sinif}` }, yazi),
+    el("span", { class: "metin" }, d.metin),
+    d.durum === "cozuyor" && i !== undefined && D.kosullar[i] && guncel
+      ? el("button", { type: "button", class: "dugme kucuk birincil", disabled: D.mesgul, onclick: () => oneriyiUygula(d) }, "Uygula")
+      : null,
+    ayrinti.length ? el("div", { class: "ayrinti" }, ayrinti.join(" ")) : null);
+}
+
+function oneriyiUygula(d) {
+  const i = D.gonderilen[d.kosul];
+  const k = D.kosullar[i];
+  if (!k) return;
+  if (d.eylem === "kapat") k.etkin = false;
+  else if (d.eylem === "tercihe_cevir") k.kosul.zorunlu = false;
+  else if (d.eylem === "degistir" && d.yeni_kosul) {
+    Object.assign(k, { kosul: d.yeni_kosul.kosul, aciklama: d.yeni_kosul.aciklama, ilgili_dersler: d.yeni_kosul.ilgili_dersler });
+  } else return;
+  k.uzlasmayla = true;
+  bildir(`Öneri uygulandı: ${d.metin}`, "iyi");
+  degisti();
 }
 
 function uzlastir() {

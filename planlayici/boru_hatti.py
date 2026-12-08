@@ -1,6 +1,9 @@
-"""Uçtan uca zincir: istek → ayrıştırıcı → doğrulayıcı → çözücü → (uzlaştırıcı).
+"""Uçtan uca zincir: istek → ayrıştırıcı → doğrulayıcı → çözücü → (uzlaştırıcı → öneri denetimi).
 
     sonuc = planla(["Ahmet Hoca cuma gelemiyor"], bolum, istemci_olustur())
+
+Çözüm yoksa uzlaştırıcının her yapısal önerisi çözücüyle denenir (planlayici/oneri_denetimi.py);
+`sonuc.uzlasma.degisiklikler[i].durum` "cozuyor" ise o değişiklikle program kuruluyor.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from planlayici.alan import Bolum
 from planlayici.cozucu import CozumSonucu, coz
 from planlayici.kosullar import Kosul, referans_hatalari
 from planlayici.llm.istemci import LLMIstemci
+from planlayici.oneri_denetimi import onerileri_denetle
 
 
 @dataclass
@@ -74,18 +78,23 @@ def planla(
     zaman_siniri_sn: float = 30.0,
     kalite: bool = False,
     kalite_siniri_sn: float = 15.0,
+    oneri_denetimi: bool = True,
+    zorunlu_ipucu: bool = False,
 ) -> PlanlamaSonucu:
     kosullar, yorumlar, uyarilar = isteklerden_kosullar(
         istekler, bolum, istemci, llm_kontrol=llm_kontrol, max_deneme=max_deneme
     )
     cozum = coz(
-        bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, kalite_siniri_sn=kalite_siniri_sn
+        bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, kalite_siniri_sn=kalite_siniri_sn,
+        zorunlu_ipucu=zorunlu_ipucu,
     )
     uzlasma = None
     if cozum.durum == "cozumsuz":
         uzlasma = Uzlastirici(istemci, bolum).oner(
             kosullar, cozum.celisen_kosullar, cozum.temel_kurallar_cozumsuz
         )
+        if oneri_denetimi:
+            onerileri_denetle(bolum, kosullar, uzlasma.degisiklikler)
     return PlanlamaSonucu(
         durum=cozum.durum,
         kosullar=kosullar,

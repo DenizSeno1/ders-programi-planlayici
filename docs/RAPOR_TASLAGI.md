@@ -33,7 +33,11 @@ doğru bulundu. Sadece LLM'in verdiği 18 programın hiçbiri geçerli değildi.
 yerel modelde (qwen3.5 2b, 4b, 9b ve gemma4:12b) de zincirin 205 programının hepsi geçerli, sadece
 LLM'in 141 programının hiçbiri geçerli çıktı. Ancak isteklerin doğru uygulanması modele bağlı:
 yorumlama doğruluğu 0,25 ile 0,97 arasında değişti ve qwen3.5:9b ikinci bölümde kimlikleri kırparak
-0,55'e düştü.
+0,55'e düştü. Sonradan eklenen ayrı bir ölçümde uzlaştırıcının önerileri çözücüyle sınandı: üç modelde
+çözülemez senaryo koşularının 0,67–0,81'inde koşulu kaldırmadan, değiştirerek çözen bir öneri vardı ve
+çelişkiyi gidermeyen öneriler ayıklandı. Setler küçük (3–7 senaryo) olduğundan güven aralıkları geniş:
+sadece LLM hiçbir senaryoda zincirden iyi çıkmadı, ama tek tek kıyaslar istatistiksel olarak anlamlı
+değil.
 
 ## 1. Giriş ve motivasyon
 
@@ -48,12 +52,13 @@ yorumlama doğruluğu 0,25 ile 0,97 arasında değişti ve qwen3.5:9b ikinci bö
 - **Katkılar**
   1. Türkçe istekleri koşul şemasına çeviren, şema ve referans denetimiyle kendini düzelten bir
      ajan zinciri ve CP-SAT modeli.
-  2. Çözüm yoksa en küçük çelişki kümesi (çözücü) ve bunun Türkçe açıklaması (LLM).
+  2. Çözüm yoksa en küçük çelişki kümesi (çözücü), bunun Türkçe açıklaması ve uzlaşma önerileri
+     (LLM); her öneri çözücüyle sınanıyor.
   3. İki kurgusal bölüm verisi, 40'ar isteklik geliştirme ve test setleri, ikinci bölüm için 20
      isteklik yorumlama seti ve 8 + 6 senaryo (beklenen çelişki kümeleriyle).
-  4. Önceden kaydedilmiş protokolle iki deney: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
-     bölüme genelleme ve dört yerel modelin kıyası (Faz 4).
-  5. Açık kod: tek komutla tekrarlanan deneyler, 127 test, sunum için HTML demo.
+  4. Önceden kaydedilmiş protokollerle deneyler: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
+     bölüme genelleme ve dört yerel modelin kıyası (Faz 4), uzlaşma önerilerinin ölçümü.
+  5. Açık kod: tek komutla tekrarlanan deneyler, 173 test, sunum için HTML demo ve etkileşimli panel.
 
 ## 2. İlgili çalışmalar
 
@@ -96,6 +101,7 @@ flowchart TD
     C -- "çözüm var" --> P["Haftalık program"]
     C -- "çözüm yok" --> K["Çelişki tespiti<br/>en küçük zorunlu koşul kümesi"]
     K --> U["Uzlaştırıcı ajan (LLM)<br/>Türkçe açıklama + öneriler"]
+    U --> O["Öneri denetimi (çözücü)<br/>öneri uygulanınca program kuruluyor mu?"]
     I -.-> S["Kıyas: sadece LLM<br/>programın tamamını tek çağrıda yazar"]
     P --> V["Bağımsız denetleyici"]
     S --> V
@@ -128,8 +134,13 @@ flowchart TD
 - **Doğrulayıcı.** Üç denetim: pydantic şeması, referanslar (olmayan hoca, bölünemeyen blok, türü
   uymayan derslik), isteğe bağlı LLM öz-kontrolü (koşul isteğin anlamını karşılıyor mu). Hata varsa
   ayrıştırıcıya geri bildirimle döner, en çok 3 deneme.
-- **Uzlaştırıcı.** Çözüm yoksa çelişen koşulları alır, Türkçe açıklama ve uzlaşma önerileri yazar.
-  LLM cevap veremezse kural tabanlı yedek açıklama kullanılır.
+- **Uzlaştırıcı.** Çözüm yoksa çelişen koşulları alır, Türkçe açıklama ve 2-3 uzlaşma önerisi yazar.
+  Her öneri çelişen kümedeki bir koşulda tek bir değişikliktir ve metnin yanında yapısal olarak da
+  yazılır: koşulu gevşetmek (`degistir`, yeni hali JSON), tercihe çevirmek ya da kaldırmak. Kümede
+  olmayan koşula dokunan, bölüm verisine uymayan ya da koşulu değiştirmeyen öneri geçersiz sayılır.
+  Geçerli öneriyi çözücü dener (§3.4); panel sonucu rozetle gösterir, çözen öneriye "Uygula"
+  düğmesi koyar. LLM cevap veremezse kural tabanlı yedek açıklama kullanılır. Faz 3 ve 4'te öneriler
+  yalnızca metindi; yapısal öneri ve denetim sonradan eklendi (§5.8).
 - Çerçeve (LangChain vb.) yok; zincir `boru_hatti.py`'de düz Python. LLM tek bir arayüzün arkasında
   (`mock` ya da OpenAI uyumlu sunucu, ör. Ollama).
 
@@ -144,6 +155,14 @@ flowchart TD
 - **Çelişki tespiti.** Çözüm yoksa önce koşulsuz model denenir (koşulsuz da çözüm yoksa sorun bölüm
   verisindedir). Sonra silme yöntemi: zorunlu koşullar tek tek çıkarılır; çıkarınca çözüm bulunuyorsa
   koşul kümeye geri konur. Kalan küme en küçüktür (herhangi biri kaldırılırsa çözüm var).
+- **Öneri denetimi.** Uzlaşma önerisi koşul listesine uygulanır ve yalnızca temel kurallarla zorunlu
+  koşulların birlikte sağlanıp sağlanmadığına bakılır (tercih programı imkânsız kılmaz; 10 sn sınır).
+  Sonuç `cozuyor`, `cozmuyor` ya da süre dolarsa `belirsiz`.
+- **Panelde tercihe çevirme (`zorunlu_ipucu`).** Çelişen kümenin bir üyesi tercihe çevrilince arama,
+  sağlanamayacak tercihi sağlamaya uğraşırken bazı senaryolarda 30 sn'yi dolduruyordu. Panel ve demo
+  önce yalnız zorunlularla bir program bulup ipucu olarak veriyor ve zorunlularla birlikte tek başına
+  bile sağlanamayan tercihi baştan "sağlanmadı" diye sabitliyor; en iyi tercih cezası değişmiyor.
+  Deneyler bu adım olmadan yapıldı.
 - **Program kalitesi (isteğe bağlı).** Çözüm bulunduktan sonra ikinci bir çözümde aynı dersi aynı
   derslikte ve toplu saatlerde işlemeye çalışır. Amaç `M × tercih cezası + kalite cezası`; kalite hiçbir
   tercihin önüne geçmez. Bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md). Faz 3 ve 4 ölçümleri bu aşama
@@ -194,6 +213,7 @@ açıklama). Tek deneme, geri besleme yok.
 | Tam uyumlu program | Çözülebilir senaryoda temel kurallar ve bütün zorunlu altın koşullar sağlanıyor |
 | Çözülemezde program verme | Çözülemez senaryoda yine de program üretmek (düşük iyi) |
 | Doğru çelişki kümesi | Bildirilen çelişen koşullar beklenen kümeyle aynı |
+| Değiştirerek çözen koşu (§5.8) | Çözülemez senaryoda en az bir `degistir` önerisiyle temel kurallar ve zorunlu koşullar birlikte sağlanıyor |
 | Süre, LLM çağrısı | Senaryo ya da istek başına |
 
 Programlar çözücüden bağımsız bir denetleyiciyle ölçülür; çözücü kendini notlamaz.
@@ -212,6 +232,8 @@ Programlar çözücüden bağımsız bir denetleyiciyle ölçülür; çözücü 
 - Her ölçüm 3 tekrar; ortalama ± örneklem standart sapması. Hiçbir koşu atılmadı.
 - Her sonuç dosyası model, istem sürümü, git commit'i ve çalışma ağacında değişiklik olup olmadığını
   kaydeder.
+- Güven aralıkları ve kıyas testleri (§5.7) ölçümlerden sonra eklendi; yeni koşu yapılmadı. Uzlaşma
+  önerilerinin ölçümü (§5.8) kendi ön kaydıyla yapıldı ([UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md)).
 
 ## 5. Sonuçlar
 
@@ -270,7 +292,9 @@ Rapor için örnekler (ayrıntısı ANA_DENEY.md'de):
   program verdi (aynı koşullarla kurulan program Şekil 4'te).
 - **S4, uzlaştırıcı:** "Matematik I 4 saatlik tek blok olsun" ve "1. sınıf günde en fazla 3 saat ders
   görsün" birlikte sağlanamıyor. Zincir çelişen çifti doğru buldu; açıklama "4 saatlik bir ders bloğu,
-  günlük maksimum 3 saat limitini aşar" diyor ve dersi 2 + 2 saate bölmeyi öneriyor.
+  günlük maksimum 3 saat limitini aşar" diyor ve dersi 2 + 2 saate bölmeyi öneriyor. Faz 3'te öneri
+  yalnızca metindi; uzlaşma ölçümünde qwen3.5:9b aynı öneriyi yapısal olarak da yazdı ve çözücü üç
+  tekrarda da çözdüğünü doğruladı (§5.8).
 - Şekil önerisi: `python -m planlayici.demo --senaryo S4 --altin --ac` ve
   `python -m planlayici.demo --senaryo S7 --kiyas --ac` sayfalarının ekran görüntüleri. Canlı koşuda
   sadece LLM'in sayıları modele ve koşuya göre değişiyor ([SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)).
@@ -399,11 +423,76 @@ Y20 (0.42 → 0.45) ve 4b öz-kontrol açıkken EY11'in bir koşusu (0.78 → 0.
 yanlış çıkan örnek yok ve modellerin sıralaması değişmiyor: Faz 4'teki farklar gösterimden değil, anlam
 hatalarından geliyor.
 
+### 5.7 Belirsizlik (sonradan eklenen analiz)
+
+Kaynak: [BELIRSIZLIK.md](BELIRSIZLIK.md). ± değerleri yalnızca tekrarlar arası oynamayı gösterir;
+sıcaklık 0'da çoğu 0.00'dır. Asıl belirsizlik az sayıda istek ve senaryodan gelir. Kayıtlı sonuçlara
+Wilson %95 aralığı (n = farklı istek ya da senaryo sayısı, koşu sayısı değil) ve birim bazında kesin
+McNemar testi eklendi; yeni ölçüm yapılmadı. Öz-kontrol kapalı:
+
+| Ölçüt (n) | qwen3.5:2b | qwen3.5:4b | qwen3.5:9b | gemma4:12b |
+|---|---|---|---|---|
+| Yorumlama tam eşleşme, B1 (40 istek) | 0.42 [0.29–0.58] | 0.90 [0.77–0.96] | 0.95 [0.83–0.99] | 0.97 [0.87–1.00] |
+| Yorumlama tam eşleşme, B2 (20 istek) | 0.25 [0.11–0.47] | 0.90 [0.70–0.97] | 0.55 [0.34–0.74] | 0.95 [0.76–0.99] |
+| Tam uyumlu program, zincir, B1 (4 senaryo) | 0.25 [0.05–0.70] | 1.00 [0.51–1.00] | 0.75 [0.30–0.95] | 1.00 [0.51–1.00] |
+| Tam uyumlu program, sadece LLM, B1 (4 senaryo) | 0.00 [0.00–0.49] | 0.00 [0.00–0.49] | 0.00 [0.00–0.49] | 0.00 [0.00–0.49] |
+| Doğru çelişki kümesi, zincir, B1 (4 senaryo) | 0.00 [0.00–0.49] | 1.00 [0.51–1.00] | 1.00 [0.51–1.00] | 1.00 [0.51–1.00] |
+
+1. **Zincir ile sadece LLM'in farkı her kıyasta aynı yönde ama tek tek anlamlı değil.** Hiçbir modelde
+   ve senaryoda sadece LLM zincirden iyi çıkmadı. Ancak 4 ve 3 senaryoyla ulaşılabilecek en küçük p
+   0.125 ve 0.25; hiçbir kıyas %5 düzeyine inmiyor. İddia "bu senaryolarda zincir her seferinde daha
+   iyiydi" diye okunmalı.
+2. **Zincirin 205 programının geçerliliği bir tahmin değil, güvence:** CP-SAT temel kuralları kesin
+   kısıt olarak uygular. Aralık verilmez; ölçülmesi gereken isteklerin doğru uygulanmasıdır.
+3. **Yorumlamada** gemma4:12b ile qwen3.5:9b bölüm 1'de ayırt edilemiyor (p = 1.000); qwen3.5:2b üç
+   modelden de kötü (p < 0.001). Bölüm 2'de qwen3.5:9b'nin düşüşü gemma4:12b'ye göre p = 0.008,
+   qwen3.5:4b'ye göre p = 0.016: %5 düzeyinde anlamlı ama 14 testin Bonferroni eşiğini (0.0036)
+   geçmiyor.
+
+### 5.8 Uzlaşma önerileri
+
+Kaynak: [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md). Faz 3 ve 4'ten sonra, kendi ön kaydıyla yapılan
+ayrı bir ölçüm. Uzlaştırıcının her önerisi yapısal olarak da yazılıyor ve çözücü onu deniyor (§3.3,
+§3.4). Test seti ana deneyin 7 çözülemez senaryosu (S1–S4, ES1–ES3); yorumlama hatası karışmasın diye
+altın koşullar kullanıldı. 4 model × 3 tekrar. İstem yalnızca bu ölçüm için yazılan 5 senaryoluk bir
+geliştirme setinde ayarlandı; test seti bir kez koşuldu.
+
+Tercihe çevirme ve kapatma çelişen kümenin bir üyesini fiilen kaldırır, tek çelişkide tanım gereği
+çözer. İsteği kısmen koruyan tek eylem değiştirme olduğu için ana ölçüt **değiştirerek çözen koşu**:
+en az bir değiştirme önerisinin çözdüğü koşuların oranı (Wilson %95, n = 7 senaryo).
+
+| Ölçüt | qwen3.5:2b | qwen3.5:4b | qwen3.5:9b | gemma4:12b |
+|---|---|---|---|---|
+| Değiştirerek çözen koşu | 0.14 [0.03–0.51] | 0.67 [0.32–0.89] | 0.81 [0.44–0.96] | 0.71 [0.36–0.92] |
+| Değiştirme önerisi: çözen / önerilen | 3/11 | 16/30 | 19/22 | 17/24 |
+| Tercihe çevirme ve kapatma: çözen / önerilen | 28/28 | 32/32 | 38/38 | 33/33 |
+| Geçerli yapı / öneri | 34/39 | 57/62 | 57/60 | 53/57 |
+| Yedeğe düşen koşu (21 koşuda) | 5 | 0 | 1 | 0 |
+| LLM süresi (sn / koşu) | 8.5 | 3.4 | 7.9 | 2.9 |
+
+1. **Denetim, makul görünen ama çelişkiyi gidermeyen önerileri ayıklıyor.** Değiştirme önerilerinden
+   3'ü (gemma4:12b), 9'u (qwen3.5:4b) ve 3'ü (qwen3.5:2b) geçerli bir koşuldu ama çözücü onunla da
+   program kuramadı. Örnek: gemma4:12b S2'de üç tekrarda da 3. sınıfın okula gelebildiği günleri
+   artırmayı önerdi; S2'deki çelişki bununla kalkmıyor. Faz 3'te qwen3.5:9b'nin metin önerilerinde
+   okuyarak fark edilen hata da bu türdendi (§6). Bu öneriler artık ✗ ile gösteriliyor.
+2. **Üç modelde koşuların üçte ikisinden fazlasında değiştirerek çözen bir öneri var; qwen3.5:2b'de
+   0.14.** 7 senaryoyla aralıklar geniş, ilk üç model ayırt edilemiyor (keşif amaçlı kesin McNemar,
+   en küçük p = 0.062, qwen3.5:2b ile qwen3.5:9b arasında).
+3. **Geçersiz önerilerin çoğunda metin bir değişiklik anlatıyor ama yazılan koşul eskisinin aynısı**
+   (17 geçersiz önerinin 12'si; sonradan yapılan gözlem). qwen3.5:2b'nin 21 cevabından 5'i uzunluk
+   sınırında kesildi ve uzlaştırıcı kural tabanlı açıklamaya düştü.
+4. Tercihe çevirme ve kapatma önerilerinin hepsi çözdü (131/131), önceden beklendiği gibi.
+
+"Çözüyor" yalnızca program kurulduğunu söyler; önerinin kullanıcı için kabul edilebilir olup olmadığı
+ve açıklama metninin doğruluğu ölçülmedi.
+
 ## 6. Tartışma ve sınırlılıklar
 
 - **Küçük setler.** Faz 3'te tek bir senaryo oranı 0,25, Faz 4'ün ikinci senaryo setinde 0,33
   değiştiriyor. ± değerleri yalnızca tekrarlar arası oynamayı gösteriyor; senaryo seçiminden gelen
-  belirsizlik çok daha büyük.
+  belirsizlik çok daha büyük. Wilson aralıkları (§5.7) bunu sayıyla gösteriyor: 4 senaryoda 4/4 bile
+  [0,51–1,00]. Zincirin üstünlüğü her kıyasta aynı yönde ama bu setlerle istatistiksel olarak
+  kanıtlanamıyor; uzlaşma ölçümünde de (7 senaryo) modellerin sırası söylenemiyor.
 - **Etiketler bağımsız değil.** Bölüm 1'in test setini ve senaryolarını ekip yazdı. Geliştirme setini,
   ikinci bölümün verisini ve setlerini ise istemleri ayarlayan araç (Claude Code) yazdı ve ekipten biri
   henüz gözden geçirmedi. Etiketler çözücüyle sınanıyor ama istek ile koşulun anlamca örtüşmesini ancak
@@ -424,9 +513,12 @@ hatalarından geliyor.
   değiştirilmedi).
 - **Kıyas yöntemi tek deneme.** Sadece LLM'e ihlaller geri beslenmedi; zincirin doğrulayıcısı ise 3
   denemeye kadar düzeltiyor. LLM'e CP-SAT kodu yazdırmak gibi daha güçlü kıyaslar denenmedi.
-- **Uzlaştırıcının açıklamaları ölçülmedi.** Okuyarak bakınca bazıları yanlış: S1'de asıl hesap
-  (2 gün × 4 saat = 8 < 9 saat) kurulmuyor, S2'de ilk öneri çelişkiyi çözmüyor. Raporda doğrulanmış
-  gibi sunulmamalı.
+- **Uzlaştırıcının açıklamaları ölçülmedi.** Öneriler artık çözücüyle sınanıyor (§5.8), açıklama
+  metni sınanmıyor. Okuyarak bakınca bazı açıklamalar yanlış: S1'de asıl hesap (2 gün × 4 saat = 8 <
+  9 saat) kurulmuyor. Faz 3'te S2'nin ilk önerisi çelişkiyi çözmüyordu; bu tür öneri artık ✗ ile
+  işaretleniyor. "Çözüyor" yalnızca program kurulduğunu söyler: önerinin kullanıcı için kabul
+  edilebilir olup olmadığı (ör. günlük sınırı 8 saate çıkarmak da çözer) ölçülmedi. Açıklamalar
+  raporda doğrulanmış gibi sunulmamalı.
 - **Ölçek.** İki bölüm de küçük (40 ve 50 ders saati) ve kurgusal; gerçek bir fakültenin yüzlerce
   dersi denenmedi. Süreler tek bir makinede ölçüldü.
 - **Koşul şeması sınırlı.** 7 tip; öğle arası, hocanın günlük yükü, seçmeli derslerin çakışmaması gibi
@@ -440,14 +532,16 @@ hem isteklere uygun; çözüm yoksa çelişki kesin olarak bulunuyor. Aynı mode
 geçerli program veremedi. Bu üstünlük ikinci bir bölümde ve dört modelde de sürdü; ama isteklerin doğru
 uygulanması, modele ve bölüme göre çok değişen yorumlama doğruluğuna bağlı kaldı (0,25–0,97). Bu
 istemlerle en iyi sonucu gemma4:12b verdi; sıralama model boyutuyla açıklanamıyor (ikinci bölümde 4b,
-9b'yi geçti).
+9b'yi geçti). Aynı ilke uzlaşma önerilerinde de işe yaradı: LLM'in önerileri çözücüyle sınanınca
+çelişkiyi gidermeyenler ayıklandı.
 
 Gelecek çalışmalar:
 
 - Gerçek bölüm verisi ve kullanıcılarla (bölüm sekreteri, hocalar) deneme
 - Yeni koşul tipleri: öğle arası, hocanın günlük yükü, ders sırası, seçmeli ders grupları
-- Uzlaştırıcının açıklamalarını insan değerlendirmesiyle ölçmek; önerileri çözücüyle sınamak
-  (öneri uygulanınca çözüm çıkıyor mu?)
+- Uzlaştırıcının açıklamalarını ve çözen önerilerin kabul edilebilirliğini insan değerlendirmesiyle
+  ölçmek; en küçük gevşetmeyi çözücüye aratmak (ör. günlük sınır en az kaç saat artmalı) ve LLM'e
+  yalnızca anlatmayı bırakmak
 - Daha güçlü kıyaslar: geri beslemeli sadece LLM, LLM'in CP-SAT modeli yazması
 - Ad → kimlik eşlemesini LLM'e bırakmamak (kodla eşlemek ya da doğrulayıcının geri bildiriminde en yakın
   kimliği önermek); Faz 4'teki kimlik kırpmasına karşı. Her model için ayrı istem ayarı ve düşünmenin
@@ -460,9 +554,11 @@ Gelecek çalışmalar:
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 141 test
+pytest                                                                     # 173 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
+python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven        # güven aralıkları (§5.7)
+python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma     # uzlaşma önerileri (§5.8)
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10  # program kalitesi
 python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4             # anlamsal ölçüt
 python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4    # atılan koşullar (Faz 4)
@@ -471,8 +567,15 @@ python -m planlayici.demo --senaryo S4 --altin --ac                        # dem
 python -m planlayici.degerlendirme.yeniden_puanla --etiket faz3,faz4       # etiket düzelirse
 ```
 
-Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe `sonuclar_yedek_2026-12-07.zip` olarak iletildi.
-Zip repo kökünde açılınca yukarıdaki komutlar bu taslaktaki tabloları verir. Kurulum ve bütün komutlar:
+Sonuç JSON'ları (`sonuclar/`) repoya girmiyor; ekibe zip olarak iletiliyor (`sonuclar_yedek_2026-12-08.zip`:
+Faz 3, Faz 4 ve uzlaşma ölçümü). Zip repo kökünde açılınca yukarıdaki komutlar bu taslaktaki tabloları
+verir. Uzlaşma ölçümünü yeniden koşmak (Ollama gerekir, model başına):
+
+```bash
+python -m planlayici.degerlendirme.uzlasma --set test --tekrar 3 --etiket uzlasma-v1 --model gemma4:12b
+```
+
+Kurulum ve bütün komutlar:
 [EKIP_REHBERI.md](EKIP_REHBERI.md); panelin kullanımı: [PANEL.md](PANEL.md).
 
 ### B. Kaynakça
@@ -560,7 +663,8 @@ Projede yapay zekâ iki ayrı rolde kullanıldı:
      altyapısı (çelişki ölçütü, hata türü analizi, tekrarlı ölçüm, rapor komutları), geliştirme seti ve
      istem ayarı (Faz 2), Faz 3 ve Faz 4'ün protokolleri, ölçümleri ve sonuç belgeleri, ikinci bölümün
      verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, etkileşimli panel, yeniden
-     puanlama komutu, etiket kontrol formu, bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
+     puanlama komutu, etiket kontrol formu, uzlaşma önerilerinin çözücü denetimi ve ölçümü, güven
+     aralıkları, bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
      ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
    - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti ve APA 7'ye çevirdi (Ek B).
    - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil
