@@ -11,8 +11,9 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
 
 ## 1. Neredeyiz?
 
-> **Durum (8 Aralık 2026):** Faz 1–4 bitti; rapor ve sunum taslağı hazır (PR #2–#10). Teslime kadar
-> kalan işler, kimin ne yapacağı ve her şeyin nasıl kurulup çalıştırılacağı:
+> **Durum (9 Aralık 2026):** Faz 1–4 bitti; rapor ve sunum taslağı hazır. Etkileşimli panel, uzlaşma
+> önerilerinin çözücüyle denetimi ve tek komutla kurulum da eklendi (PR #2–#14). Teslime kadar kalan
+> işler, kimin ne yapacağı ve her şeyin nasıl kurulup çalıştırılacağı:
 > [EKIP_REHBERI.md](EKIP_REHBERI.md).
 
 **Bitenler** (main, 6 Aralık 2026):
@@ -29,7 +30,7 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
       beklenen sonucu veriyor. Çözücünün bulduğu çelişki kümeleri 4 çelişkili senaryonun
       hepsinde etiketle aynı.
 
-**Sonra yapılanlar** (6–8 Aralık 2026):
+**Sonra yapılanlar** (6–9 Aralık 2026):
 
 - [x] Gerçek LLM bağlantısı ve ilk ölçüm (PR #2)
 - [x] İstem iyileştirme döngüsü ve model seçimi: geliştirme seti, qwen3.5:9b (PR #3)
@@ -38,6 +39,11 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
 - [x] İkinci bölüm verisi ve dört modelin kıyası (PR #5, [GENELLEME.md](GENELLEME.md)); program
       kalitesi (PR #6); anlamsal eşleşme metriği (PR #7)
 - [x] Demo (PR #8); rapor ve sunum taslağı (PR #9, #10)
+- [x] Etkileşimli panel (PR #12, [PANEL.md](PANEL.md)); uzlaşma önerilerinin çözücüyle denetimi ve
+      ölçümü, güven aralıkları (PR #13, [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md),
+      [BELIRSIZLIK.md](BELIRSIZLIK.md))
+- [x] Tek komutla kurulum (Windows, macOS, Linux), kurulum denetimi, Ollama'sız demo için kayıttan
+      oynatma, GitHub'da otomatik testler (PR #14, [KURULUM.md](KURULUM.md))
 
 **Kalanlar:** etiket kontrolü, raporun ve sunumun son hâli, demo provası. Ayrıntı ve görev dağılımı:
 [EKIP_REHBERI.md](EKIP_REHBERI.md).
@@ -45,6 +51,9 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
 ---
 
 ## 2. Kurulacaklar
+
+> Kurulum artık tek komutla yapılıyor: Windows'ta `kurulum.cmd`, macOS / Linux'ta `./kurulum.sh`.
+> Ayrıntı: [KURULUM.md](KURULUM.md). Bu bölüm başlangıçtaki plan.
 
 ### 2.1 Uygulamalar
 
@@ -289,7 +298,8 @@ denetleyici ve test seti şemaya bağlı. Branch ve PR düzeni için [KATKI.md](
 
 ## 8. Kilometre taşları
 
-- [ ] **M1:** Herkeste kurulum tamam, testler yeşil ([EKIP_REHBERI.md](EKIP_REHBERI.md), bölüm 2)
+- [ ] **M1:** Herkeste kurulum tamam, testler yeşil (tek komut: `kurulum.cmd` ya da `./kurulum.sh`;
+      [EKIP_REHBERI.md](EKIP_REHBERI.md), bölüm 2)
 - [x] **M2:** Gerçek LLM ile ilk yorumlama ölçümü (başlangıç skoru): 6 Aralık, PR #2
 - [x] **M3:** Model ve istemler donduruldu (`deney-v1` etiketi): 7 Aralık. Etiket Faz 3 protokolünün
       commit'ini (2f0e60b) gösteriyor; Faz 4'ünki `deney-v1-faz4` (f9329de)
