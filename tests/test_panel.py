@@ -173,12 +173,29 @@ def test_planla_isi_celiskide_llm_uzlastirici(monkeypatch):
     yalniz_pzt = _kosul(tip="zaman_yasak", hedef_turu="hoca", hedef_id="H1",
                         gunler=["Salı", "Çarşamba", "Perşembe", "Cuma"], saatler=None)
     max3 = _kosul(tip="gunluk_max_saat", hedef_turu="hoca", hedef_id="H1", max_saat=3)
+    oneriler = [
+        {"metin": "Salıyı açın.", "kosul_no": 1, "eylem": "degistir",
+         "yeni_kosul": {**yalniz_pzt, "gunler": ["Çarşamba", "Perşembe", "Cuma"]}},
+        {"metin": "Sınırı kaldırın.", "kosul_no": 2, "eylem": "kapat", "yeni_kosul": None},
+    ]
     cevaplar = [json.dumps({"kosullar": [yalniz_pzt]}), json.dumps({"kosullar": [max3]}),
-                json.dumps({"aciklama": "7 saat tek güne sığmıyor.", "oneriler": ["Salıyı açın."]})]
+                json.dumps({"aciklama": "7 saat tek güne sığmıyor.", "oneriler": oneriler})]
     monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock(cevaplar))
-    s = islemler.planla_isi(islemler.Is("planla"), 1, ["i1", "i2"], "m", llm_kontrol=False, kalite=False)
+    is_ = islemler.Is("planla")
+    s = islemler.planla_isi(is_, 1, ["i1", "i2"], "m", llm_kontrol=False, kalite=False)
     assert s["cozum"]["durum"] == "cozumsuz" and s["cozum"]["celisen_kosullar"] == [0, 1]
-    assert s["uzlasma"] == {"aciklama": "7 saat tek güne sığmıyor.", "oneriler": ["Salıyı açın."], "kaynak": "llm"}
+    u = s["uzlasma"]
+    assert (u["aciklama"], u["oneriler"], u["kaynak"]) == ("7 saat tek güne sığmıyor.", ["Salıyı açın.", "Sınırı kaldırın."], "llm")
+    # Çözücü iki öneriyi de denedi: salıyı açmak yetmiyor (2 gün x 3 saat < 7), sınırı kaldırmak yetiyor
+    assert [(d["eylem"], d["kosul"], d["durum"]) for d in u["degisiklikler"]] == [
+        ("degistir", 0, "cozmuyor"), ("kapat", 1, "cozuyor")]
+    yeni = u["degisiklikler"][0]["yeni_kosul"]
+    assert yeni["kosul"]["gunler"] == ["Çarşamba", "Perşembe", "Cuma"] and "Ahmet" in yeni["aciklama"]
+    adim = [a for a in is_.sozluk()["adimlar"] if a["ad"] == "Öneri denetimi"][0]
+    assert adim["ayrinti"] == "2 öneriden 1 tanesi programı kuruyor" and adim["durum"] == "bitti"
+    # Demo sayfası da çözücünün sonucunu gösterir
+    sayfa = islemler.sayfa_html({"bolum": 1, "kosullar": [yalniz_pzt, max3], "kalite": False, "uzlasma": u})
+    assert "✗ çözmüyor" in sayfa and "✓ çözüyor" in sayfa and "2 öneriden 1 tanesi" in sayfa
 
 
 def test_is_yoneticisi_hata_ve_mesgul():

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from planlayici.alan import GUNLER, Bolum, Program
-from planlayici.cozucu import CozumSonucu, coz
+from planlayici.cozucu import CozumSonucu, coz, zorunlular_saglanabilir_mi
 from planlayici.kosullar import (
     AyniGunOlmasin,
     BosGun,
@@ -155,6 +155,41 @@ def test_celiski_tercih_olunca_cozulur(bolum):
     temel_kurallari_kontrol(bolum, s.program)
     assert s.saglanmayan_tercihler == [1]
     assert s.ceza == 7
+
+
+def test_zorunlu_ipucu_ayni_tercih_cezasi(bolum):
+    # Panelin yolu (zorunlu_ipucu) deneylerin varsayılan yoluyla aynı en iyi tercih cezasını bulur
+    a = coz(bolum, cakisan_kosullar(ikinci_zorunlu=False), zaman_siniri_sn=20)
+    b = coz(bolum, cakisan_kosullar(ikinci_zorunlu=False), zaman_siniri_sn=20, kalite=True, zorunlu_ipucu=True)
+    assert b.durum == "cozuldu"
+    temel_kurallari_kontrol(bolum, b.program)
+    assert (b.saglanmayan_tercihler, b.ceza) == (a.saglanmayan_tercihler, a.ceza) == ([1], 7)
+
+
+def test_zorunlu_ipucu_imkansiz_tercihte_program_doner(bolum):
+    # 2. sınıfın haftalık saati günde 2 saate sığmaz. Bu koşul tercih olunca varsayılan tek iş
+    # parçacıklı arama 30 sn'yi dolduruyordu (zaman_asimi); ipucuyla tercih baştan sağlanamaz sayılır.
+    kosullar = [
+        GunlukMaxSaat(hedef_turu="grup", hedef_id="G2", max_saat=2, zorunlu=False, agirlik=5),
+        ZamanYasak(hedef_turu="hoca", hedef_id="H1", gunler=["Cuma"]),
+    ]
+    assert coz(bolum, [kosullar[0].model_copy(update={"zorunlu": True})], zaman_siniri_sn=20).durum == "cozumsuz"
+    s = coz(bolum, kosullar, zaman_siniri_sn=20, kalite=True, zorunlu_ipucu=True)
+    assert s.durum == "cozuldu" and s.saglanmayan_tercihler == [0] and s.ceza == 5
+    temel_kurallari_kontrol(bolum, s.program)
+
+
+def test_zorunlu_ipucu_zorunlular_cozumsuz(bolum):
+    # Zorunlular kendi aralarında çelişiyorsa tercih eklemek bir şey değiştirmez: aynı çelişen küme
+    kosullar = cakisan_kosullar() + [ZamanYasak(hedef_turu="hoca", hedef_id="H4", gunler=["Cuma"], zorunlu=False)]
+    s = coz(bolum, kosullar, zaman_siniri_sn=20, zorunlu_ipucu=True)
+    assert s.durum == "cozumsuz" and s.celisen_kosullar == [0, 1]
+
+
+def test_zorunlular_saglanabilir_mi(bolum):
+    assert zorunlular_saglanabilir_mi(bolum, cakisan_kosullar()) is False
+    assert zorunlular_saglanabilir_mi(bolum, cakisan_kosullar(ikinci_zorunlu=False)) is True
+    assert zorunlular_saglanabilir_mi(bolum, []) is True
 
 
 def test_temel_kurallar_cozumsuz(bolum):

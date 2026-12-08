@@ -229,7 +229,16 @@ def yedek_uzlasma(bolum: Bolum, kosullar: list[Kosul], cozum: CozumSonucu) -> di
 
     celisenler = _metinli([kosullar[i] for i in cozum.celisen_kosullar], bolum)
     u = Uzlastirici._yedek(celisenler, cozum.temel_kurallar_cozumsuz)
-    return {"aciklama": u.aciklama, "oneriler": u.oneriler, "kaynak": "kural"}
+    return {"aciklama": u.aciklama, "oneriler": u.oneriler, "kaynak": "kural", "degisiklikler": []}
+
+
+def degisiklik_sozlugu(d, kosullar: list[Kosul], bolum: Bolum) -> dict:
+    """Bir uzlaşma önerisi arayüz için: yeni koşul okunur açıklamasıyla, kaynak metni korunarak."""
+    s = d.sozluk()
+    if d.yeni_kosul is not None and d.kosul is not None:
+        yeni = d.yeni_kosul.model_copy(update={"kaynak_metin": kosullar[d.kosul].kaynak_metin})
+        s["yeni_kosul"] = kosul_sozlugu(yeni, bolum)
+    return s
 
 
 def coz_yukle(bolum_no: int, kosul_listesi, kalite: bool = True, zaman_siniri_sn: float = 30.0) -> dict:
@@ -237,7 +246,7 @@ def coz_yukle(bolum_no: int, kosul_listesi, kalite: bool = True, zaman_siniri_sn
     bolum = bolum_yukle(bolum_no)
     kosullar = kosullari_oku(kosul_listesi)
     _referanslari_denetle(kosullar, bolum)
-    cozum = coz(bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite)
+    cozum = coz(bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, zorunlu_ipucu=True)
     sonuc = {
         "cozum": cozum_sozlugu(bolum, kosullar, cozum),
         "kosullar": [kosul_sozlugu(k, bolum) for k in kosullar],
@@ -536,6 +545,7 @@ def _kiyas_ozeti(k: dict) -> str:
 
 def _uzlastir(is_: Is, istemci, bolum: Bolum, kosullar: list[Kosul], cozum: CozumSonucu) -> dict:
     from planlayici.ajanlar.uzlastirici import Uzlastirici
+    from planlayici.oneri_denetimi import denetim_ozeti, onerileri_denetle
 
     adim = is_.adim("Uzlaştırıcı", "LLM çelişkiyi açıklıyor ve uzlaşma öneriyor")
     metinli = _metinli(kosullar, bolum)
@@ -549,7 +559,19 @@ def _uzlastir(is_: Is, istemci, bolum: Bolum, kosullar: list[Kosul], cozum: Cozu
         f"{len(u.oneriler)} öneri" + (" (LLM cevap vermedi; kural tabanlı yedek)" if kaynak == "kural" else ""),
         "bitti" if kaynak == "llm" else "uyari",
     )
-    return {"aciklama": u.aciklama, "oneriler": u.oneriler, "kaynak": kaynak}
+    sonuc = {"aciklama": u.aciklama, "oneriler": u.oneriler, "kaynak": kaynak, "degisiklikler": []}
+    if not u.degisiklikler:
+        return sonuc
+    denetim = is_.adim("Öneri denetimi", "Çözücü her öneriyi koşullara uygulayıp yeniden deniyor")
+    onerileri_denetle(bolum, kosullar, u.degisiklikler)
+    ozet = denetim_ozeti(u.degisiklikler)
+    is_.bitir(
+        denetim,
+        f"{ozet['toplam']} öneriden {ozet['cozuyor']} tanesi programı kuruyor",
+        "bitti" if ozet["cozuyor"] else "uyari",
+    )
+    sonuc["degisiklikler"] = [degisiklik_sozlugu(d, kosullar, bolum) for d in u.degisiklikler]
+    return sonuc
 
 
 def planla_isi(
@@ -611,7 +633,7 @@ def planla_isi(
     coz_adimi = is_.adim(
         "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else "")
     )
-    cozum = coz(bolum, kosullar, kalite=kalite)
+    cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True)
     is_.bitir(coz_adimi, _cozum_ozeti(cozum), "bitti" if cozum.durum == "cozuldu" else "uyari")
 
     sonuc = {
@@ -644,7 +666,7 @@ def uzlas_isi(is_: Is, bolum_no: int, kosul_listesi, model: str | None) -> dict:
     kosullar = kosullari_oku(kosul_listesi)
     _referanslari_denetle(kosullar, bolum)
     adim = is_.adim("Çözücü", "Çelişen koşullar bulunuyor")
-    cozum = coz(bolum, kosullar)
+    cozum = coz(bolum, kosullar, zorunlu_ipucu=True)
     is_.bitir(adim, _cozum_ozeti(cozum))
     if cozum.durum != "cozumsuz":
         return {"uzlasma": None, "celisen_kosullar": [], "not": "Bu koşullarla çözüm var; açıklanacak çelişki yok."}
@@ -671,18 +693,26 @@ def isit_isi(is_: Is, model: str | None) -> dict:
 
 def sayfa_html(veri: dict) -> str:
     """Paneldeki durumu `python -m planlayici.demo`'nunkiyle aynı tek sayfalık HTML'e döker."""
-    from planlayici.ajanlar.uzlastirici import UzlasmaOnerisi
+    from planlayici.ajanlar.uzlastirici import OneriDegisikligi, UzlasmaOnerisi
     from planlayici.demo import sayfa
     from planlayici.sadece_llm.uretici import SadeceLLMSonucu
 
     bolum = bolum_yukle(int(veri.get("bolum", 1)))
     kosullar = kosullari_oku(veri.get("kosullar") or [])
     _referanslari_denetle(kosullar, bolum)
-    cozum = coz(bolum, kosullar, kalite=bool(veri.get("kalite", True)))
+    cozum = coz(bolum, kosullar, kalite=bool(veri.get("kalite", True)), zorunlu_ipucu=True)
     uzlasma, uzlasma_notu = None, ""
     if cozum.durum == "cozumsuz":
         u = veri.get("uzlasma") or yedek_uzlasma(bolum, kosullar, cozum)
-        uzlasma = UzlasmaOnerisi(str(u.get("aciklama", "")), [str(o) for o in u.get("oneriler", [])])
+        # Sayfa yalnızca önerinin metnini ve çözücünün denemesinin sonucunu gösterir
+        degisiklikler = [
+            OneriDegisikligi(str(d.get("metin", "")), str(d.get("eylem", "")), durum=str(d.get("durum", "")),
+                             neden=str(d.get("neden", "")))
+            for d in u.get("degisiklikler") or [] if isinstance(d, dict)
+        ]
+        uzlasma = UzlasmaOnerisi(
+            str(u.get("aciklama", "")), [str(o) for o in u.get("oneriler", [])], degisiklikler
+        )
         if u.get("kaynak") != "llm":
             uzlasma_notu = "LLM'siz: uzlaştırıcının kural tabanlı yedek açıklaması."
     kiyas = None

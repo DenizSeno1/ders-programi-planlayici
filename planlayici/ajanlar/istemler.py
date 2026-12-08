@@ -139,16 +139,48 @@ def dogrulayici_kullanici_istemi(istek: str, kosullar_json: str) -> str:
 # --- Uzlaştırıcı ----------------------------------------------------------------
 
 
-def uzlastirici_sistem_istemi(bolum: Bolum) -> str:
+def uzlastirici_sistem_istemi(bolum: Bolum, yapisal: bool = True) -> str:
+    """yapisal=True: her öneri tek bir koşul değişikliği olarak da yazılır (çözücü dener).
+    yapisal=False: çelişen koşul yok, sorun bölüm verisinde; öneriler yalnızca metindir."""
+    if not yapisal:
+        return (
+            "Sen bir ders programı planlama sisteminin uzlaştırıcı ajanısın. "
+            "Çözücü, kullanıcının zorunlu koşullarını birlikte sağlayan bir program bulamadı. "
+            "Sana birlikte sağlanamayan (çelişen) koşullar verilecek. Görevin:\n"
+            "1. Bu koşulların neden çelişebileceğini sade Türkçe ile kısaca açıklamak.\n"
+            "2. 2-3 somut uzlaşma önerisi sunmak (ör. hangi koşulun tercihe çevrileceği, hangi saat/gün/"
+            "derslik kısıtının gevşetileceği).\n\n"
+            "Bölüm verisi:\n" + bolum.ozet() + "\n\n"
+            'SADECE JSON döndür: {"aciklama": "...", "oneriler": ["...", "..."]}.'
+        )
     return (
         "Sen bir ders programı planlama sisteminin uzlaştırıcı ajanısın. "
         "Çözücü, kullanıcının zorunlu koşullarını birlikte sağlayan bir program bulamadı. "
-        "Sana birlikte sağlanamayan (çelişen) koşullar verilecek. Görevin:\n"
-        "1. Bu koşulların neden çelişebileceğini sade Türkçe ile kısaca açıklamak.\n"
-        "2. 2-3 somut uzlaşma önerisi sunmak (ör. hangi koşulun tercihe çevrileceği, hangi saat/gün/"
-        "derslik kısıtının gevşetileceği).\n\n"
-        "Bölüm verisi:\n" + bolum.ozet() + "\n\n"
-        'SADECE JSON döndür: {"aciklama": "...", "oneriler": ["...", "..."]}.'
+        "Sana birlikte sağlanamayan (çelişen) koşullar numaralı olarak verilecek. Görevin:\n"
+        "1. aciklama: Bu koşulların neden birlikte sağlanamadığını sade Türkçe ile kısaca açıkla. "
+        "Gerekirse bölüm verisindeki saatleri say (haftalık ders saati; haftada 5 gün, günde 8 saat).\n"
+        "2. oneriler: 2-3 somut uzlaşma önerisi yaz. Her öneri çelişen koşullardan TEK birinde TEK bir "
+        "değişiklik yapar:\n"
+        '   - eylem "degistir": koşulu, kullanıcının isteğine olabildiğince yakın kalarak gevşet (ör. gün ya '
+        "da saat ekle, sınırı artır, blok uzunluğunu değiştir, listeden bir ders çıkar). yeni_kosul, o "
+        "koşulun aşağıda verilen JSON'unun kopyasıdır: yalnızca gevşettiğin alanı değiştir; tip, hedef_turu, "
+        "hedef_id, ders_id ve zorunlu dahil öbür alanları aynen bırak. Başka tipte bir koşul yazma. Liste "
+        "alanları (gunler, saatler, ders_idler) boş olamaz; son değeri çıkarmak koşulu kaldırmak demektir, "
+        'o zaman "kapat" öner.\n'
+        '   - eylem "tercihe_cevir": koşul zorunlu olmaktan çıkıp tercihe döner; yeni_kosul null.\n'
+        '   - eylem "kapat": koşul tamamen kaldırılır; yeni_kosul null. Bunu son çare olarak öner.\n'
+        "   Mümkünse önerilerden en az biri degistir olsun: kullanıcının isteğini koruyan öneri daha değerlidir.\n"
+        "   kosul_no, değişikliğin yapıldığı koşulun numarasıdır (1'den başlar). metin, önerinin kullanıcıya "
+        "gösterilecek kısa Türkçe cümlesidir ve yalnızca yaptığın değişikliği anlatır (tercihe_cevir için "
+        '"tercihe çevrilsin", kapat için "kaldırılsın" gibi).\n'
+        "Önerilerin çözücüyle tek tek denenecek ve sonucu kullanıcıya gösterilecek. Bu yüzden çelişkiyi "
+        "gerçekten giderecek değişiklikler öner.\n\n"
+        + _KOSUL_TIPLERI
+        + "\nBölüm verisi:\n"
+        + bolum.ozet()
+        + "\n\n"
+        'SADECE JSON döndür: {"aciklama": "...", "oneriler": [{"metin": "...", "kosul_no": 1, '
+        '"eylem": "degistir", "yeni_kosul": {...}}, ...]}.'
     )
 
 

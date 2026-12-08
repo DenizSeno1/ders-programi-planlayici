@@ -48,8 +48,12 @@ def test_celiskide_uzlasma_onerisi(bolum):
         tip="gunluk_max_saat", hedef_turu="hoca", hedef_id="H1", max_saat=3,
         kaynak_metin="Ahmet Hoca günde en fazla 3 saat ders verebilir",
     )
-    uzlasma = json.dumps({"aciklama": "Ahmet Hoca'nın 7 saati tek güne 3 saatle sığmıyor.",
-                          "oneriler": ["Salı gününü de açın."]})
+    sali_acik = {**yalniz_pzt, "gunler": ["Çarşamba", "Perşembe", "Cuma"]}
+    uzlasma = json.dumps({"aciklama": "Ahmet Hoca'nın 7 saati tek güne 3 saatle sığmıyor.", "oneriler": [
+        {"metin": "Salı gününü de açın.", "kosul_no": 1, "eylem": "degistir", "yeni_kosul": sali_acik},
+        {"metin": "Günde 7 saate izin verin.", "kosul_no": 2, "eylem": "degistir",
+         "yeni_kosul": {**max3, "max_saat": 7}},
+    ]})
     istemci = MockIstemci([
         json.dumps({"kosullar": [yalniz_pzt]}),
         json.dumps({"kosullar": [max3]}),
@@ -58,7 +62,14 @@ def test_celiskide_uzlasma_onerisi(bolum):
     sonuc = planla(["istek 1", "istek 2"], bolum, istemci, llm_kontrol=False)
     assert sonuc.durum == "cozumsuz"
     assert sonuc.cozum.celisen_kosullar == [0, 1]
-    assert sonuc.uzlasma is not None and sonuc.uzlasma.oneriler == ["Salı gününü de açın."]
+    assert sonuc.uzlasma is not None
+    assert sonuc.uzlasma.oneriler == ["Salı gününü de açın.", "Günde 7 saate izin verin."]
+    # Çözücü önerileri denedi: salıyı açmak yetmiyor (2 gün x 3 saat = 6 < 7), sınırı kaldırmak yetiyor
+    assert [d.durum for d in sonuc.uzlasma.degisiklikler] == ["cozmuyor", "cozuyor"]
+    denetimsiz = planla(["istek 1", "istek 2"], bolum, MockIstemci([
+        json.dumps({"kosullar": [yalniz_pzt]}), json.dumps({"kosullar": [max3]}), uzlasma,
+    ]), llm_kontrol=False, oneri_denetimi=False)
+    assert [d.durum for d in denetimsiz.uzlasma.degisiklikler] == ["denenmedi", "denenmedi"]
 
 
 def test_gecersiz_referans_cozucuye_gitmez(bolum):

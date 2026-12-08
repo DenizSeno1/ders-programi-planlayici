@@ -121,7 +121,26 @@ th { background: #f6f8fa; }
 .evet { color: #1a7f37; font-weight: 700; } .hayir { color: #cf222e; font-weight: 700; }
 .celisen { background: #ffebe9; }
 code { font-size: .85em; }
+.rozet { display: inline-block; border-radius: 999px; padding: 0 .45rem; font-size: .8rem; font-weight: 600;
+         background: #eaeef2; margin-right: .3rem; }
+.rozet.cozuyor { background: #dafbe1; color: #116329; } .rozet.cozmuyor { background: #ffebe9; color: #a40e26; }
 """
+
+# Uzlaşma önerisinin çözücüyle denenmesinin sonucu (planlayici/oneri_denetimi.py)
+_ONERI_ROZETI = {
+    "cozuyor": "✓ çözüyor",
+    "cozmuyor": "✗ çözmüyor",
+    "belirsiz": "? karar verilemedi",
+    "gecersiz": "geçersiz öneri",
+    "denetlenemez": "denenemedi",
+    "denenmedi": "denenmedi",
+}
+
+
+def _oneri_maddesi(d) -> str:
+    rozet = _ONERI_ROZETI.get(d.durum, d.durum)
+    neden = f" <span class='alt'>{escape(d.neden)}</span>" if d.neden and d.durum != "cozuyor" else ""
+    return f"<li><span class='rozet {escape(d.durum)}'>{escape(rozet)}</span>{escape(d.metin)}{neden}</li>"
 
 
 def _renk(i: int, toplam: int) -> str:
@@ -246,11 +265,23 @@ def sayfa(
                 + ". Bu küme en küçüktür: herhangi biri kaldırılırsa kalanlar birlikte sağlanabilir.</p>"
             )
         if uzlasma is not None:
+            degisiklikler = getattr(uzlasma, "degisiklikler", None) or []
+            denendi = [d for d in degisiklikler if d.durum in ("cozuyor", "cozmuyor", "belirsiz")]
             parcalar += [
                 "<h2>Uzlaştırıcının açıklaması</h2>",
                 *([f"<p class='alt'>{escape(uzlasma_notu)}</p>"] if uzlasma_notu else []),
-                f"<p>{escape(uzlasma.aciklama)}</p><ul>",
-                *(f"<li>{escape(o)}</li>" for o in uzlasma.oneriler),
+                f"<p>{escape(uzlasma.aciklama)}</p>",
+                *(
+                    [f"<p class='alt'>Çözücü her öneriyi denedi: {len(degisiklikler)} öneriden "
+                     f"{sum(d.durum == 'cozuyor' for d in degisiklikler)} tanesi programı kuruyor.</p>"]
+                    if denendi else []
+                ),
+                "<ul>",
+                *(
+                    (_oneri_maddesi(d) for d in degisiklikler)
+                    if degisiklikler
+                    else (f"<li>{escape(o)}</li>" for o in uzlasma.oneriler)
+                ),
                 "</ul>",
             ]
 
@@ -330,7 +361,7 @@ def main(argv: list[str] | None = None) -> Path:
         else:
             kosullar = altin
             kip = f"LLM'siz: {args.senaryo} senaryosunun altın koşulları"
-        cozum = coz(bolum, kosullar, kalite=kalite)
+        cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True)
         if cozum.durum == "cozumsuz":
             from planlayici.ajanlar.uzlastirici import Uzlastirici
 
@@ -346,7 +377,10 @@ def main(argv: list[str] | None = None) -> Path:
         from planlayici.llm.istemci import istemci_olustur
 
         istemci = istemci_olustur()
-        sonuc = planla(istekler, bolum, istemci, llm_kontrol=not args.llm_kontrol_yok, kalite=kalite)
+        sonuc = planla(
+            istekler, bolum, istemci, llm_kontrol=not args.llm_kontrol_yok, kalite=kalite,
+            zorunlu_ipucu=True,
+        )
         kosullar, cozum, uzlasma, uyarilar = sonuc.kosullar, sonuc.cozum, sonuc.uzlasma, sonuc.uyarilar
         bilgi = istemci.bilgi()
         kip = f"LLM: {bilgi.get('model') or bilgi.get('saglayici')}"
