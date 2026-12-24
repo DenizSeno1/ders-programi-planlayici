@@ -100,6 +100,8 @@
           </div>
 
           <div class="form-alt">
+            <button class="dugme birincil" id="ekle-dugme" type="button" title="Ctrl+Enter" hidden>Yeni isteği programa ekle</button>
+            <p class="ikincil-metin kucuk" id="ekle-not" hidden>LLM yalnızca yeni isteği okur; program baştan kurulmaz, en az değişiklikle güncellenir.</p>
             <button class="dugme birincil" id="planla-dugme" type="button" title="Ctrl+Enter">LLM ile planla</button>
             <button class="dugme tehlike" id="durdur-dugme" type="button" hidden>Durdur</button>
             <div class="ikili">
@@ -162,7 +164,7 @@
                 <button class="dugme kucuk hayalet" id="sayfa-dugme" type="button" title="Bu durumu tek sayfalık HTML olarak indir (sunum yedeği)">Sayfayı indir</button>
               </div>
             </div>
-            <p class="ikincil-metin kucuk aciklama">Kutucukla kapatıp açın, türe tıklayıp zorunluyu tercihe çevirin; program yeniden kurulur. Üstüne gelince programdaki yeri görünür.</p>
+            <p class="ikincil-metin kucuk aciklama">Kutucukla kapatıp açın, türe tıklayıp zorunluyu tercihe çevirin; program en az değişiklikle güncellenir. Üstüne gelince programdaki yeri görünür.</p>
             <div class="tablo-kap"><table class="tablo kosul-tablosu" id="kosul-tablosu"></table></div>
             <div id="altin-notu"></div>
             <div id="kosul-formu" class="kosul-formu" hidden></div>
@@ -197,6 +199,7 @@
                 <button class="dugme kucuk hayalet" id="yazdir-dugme" type="button" title="Seçili görünümün haftalık tablolarını yazdır ya da PDF olarak kaydet">Yazdır</button>
               </div>
             </div>
+            <div class="degisim" id="degisim" hidden></div>
             <div class="varlik-secimi" id="varlik-secimi"></div>
             <div id="izgaralar"></div>
             <p class="ikincil-metin kucuk vurgu-notu" id="vurgu-notu"></p>
@@ -285,11 +288,14 @@
         <p class="ikincil-metin">Saat uzlaşımları: "sabah" 09–13, "öğleden sonra" 13–17. Hafta 5 gün × 8 saatlik dilim (09:00–17:00).</p>
         <h3>Çelişki</h3>
         <p>Çözüm yoksa çözücü, zorunlu koşulları birer birer çıkarıp yeniden çözerek <b>en küçük çelişki kümesini</b> bulur: kümedeki koşullardan herhangi biri kaldırılırsa ya da tercihe çevrilirse kalanlar birlikte sağlanabilir. Bunu LLM değil çözücü bulduğu için kesindir. Uzlaştırıcı ajan ise bu kümeyi Türkçe açıklar ve öneri yazar; açıklamaların doğruluğu ölçülmedi.</p>
+        <p>Çözücü, çelişen her koşul için yeten <b>en küçük gevşetmeyi</b> de arar: öbür koşullar aynen kalırken günlük sınır en az kaç saat artmalı, yasaktan en az hangi gün ya da saatler çıkmalı? Hangisinin kabul edilebilir olduğuna siz karar verirsiniz.</p>
+        <h3>Program değişince</h3>
+        <p>Bir program varken koşul ekler, kapatır ya da yeni istek yazarsanız program baştan kurulmaz. Çözücü önce hangi tercihlerin sağlanabildiğine bakar; bunlardan ödün vermeden <b>en az dersin saatini</b>, sonra en az dersin dersliğini değiştiren programı arar. Yer değiştiren dersler programda işaretlenir. "Baştan kur" düğmesi önceki programa bakmadan sıfırdan kurar.</p>
         <h3>Kıyas: sadece LLM</h3>
         <p>Aynı model programı tek başına yazdığında ders saatleri eksik ya da fazla çıkıyor, hoca ve derslik çakışıyor. Faz 3–4'te zincirin verdiği 205 programın hepsi geçerliydi; sadece LLM'in verdiği 141 programın hiçbiri değildi. Ayrıntı <b>Deney sonuçları</b> sekmesinde.</p>
         <h3>Gizlilik</h3>
         <p>Panel bu bilgisayarda çalışır ve internete bağlanmaz: çözücü yereldir, LLM'e yerel sunucu (Ollama) üzerinden gidilir. Kişiler ve bölümler kurgusaldır.</p>
-        <p class="ikincil-metin">Belgeler: repoda <code>docs/PANEL.md</code>, <code>docs/MIMARI.md</code>, <code>docs/KOSUL_SEMASI.md</code>, <code>docs/EKIP_REHBERI.md</code>.</p>
+        <p class="ikincil-metin">Belgeler: repoda <code>docs/PANEL.md</code>, <code>docs/MIMARI.md</code>, <code>docs/KOSUL_SEMASI.md</code>, <code>docs/YENIDEN_PLANLAMA.md</code>, <code>docs/EKIP_REHBERI.md</code>.</p>
       </div>
 
       <div class="kart" id="istem-kart">

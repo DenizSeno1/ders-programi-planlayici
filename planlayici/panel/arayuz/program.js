@@ -78,16 +78,99 @@ function programKarti() {
   secimIsaretle($("#duzen-secimi"), "duzen", D.duzen);
   secimIsaretle($("#gorunum-secimi"), "gorunum", D.gorunum);
   $("#varlik-secimi").hidden = D.duzen !== "tablo";
+  degisimKutusu();
+  const tasinan = tasinanYerler();
   const kap = $("#izgaralar");
   if (D.duzen === "pano") {
-    doldur(kap, programPanosu(atamalar, D.gorunum, (id) => { D.duzen = "tablo"; D.secili = id; programKarti(); }));
+    doldur(kap, programPanosu(atamalar, D.gorunum, (id) => { D.duzen = "tablo"; D.secili = id; programKarti(); }, null, tasinan));
   } else if (D.duzen === "liste") {
-    doldur(kap, programListesi(atamalar, D.gorunum));
+    doldur(kap, programListesi(atamalar, D.gorunum, tasinan));
   } else {
     varliklar();
-    doldur(kap, varlikListesi(D.gorunum).filter((v) => D.secili === "hepsi" || v.id === D.secili).map((v) => haftalikTablo(atamalar, D.gorunum, v)));
+    doldur(kap, varlikListesi(D.gorunum).filter((v) => D.secili === "hepsi" || v.id === D.secili).map((v) => haftalikTablo(atamalar, D.gorunum, v, tasinan)));
   }
   vurgula(D.vurguKosul);
+}
+
+// ------------------------------------------------------------------ önceki programa göre ne değişti?
+
+// {gun, saat, derslik_id} listesi → "Cuma 09:00–12:00, Salı 13:00–14:00"
+const saatMetni = (yerler) => [...new Set(bloklar(yerler.map((y) => ({ ...y, ders_id: "", derslik_id: "" }))).map((b) => `${b.gun} ${saatAraligi(b)}`))].join(", ");
+
+function derslikMetni(yerler, bilgi) {
+  return [...new Set(yerler.map((y) => bilgi.derslik.get(y.derslik_id) || y.derslik_id))].join(", ");
+}
+
+function degisimKutusu() {
+  const kutu = $("#degisim");
+  const d = D.degisim;
+  kutu.hidden = !d;
+  if (!d) return;
+  const n = d.dersler.length;
+  const [baslik, not] = degisimMetni(d);
+  const bilgi = dersBilgisi();
+  const liste = n ? el("ul", {}, d.dersler.map((x) => degisimSatiri(x, bilgi))) : null;
+  doldur(kutu,
+    el("div", { class: "degisim-ust" },
+      el("span", { class: "metin" }, el("b", {}, baslik), not),
+      el("button", {
+        type: "button", class: "dugme kucuk", disabled: D.mesgul || !D.oncekiProgram,
+        title: d.korundu ? "Önceki programa bakmadan sıfırdan kurar; derslerin çoğu yer değiştirebilir" : "Önceki programdan en az uzaklaşan programı getirir",
+        onclick: () => cozYeniden({ bastan: d.korundu, temel: D.oncekiProgram }),
+      }, d.korundu ? "Baştan kur" : "Öncekini koru")),
+    !d.korundu && n > 3 ? el("details", {}, el("summary", {}, "Yeri değişen dersler"), liste) : liste,
+    d.korundu && n ? el("p", { class: "ikincil-metin kucuk" }, el("i", { class: "tasindi-isareti", "aria-hidden": "true" }), "Programda köşesi işaretli dersler yer değiştirenler.") : null);
+}
+
+// Başlık ve varsa ardından gelen cümle. Çözücü önce saati değişen, sonra yalnızca dersliği değişen ders
+// sayısını azaltır; neyin kanıtlandığı buna göre yazılır (bir dersin saatini de değiştirmek, iki dersliği
+// değiştirmekten daha az derse dokunabilirdi).
+function degisimMetni(d) {
+  const n = d.dersler.length;
+  if (!d.korundu) {
+    return [n ? `Program baştan kuruldu: önceki programdaki ${d.toplam_ders} dersin ${n} tanesi yer değiştirdi.`
+      : "Program baştan kuruldu; öncekinin aynısı çıktı."];
+  }
+  if (!n) return ["Program aynı kaldı: önceki program bu koşulları da sağlıyor."];
+  const [saati, dersligi] = [d.saati_degisen_ders, d.dersligi_degisen_ders];
+  const ne = !dersligi ? `${n} ders yer değiştirdi, ${d.toplam_ders - n} ders yerinde kaldı.`
+    : !saati ? `hiçbir dersin saati değişmedi, ${dersligi} dersin dersliği değişti.`
+      : `${saati} dersin saati, ${dersligi} dersin yalnızca dersliği değişti; ${d.toplam_ders - n} ders yerinde kaldı.`;
+  if (!d.kanitli) return [`Program önceki korunarak güncellendi: ${ne}`, " Daha azı da olabilir; çözücü süre sınırında kanıtlayamadı."];
+  return [`Program en az değişiklikle güncellendi: ${ne}`, !dersligi ? " Daha az dersi değiştirerek olmuyor; çözücü bunu kanıtladı."
+    : !saati ? " Saatlere dokunmadan daha az dersliği değiştirerek olmuyor; çözücü bunu kanıtladı."
+      : " Daha az dersin saatini değiştirerek olmuyor; çözücü bunu kanıtladı."];
+}
+
+function degisimSatiri(x, bilgi) {
+  const d = bilgi.dersler.get(x.ders_id);
+  const [r0, r1] = [derslikMetni(x.eski, bilgi), derslikMetni(x.yeni, bilgi)];
+  const satir = el("li", {}, el("b", {}, x.ders_id), ` ${d.ad}: `,
+    x.tur === "derslik" ? `${r0} → ${r1} (${saatMetni(x.yeni)}, saati aynı)`
+      : `${saatMetni(x.eski)} → ${saatMetni(x.yeni)}${r0 === r1 ? "" : ` (${r0} → ${r1})`}`);
+  satir.addEventListener("mouseenter", () => vurgula({ kosul: { tip: "degisim" }, ilgili_dersler: [x.ders_id] }));
+  satir.addEventListener("mouseleave", () => vurgula(null));
+  return satir;
+}
+
+// Programda işaretlenecek yerler: ders → {yeni: geçtiği dilimler, eski: bıraktığı yer}. Baştan kurulan programda
+// derslerin çoğu yer değiştirir, işaretlemek bir şey söylemez.
+function tasinanYerler() {
+  const d = D.degisim;
+  if (!d || !d.korundu || !d.dersler.length) return null;
+  const bilgi = dersBilgisi();
+  return new Map(d.dersler.map((x) => [x.ders_id, {
+    yeni: new Set(x.yeni.map((y) => `${y.gun}|${y.saat}`)),
+    eski: `${saatMetni(x.eski)}, ${derslikMetni(x.eski, bilgi)}`,
+  }]));
+}
+
+// Blok (ya da tek saat) yer değiştirdiyse dersin önceki yeri, değiştirmediyse null
+function oncekiYeri(tasinan, blok) {
+  const t = tasinan && tasinan.get(blok.ders_id);
+  if (!t) return null;
+  for (let s = blok.saat; s < blok.saat + (blok.sure || 1); s++) if (t.yeni.has(`${blok.gun}|${s}`)) return t.eski;
+  return null;
 }
 
 function varliklar() {
@@ -104,7 +187,7 @@ function varliklar() {
 // ------------------------------------------------------------------ pano
 
 // Satır: sınıf, hoca ya da derslik. Sütun: haftanın bütün saatleri. Çakışan dersler alt alta şeritlere ayrılır.
-function programPanosu(atamalar, tur, secildi, secili = null) {
+function programPanosu(atamalar, tur, secildi, secili = null, tasinan = null) {
   const b = bolum();
   const bilgi = dersBilgisi();
   const saatler = b.gunler.flatMap((g) => b.saatler.map((s) => ({ g, s })));
@@ -121,7 +204,7 @@ function programPanosu(atamalar, tur, secildi, secili = null) {
       if (i < 0) i = serit.push(0) - 1;
       serit[i] = bas + k.sure - 1;
       for (let x = bas; x < bas + k.sure; x++) doluluk.set(x, (doluluk.get(x) || 0) + 1);
-      return panoKutusu(k, tur, bilgi, `grid-column:${bas} / span ${k.sure};grid-row:${i + 1}`);
+      return panoKutusu(k, tur, bilgi, `grid-column:${bas} / span ${k.sure};grid-row:${i + 1}`, oncekiYeri(tasinan, k));
     });
     const cakisan = [...doluluk.values()].some((x) => x > 1);
     const ad = tur === "hoca" ? kisaHoca(v.ad) : v.ad;
@@ -148,19 +231,20 @@ function kodParcalari(kod) {
   return kod.split(/(?<=\D)(?=\d)/).flatMap((p, i) => (i ? [el("wbr"), p] : [p]));
 }
 
-function panoKutusu(k, tur, bilgi, stil) {
+function panoKutusu(k, tur, bilgi, stil, onceki) {
   const d = bilgi.dersler.get(k.ders_id);
   const derslik = bilgi.derslik.get(k.derslik_id) || k.derslik_id;
   const grup = d ? bilgi.grup.get(d.grup_id) : "";
   const hoca = d ? bilgi.hoca.get(d.hoca_id) : "";
   const alt = tur === "grup" ? derslik : grup;
   const kutu = el("div", {
-    class: `ders${k.sure === 1 ? " dar" : ""}${d ? "" : " bilinmeyen"}`, style: `${stil};--h:${d ? d.renk : 0}`, dataset: { ders: k.ders_id }, tabindex: "0",
-    "aria-label": `${k.gun} ${saatAraligi(k)}: ${k.ders_id} ${d ? d.ad : ""}, ${hoca}, ${grup}, ${derslik}`,
+    class: `ders${k.sure === 1 ? " dar" : ""}${d ? "" : " bilinmeyen"}${onceki ? " tasindi" : ""}`,
+    style: `${stil};--h:${d ? d.renk : 0}`, dataset: { ders: k.ders_id }, tabindex: "0",
+    "aria-label": `${k.gun} ${saatAraligi(k)}: ${k.ders_id} ${d ? d.ad : ""}, ${hoca}, ${grup}, ${derslik}${onceki ? `; önceki yeri ${onceki}` : ""}`,
   }, el("b", {}, kodParcalari(k.ders_id)), k.sure > 1 ? el("span", {}, alt) : null);
   kutu.addEventListener("pointerenter", () => dersiVurgula(k.ders_id, kutu));
   kutu.addEventListener("pointerleave", () => dersiVurgula(null, kutu));
-  return ipucuBagla(kutu, `${k.ders_id} ${d ? d.ad : "(bölümde böyle bir ders yok)"}\n${k.gun} ${saatAraligi(k)}\n${derslik} · ${grup}\n${hoca}`);
+  return ipucuBagla(kutu, `${k.ders_id} ${d ? d.ad : "(bölümde böyle bir ders yok)"}\n${k.gun} ${saatAraligi(k)}\n${derslik} · ${grup}\n${hoca}${onceki ? `\nÖnceki yeri: ${onceki}` : ""}`);
 }
 
 // Panoda bir dersin üstüne gelince aynı dersin öteki saatleri de belirir
@@ -174,13 +258,13 @@ function dersiVurgula(ders, kutu) {
 
 // ------------------------------------------------------------------ haftalık tablo
 
-function haftalikTablo(atamalar, tur, v) {
+function haftalikTablo(atamalar, tur, v, tasinan = null) {
   return el("section", { class: "haftalik" },
     el("div", { class: "izgara-baslik" }, el("h3", {}, `${v.ad} (${v.id})`), el("span", { class: "ikincil-metin kucuk" }, v.alt)),
-    programIzgarasi(atamalar, tur, v.id));
+    programIzgarasi(atamalar, tur, v.id, tasinan));
 }
 
-function programIzgarasi(atamalar, tur, id) {
+function programIzgarasi(atamalar, tur, id, tasinan) {
   const b = bolum();
   const bilgi = dersBilgisi();
   const hucre = new Map();
@@ -224,14 +308,14 @@ function programIzgarasi(atamalar, tur, id) {
         class: liste.length > 1 ? "cakisma" : null,
         title: liste.length > 1 ? `Çakışma: aynı saatte ${liste.length} ders` : null,
         dataset: { gun: g, saatler: saatler.join(",") },
-      }, liste.map((a) => dersKutusu(a, tur, bilgi)));
+      }, liste.map((a) => dersKutusu(a, tur, bilgi, oncekiYeri(tasinan, { ...a, sure: saatler.length }))));
     })));
   return el("div", { class: "izgara-kap" }, el("table", { class: "izgara" },
     el("thead", {}, el("tr", {}, el("th", { class: "saat-b" }, el("span", { class: "gizli" }, "Saat")), b.gunler.map((g) => el("th", {}, g)))),
     el("tbody", {}, govde)));
 }
 
-function dersKutusu(a, tur, bilgi) {
+function dersKutusu(a, tur, bilgi, onceki) {
   const d = bilgi.dersler.get(a.ders_id);
   if (!d) {
     return el("div", { class: "ders bilinmeyen", dataset: { ders: a.ders_id }, title: "Bölümde böyle bir ders yok" },
@@ -243,21 +327,23 @@ function dersKutusu(a, tur, bilgi) {
   const alt = tur === "grup" ? `${derslik} · ${kisaHoca(hoca)}`
     : tur === "hoca" ? `${grup} · ${derslik}` : `${grup} · ${kisaHoca(hoca)}`;
   return el("div", {
-    class: "ders", style: `--h:${d.renk}`, dataset: { ders: d.id },
-    title: `${d.id} ${d.ad}\n${hoca}\n${grup} · ${derslik}`,
+    class: `ders${onceki ? " tasindi" : ""}`, style: `--h:${d.renk}`, dataset: { ders: d.id },
+    title: `${d.id} ${d.ad}\n${hoca}\n${grup} · ${derslik}${onceki ? `\nÖnceki yeri: ${onceki}` : ""}`,
   }, el("b", {}, `${d.id} ${d.ad}`), el("span", {}, alt));
 }
 
 // ------------------------------------------------------------------ liste
 
-function programListesi(atamalar, tur) {
+function programListesi(atamalar, tur, tasinan = null) {
   const bilgi = dersBilgisi();
   const hepsi = bloklar(atamalar);
   const satir = (k) => {
     const d = bilgi.dersler.get(k.ders_id) || {};
+    const onceki = oncekiYeri(tasinan, k);
     return el("tr", { class: "ders-satiri", dataset: { ders: k.ders_id } },
       el("td", {}, k.gun), el("td", { class: "sayi" }, saatAraligi(k)),
-      el("td", {}, el("span", { class: "renk-kare", style: `--h:${d.renk || 0}`, "aria-hidden": "true" }), `${k.ders_id} ${d.ad || ""}`),
+      el("td", {}, el("span", { class: "renk-kare", style: `--h:${d.renk || 0}`, "aria-hidden": "true" }), `${k.ders_id} ${d.ad || ""}`,
+        onceki ? [" ", el("span", { class: "rozet tercih", title: `Önceki yeri: ${onceki}` }, "yer değiştirdi")] : null),
       el("td", {}, bilgi.grup.get(d.grup_id) || ""), el("td", {}, bilgi.hoca.get(d.hoca_id) || ""),
       el("td", {}, bilgi.derslik.get(k.derslik_id) || k.derslik_id));
   };
@@ -282,6 +368,7 @@ function vurgula(k) {
   for (const d of $$("[data-ders]", kap)) d.classList.toggle("vurgu", ilgili.includes(d.dataset.ders));
   $("#vurgu-notu").textContent = !ilgili.length
     ? (D.duzen === "pano" ? "Kutunun üstüne gelince ayrıntısı, satır adına tıklayınca haftalık tablosu açılır." : "")
+    : k.kosul.tip === "degisim" ? `Çerçeveli olan ${ilgili[0]}, yeni yerinde.`
     : k.kosul.tip === "zaman_yasak" ? "Çerçeveliler bu koşulun dersleri; taralı saatler yalnızca onlara yasak."
       : k.kosul.tip === "zaman_zorunlu" ? "Çerçeveliler bu koşulun dersleri; yalnızca yeşil saatlerde olabilirler."
         : "Çerçeveliler bu koşulun dersleri.";
@@ -433,10 +520,10 @@ function kiyasSekmesi() {
 
 function kiyasTablosu(k) {
   const c = D.cozum;
-  const planlama = D.izler.find((i) => i.tur === "planla");
+  const okuma = okumalar(D.izler);
   const kiyasIzi = [...D.izler].reverse().find((i) => i.cagrilar.some((x) => x.ajan === "sadece_llm"));
   const kiyasCagrisi = kiyasIzi && kiyasIzi.cagrilar.find((x) => x.ajan === "sadece_llm");
-  const zincirCagrilari = planlama ? planlama.cagrilar.filter((x) => x.ajan !== "sadece_llm") : [];
+  const zincirCagrilari = okuma.flatMap((i) => i.cagrilar).filter((x) => x.ajan !== "sadece_llm");
   const zincirSuresi = topla(zincirCagrilari, cagriSuresi) + (c.sure_sn || 0);
   const iyi = (x) => el("span", { class: "saglandi" }, `✓ ${x}`);
   const kotu = (x) => el("span", { class: "saglanmadi" }, `✗ ${x}`);
@@ -449,7 +536,7 @@ function kiyasTablosu(k) {
     ["Yerleşen ders saati", c.atamalar ? `${c.atamalar.length} / ${k.gereken_saat}` : "–", k.atamalar ? `${k.atama_sayisi} / ${k.gereken_saat}` : "–"],
     ["Temel kural ihlali", c.atamalar ? String(c.temel_ihlaller.length) : "–", k.atamalar ? String(k.temel_ihlaller.length) : "–"],
     ["Sağlanan koşul", saglanan(c.kosul_sonuclari), saglanan(k.kosul_sonuclari)],
-    ["LLM çağrısı", planlama ? String(zincirCagrilari.length) : "0", kiyasCagrisi ? "1" : "–"],
+    ["LLM çağrısı", String(zincirCagrilari.length), kiyasCagrisi ? "1" : "–"],
     ["Süre", sn(zincirSuresi), kiyasCagrisi ? sn(cagriSuresi(kiyasCagrisi)) : "–"],
   ];
   return el("div", { class: "tablo-kap" }, el("table", { class: "tablo kiyas-tablosu" },

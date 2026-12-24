@@ -31,9 +31,13 @@ function gosterilenIzler() {
   return [...D.izler, ...(D.canli && D.canli.tur !== "isit" ? [D.canli] : [])];
 }
 
+// İstekleri LLM'e okutan işler: planlama ve sonradan istek ekleme
+const okumalar = (izler) => izler.filter((i) => i.tur === "planla" || i.tur === "ekle");
+
 function seritDugumleri() {
-  const izler = gosterilenIzler();
-  const planlama = izler.find((i) => i.tur === "planla");
+  // İstek eklenirken yalnızca o iş; bitince bütün okumaların toplamı gösterilir
+  const izler = D.canli && D.canli.tur === "ekle" ? [D.canli] : gosterilenIzler();
+  const planlama = okumalar(izler).pop();
   const suruyor = Boolean(planlama && planlama.durum === "calisiyor");
   const kesildi = Boolean(planlama) && !suruyor && planlama.durum !== "bitti";
   // Sırası gelmemiş adım; iş yarım kaldıysa artık çalışmayacak
@@ -51,14 +55,14 @@ function seritDugumleri() {
   // İstekler, ayrıştırıcı, doğrulayıcı
   if (planlama) {
     const g = planlama.girdi;
-    const n = g.istekler.length;
+    const n = topla(okumalar(izler), (i) => i.girdi.istekler.length);
     const biten = planlama.adimlar.filter((a) => a.tur === "istek" && ["bitti", "uyari"].includes(a.durum)).length;
     const yorum = adim("yorumlama");
     const yorumBitti = Boolean(yorum && ["bitti", "uyari"].includes(yorum.durum));
     const a = ajan("ayristirici");
     const v = ajan("dogrulayici");
     const ortak = (x) => (x.aktif ? "calisiyor" : yorumBitti ? "bitti" : kesildi ? planlama.durum : "suruyor");
-    d.push({ ad: "İstekler", durum: "bitti", alt: `${n} istek`, git: "ajan" });
+    d.push({ ad: "İstekler", durum: "bitti", alt: `${n}${suruyor && planlama.tur === "ekle" ? " yeni" : ""} istek`, git: "ajan" });
     d.push({
       ad: "Ayrıştırıcı", ajan: "ayristirici", durum: ortak(a), git: "ajan", sure: a.sure,
       alt: yorumBitti ? `${a.adet} çağrı` : kesildi ? `${n} istekten ${biten} tanesi bitti` : `${Math.min(biten + 1, n)}/${n}. istek`,
@@ -82,7 +86,7 @@ function seritDugumleri() {
     const yok = c.durum !== "cozuldu";
     d.push({
       ad: "Çözücü", ajan: "cozucu", durum: !D.cozumGuncel ? (D.cozHatasi ? "hata" : "calisiyor") : yok ? "uyari" : "bitti", git: "sonuc",
-      sure: c.sure_sn, alt: !yok ? "program buldu" : c.durum === "cozumsuz"
+      sure: D.cozumGuncel ? c.sure_sn : null, alt: !D.cozumGuncel ? (D.cozHatasi ? "çalışmadı" : "yeniden çözüyor") : !yok ? "program buldu" : c.durum === "cozumsuz"
         ? (c.temel_kurallar_cozumsuz ? "çözüm yok" : `çelişki: ${c.celisen_kosullar.map((j) => `#${D.gonderilen[j]}`).join(", ")}`)
         : "süre doldu",
     });
@@ -120,7 +124,7 @@ function seritDugumleri() {
       ad: "Sadece LLM", ajan: "sadece_llm", ayri: true, durum: D.kiyas.gecerli ? "bitti" : "uyari", git: "kiyas", sure: s.sure || null,
       alt: D.kiyas.atamalar ? (D.kiyas.gecerli ? "geçerli program" : `${D.kiyas.temel_ihlaller.length} kural ihlali`) : D.kiyas.cozum_yok_dedi ? "“çözüm yok” dedi" : "program vermedi",
     });
-  } else if (kiyas || (planlama && planlama.girdi.kiyas)) {
+  } else if (!D.eklenen && (kiyas || (planlama && planlama.girdi.kiyas))) {
     d.push({
       ad: "Sadece LLM", ajan: "sadece_llm", ayri: true, durum: kiyas ? kiyas.durum : bekler, sure: s.sure,
       alt: !kiyas ? bekleme : kiyas.durum === "calisiyor" ? "programı tek başına yazıyor" : "yarım kaldı",
@@ -140,10 +144,11 @@ const SERIT_IKONU = { bitti: "✓", uyari: "!", hata: "✕", atlandi: "–", dur
 
 function seridiCiz() {
   const canli = D.canli;
-  const suruyor = Boolean(canli && canli.tur === "planla");
+  const suruyor = Boolean(canli && okumalar([canli]).length);
   const izler = gosterilenIzler();
   const kayittan = suruyor ? kayittanMi() : izler.some((i) => i.kayittan);
-  $("#serit-baslik").textContent = suruyor || D.cozuluyor ? "Çalışıyor" : D.cozum ? "Bu sonuç nasıl oluştu?" : "Yarım kaldı";
+  $("#serit-baslik").textContent = suruyor && canli.tur === "ekle" ? "Yeni istek okunuyor"
+    : suruyor || D.cozuluyor ? "Çalışıyor" : D.cozum ? "Bu sonuç nasıl oluştu?" : "Yarım kaldı";
   $("#serit-not").textContent = suruyor ? `${sn(canli.gecen_sn)}${kayittan ? " · kayıttan" : ""}` : D.cozum ? nasilMetni() : "";
   $("#serit-not").title = !suruyor && kayittan ? "Model çağrılmadı: kaydedilmiş cevaplar kullanıldı. LLM adımlarının süresi kayıt yapılırken ölçüldü." : "";
   doldur($("#serit"), seritDugumleri().map((n) => {
@@ -184,7 +189,8 @@ function ajanKaydi() {
         + "“LLM ile planla” ile çalıştırınca burada her LLM çağrısı görünür: hangi ajan ne sordu, model ne cevap verdi, ne kadar sürdü.")));
     return;
   }
-  doldur(kap, izler.map(izKarti));
+  // Sonradan eklenen istekler öncekilerin ardından numaralanır (koşul tablosundaki "istek 4" gibi)
+  doldur(kap, izler.map((iz, i) => izKarti(iz, topla(okumalar(izler.slice(0, i)), (x) => x.girdi.istekler.length))));
   if (odak) { const d = $(`[data-cagri="${odak}"]`, kap); if (d) d.focus({ preventScroll: true }); }
 }
 
@@ -220,7 +226,7 @@ function eksenAdimlari(son) {
   return liste;
 }
 
-function izKarti(iz) {
+function izKarti(iz, ilkNo) {
   const satirlar = izSatirlari(iz);
   const son = Math.max(1, ...satirlar.filter((s) => s.tur !== "istek").map((s) => s.bas + s.sure));
   const eksen = eksenAdimlari(son);
@@ -239,7 +245,7 @@ function izKarti(iz) {
   const yuzde = (t) => `${(100 * t) / son}%`;
   return el("div", { class: "kart" },
     el("div", { class: "kart-ust" },
-      el("h2", { class: "kart-baslik" }, iz.tur === "planla" ? "Ajan kaydı" : IS_TURLERI[iz.tur].ad),
+      el("h2", { class: "kart-baslik" }, iz.tur === "planla" ? "Ajan kaydı" : iz.tur === "ekle" ? "Sonradan eklenen istek" : IS_TURLERI[iz.tur].ad),
       el("span", { class: "ikincil-metin kucuk" }, ozet)),
     el("p", { class: "ikincil-metin kucuk aciklama" },
       "Her satır bir adım; çubuk ne zaman başlayıp ne kadar sürdüğünü gösterir. Bir LLM çağrısına tıklayınca modele gönderilen istem ve ham cevabı açılır."
@@ -250,17 +256,17 @@ function izKarti(iz) {
       el("div", { class: "cz-satir cz-eksen", "aria-hidden": "true" },
         el("span"), el("div", { class: "cz-iz" }, eksen.map((t) => el("span", { class: "cz-etiket", style: `left:${yuzde(t)}` }, `${sayi(t, t % 1 ? 1 : 0)} sn`))),
         el("span"), el("span"), el("span")),
-      satirlar.map((s) => (s.tur === "istek" ? istekBasligi(s) : cizelgeSatiri(iz, s, eksen, yuzde)))));
+      satirlar.map((s) => (s.tur === "istek" ? istekBasligi(s, ilkNo) : cizelgeSatiri(iz, s, eksen, yuzde)))));
 }
 
-function istekBasligi(s) {
+function istekBasligi(s, ilkNo) {
   const a = s.adim;
   const bilgi = a.durum === "calisiyor" ? el("span", { class: "rozet notr" }, "sürüyor")
     : a.durum === "bitti" ? el("span", { class: "rozet iyi" }, "✓ doğrulandı")
       : a.durum === "uyari" ? el("span", { class: "rozet uyari", title: (a.hatalar || []).join("\n") }, "tam doğrulanamadı")
         : el("span", { class: "rozet kotu" }, a.durum === "durduruldu" ? "durduruldu" : "hata");
   return el("div", { class: "cz-istek" },
-    el("div", {}, el("b", {}, `İstek ${s.no + 1} `), el("span", {}, `“${s.istek || ""}” `), bilgi),
+    el("div", {}, el("b", {}, `İstek ${ilkNo + s.no + 1} `), el("span", {}, `“${s.istek || ""}” `), bilgi),
     a.kosullar ? el("ul", {}, a.kosullar.length ? a.kosullar.map((k) => el("li", {}, "→ ", k.aciklama, " ",
       el("span", { class: `rozet ${k.zorunlu ? "notr" : "tercih"}` }, k.zorunlu ? "zorunlu" : `tercih · ${k.agirlik}`)))
       : el("li", { class: "ikincil-metin" }, "→ koşul çıkmadı")) : null,

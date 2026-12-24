@@ -22,6 +22,8 @@ from pydantic import ValidationError
 
 from planlayici.alan import GUNLER, SAATLER, Bolum, Program
 from planlayici.cozucu import CozumSonucu, coz
+from planlayici.cozucu_onerileri import cozucu_onerileri
+from planlayici.degerlendirme.degisim import program_degisimi
 from planlayici.degerlendirme.denetleyici import denetle
 from planlayici.degerlendirme.kalite import program_kalitesi
 from planlayici.demo import KOK, kosul_aciklamasi
@@ -272,20 +274,75 @@ def degisiklik_sozlugu(d, kosullar: list[Kosul], bolum: Bolum) -> dict:
     return s
 
 
-def coz_yukle(bolum_no: int, kosul_listesi, kalite: bool = True, zaman_siniri_sn: float = 30.0) -> dict:
-    """Koşullarla LLM'siz çözer. Çözüm yoksa çelişen küme ve kural tabanlı açıklama döner."""
+def programi_oku(atamalar, bolum: Bolum) -> Program | None:
+    """Arayüzün elindeki program (atama listesi). Boşsa None; bölüme ait değilse PanelHatasi."""
+    if not atamalar:
+        return None
+    try:
+        program = Program.model_validate({"atamalar": atamalar})
+    except ValidationError as e:
+        raise PanelHatasi(f"Önceki program okunamadı: {e.errors()[0]['msg']}") from e
+    dersler, derslikler = {d.id for d in bolum.dersler}, {r.id for r in bolum.derslikler}
+    for a in program.atamalar:
+        if a.ders_id not in dersler or a.derslik_id not in derslikler:
+            raise PanelHatasi(f"Önceki program bu bölümün değil: {a.ders_id}, {a.derslik_id}")
+    return program
+
+
+def coz_yukle(
+    bolum_no: int,
+    kosul_listesi,
+    kalite: bool = True,
+    zaman_siniri_sn: float = 30.0,
+    onceki=None,
+    koru: bool = True,
+) -> dict:
+    """Koşullarla LLM'siz çözer. Çözüm yoksa çelişen küme ve kural tabanlı açıklama döner.
+
+    `onceki` eldeki programın atamalarıdır: `koru` ise ondan en az uzaklaşan program aranır (bkz. coz),
+    değilse program baştan kurulur. İki durumda da `degisim` ona göre nelerin yer değiştirdiğini söyler.
+    """
     bolum = bolum_yukle(bolum_no)
     kosullar = kosullari_oku(kosul_listesi)
     _referanslari_denetle(kosullar, bolum)
-    cozum = coz(bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, zorunlu_ipucu=True)
+    onceki = programi_oku(onceki, bolum)
+    cozum = coz(
+        bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, zorunlu_ipucu=True,
+        onceki=onceki if koru else None,
+    )
     sonuc = {
         "cozum": cozum_sozlugu(bolum, kosullar, cozum),
         "kosullar": [kosul_sozlugu(k, bolum) for k in kosullar],
         "uzlasma": None,
+        "degisim": None,
     }
     if cozum.durum == "cozumsuz":
         sonuc["uzlasma"] = yedek_uzlasma(bolum, kosullar, cozum)
+    if onceki is not None and cozum.program is not None:
+        degisim = program_degisimi(bolum, onceki, cozum.program)
+        sonuc["degisim"] = degisim | {"korundu": koru, "kanitli": cozum.degisim_kanitli}
     return sonuc
+
+
+def gevset_yukle(bolum_no: int, kosul_listesi, celisen) -> dict:
+    """Çelişen her koşul için çözücünün bulduğu en küçük gevşetme (LLM'siz).
+
+    `celisen`: aynı koşullarla `coz_yukle` sonucundaki `celisen_kosullar`.
+    """
+    bolum = bolum_yukle(bolum_no)
+    kosullar = kosullari_oku(kosul_listesi)
+    _referanslari_denetle(kosullar, bolum)
+    if not isinstance(celisen, list) or not all(
+        type(i) is int and 0 <= i < len(kosullar) and kosullar[i].zorunlu for i in celisen
+    ):
+        raise PanelHatasi("'celisen' zorunlu koşulların sıra numaraları olmalı")
+    oneriler = []
+    for o in cozucu_onerileri(bolum, kosullar, celisen):
+        s = o.sozluk()
+        if o.yeni_kosul is not None:
+            s["yeni_kosul"] = kosul_sozlugu(o.yeni_kosul, bolum)
+        oneriler.append(s)
+    return {"oneriler": oneriler}
 
 
 def _cozum_ozeti(cozum: CozumSonucu) -> str:
@@ -793,27 +850,15 @@ def _kiyasla(is_: Is, istemci, bolum: Bolum, istekler: list[str], kosullar: list
     return k
 
 
-def planla_isi(
-    is_: Is,
-    bolum_no: int,
-    istekler: list[str],
-    model: str | None,
-    llm_kontrol: bool = True,
-    kalite: bool = True,
-    kiyas: bool = False,
-    istemci=None,
-    kayit_hizinda: bool = False,
-) -> dict:
-    """Zincirin tamamı: istekler → koşullar → program (→ uzlaştırıcı) (→ sadece LLM kıyası).
+def _yorumla(
+    is_: Is, istemci: IzleyenIstemci, bolum: Bolum, istekler: list[str], llm_kontrol: bool
+) -> tuple[list[Kosul], dict]:
+    """İstekleri ajanlarla koşula çevirir ve adımlarını işe yazar.
 
-    `istemci` verilmezse `istemci_kur(model)` (demo kaydı kendi istemcisini verir). `kayit_hizinda`
-    yalnızca kayıttan oynatmada etkilidir (bkz. IzleyenIstemci).
+    İkinci değer arayüze gider: `kosullar` (hangi istekten geldikleriyle), `uyarilar`, `istek_bilgileri`.
     """
     from planlayici.boru_hatti import isteklerden_kosullar
 
-    baslangic = time.monotonic()
-    bolum = bolum_yukle(bolum_no)
-    istemci = IzleyenIstemci(istemci or istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
     yorum_adimi = is_.adim(
         "Yorumlama",
         f"{len(istekler)} istek {_model_adi(istemci)} ile koşula çevriliyor"
@@ -865,6 +910,33 @@ def planla_isi(
     if len(kaynak_sira) != len(kosullar):  # olmamalı; olursa kaynak gösterilmez
         kaynak_sira = [None] * len(kosullar)
     istemci.istek_no = None
+    return kosullar, {
+        "kosullar": [kosul_sozlugu(k, bolum) | {"istek_no": s} for k, s in zip(kosullar, kaynak_sira)],
+        "uyarilar": uyarilar,
+        "istek_bilgileri": istek_bilgileri,
+    }
+
+
+def planla_isi(
+    is_: Is,
+    bolum_no: int,
+    istekler: list[str],
+    model: str | None,
+    llm_kontrol: bool = True,
+    kalite: bool = True,
+    kiyas: bool = False,
+    istemci=None,
+    kayit_hizinda: bool = False,
+) -> dict:
+    """Zincirin tamamı: istekler → koşullar → program (→ uzlaştırıcı) (→ sadece LLM kıyası).
+
+    `istemci` verilmezse `istemci_kur(model)` (demo kaydı kendi istemcisini verir). `kayit_hizinda`
+    yalnızca kayıttan oynatmada etkilidir (bkz. IzleyenIstemci).
+    """
+    baslangic = time.monotonic()
+    bolum = bolum_yukle(bolum_no)
+    istemci = IzleyenIstemci(istemci or istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
+    kosullar, yorum = _yorumla(is_, istemci, bolum, istekler, llm_kontrol)
 
     coz_adimi = is_.adim(
         "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else ""), tur="cozucu"
@@ -875,9 +947,7 @@ def planla_isi(
     sonuc = {
         "bolum": bolum_no,
         "istekler": istekler,
-        "kosullar": [kosul_sozlugu(k, bolum) | {"istek_no": s} for k, s in zip(kosullar, kaynak_sira)],
-        "uyarilar": uyarilar,
-        "istek_bilgileri": istek_bilgileri,
+        **yorum,
         "altin": altin_kiyasi(bolum_no, istekler, kosullar),
         "cozum": cozum_sozlugu(bolum, kosullar, cozum),
         "uzlasma": None,
@@ -892,6 +962,34 @@ def planla_isi(
     sonuc["kullanim"] = istemci.kullanim()
     sonuc["sure_sn"] = round(time.monotonic() - baslangic, 1)
     return sonuc
+
+
+def ekle_isi(
+    is_: Is,
+    bolum_no: int,
+    istekler: list[str],
+    model: str | None,
+    llm_kontrol: bool = True,
+    istemci=None,
+    kayit_hizinda: bool = False,
+) -> dict:
+    """Kurulmuş programa sonradan gelen istekler: LLM yalnızca bunları koşula çevirir.
+
+    Eldeki koşullar ve program arayüzdedir; yeni koşulları onlara ekleyip programı `coz_yukle` ile,
+    öncekini koruyarak yeniden ister.
+    """
+    baslangic = time.monotonic()
+    bolum = bolum_yukle(bolum_no)
+    istemci = IzleyenIstemci(istemci or istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
+    _, yorum = _yorumla(is_, istemci, bolum, istekler, llm_kontrol)
+    return {
+        "bolum": bolum_no,
+        "istekler": istekler,
+        **yorum,
+        "llm": istemci.bilgi(),
+        "kullanim": istemci.kullanim(),
+        "sure_sn": round(time.monotonic() - baslangic, 1),
+    }
 
 
 def uzlas_isi(
@@ -987,9 +1085,12 @@ def sayfa_html(veri: dict) -> str:
     bolum = bolum_yukle(int(veri.get("bolum", 1)))
     kosullar = kosullari_oku(veri.get("kosullar") or [])
     _referanslari_denetle(kosullar, bolum)
-    cozum = coz(bolum, kosullar, kalite=bool(veri.get("kalite", True)), zorunlu_ipucu=True)
-    uzlasma, uzlasma_notu = None, ""
+    # Ekrandaki program korunur: koşulları sağladığı için sayfaya da aynısı girer
+    onceki = programi_oku(veri.get("atamalar"), bolum)
+    cozum = coz(bolum, kosullar, kalite=bool(veri.get("kalite", True)), zorunlu_ipucu=True, onceki=onceki)
+    uzlasma, uzlasma_notu, gevsetmeler = None, "", None
     if cozum.durum == "cozumsuz":
+        gevsetmeler = cozucu_onerileri(bolum, kosullar, cozum.celisen_kosullar)
         u = veri.get("uzlasma") or yedek_uzlasma(bolum, kosullar, cozum)
         # Sayfa yalnızca önerinin metnini ve çözücünün denemesinin sonucunu gösterir
         degisiklikler = [
@@ -1019,6 +1120,7 @@ def sayfa_html(veri: dict) -> str:
         uzlasma,
         kiyas,
         uzlasma_notu,
+        gevsetmeler,
     )
 
 

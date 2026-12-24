@@ -217,6 +217,21 @@ def test_demo_kaydi_panelde_sureleriyle_oynar(monkeypatch):
     assert len(cagrilar) == s["kullanim"]["cagri_sayisi"] and all(c["kayit_sure_sn"] > 0 for c in cagrilar)
 
 
+def test_demo_kaydinda_hazir_programa_istek_eklenir(monkeypatch):
+    """Başlangıç ekranındaki "Program hazır, yeni istek geldi" kartı: kayıttan, uçtan uca."""
+    monkeypatch.setenv("LLM_KAYIT", "oynat")
+    betik = BETIKLER["baslangic.js"]
+    kimlik, sira = re.search(r'ornek: 1, sonra: \["(\w+)", (\d+)\]', betik).groups()
+    yeni_istek = next(s for s in islemler.senaryolar() if s["id"] == kimlik)["istekler"][int(sira)]
+    ilk = islemler.planla_isi(islemler.Is("planla"), 1, list(islemler.ORNEK_ISTEKLER[1]), None)
+    ek = islemler.ekle_isi(islemler.Is("ekle"), 1, [yeni_istek], None)
+    kosullar = [k["kosul"] for k in ilk["kosullar"] + ek["kosullar"]]
+    assert len(ek["kosullar"]) == 1 and len(kosullar) == len(ilk["kosullar"]) + 1
+    s = islemler.coz_yukle(1, kosullar, onceki=ilk["cozum"]["atamalar"])
+    assert s["cozum"]["gecerli"] and s["degisim"]["kanitli"]
+    assert 1 <= s["degisim"]["saati_degisen_ders"] <= 4  # 14 dersin çoğu yerinde kalır
+
+
 # --- altın etiketle kıyas, sonradan kıyas ---------------------------------------------------------------------
 
 
@@ -278,6 +293,13 @@ def test_arayuzde_aranan_ogeler_var():
         assert not aranan - set(kimlikler) - kurulan, (ad, aranan - set(kimlikler) - kurulan)
     for hedef in re.findall(r'aria-(?:controls|labelledby)="([^"]+)"', SAYFA):
         assert hedef in kimlikler, hedef
+
+
+def test_arayuzun_istedigi_uc_noktalar_var():
+    sunucu = (ARAYUZ.parent / "sunucu.py").read_text(encoding="utf-8")
+    for ad, metin in BETIKLER.items():
+        for yol in set(re.findall(r'["`](/api/[a-z]+(?:/[a-z]+)?)', metin)):
+            assert yol in sunucu, (ad, yol)
 
 
 def test_ornek_istekler_tek_yerde():
