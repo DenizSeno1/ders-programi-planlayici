@@ -48,9 +48,8 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz    # PR'lar birleşene kadar
-.\kurulum.cmd                 # Ollama'sız bilgisayarda: .\kurulum.cmd --kayittan
-.\baslat.cmd                  # paneli açar
+git switch ozellik/arayuz
+.\kurulum.cmd
 ```
 
 **macOS / Linux:**
@@ -58,19 +57,23 @@ git switch ozellik/arayuz    # PR'lar birleşene kadar
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz    # PR'lar birleşene kadar
-./kurulum.sh                  # Ollama'sız bilgisayarda: ./kurulum.sh --kayittan
-./baslat.sh                   # paneli açar
+git switch ozellik/arayuz
+./kurulum.sh
 ```
 
+Kurulum bitince paneli açın: Windows'ta `.\baslat.cmd`, macOS / Linux'ta `./baslat.sh`.
+
+- `git switch` satırı PR'lar birleşene kadar gerekli.
 - LLM'siz kipler model kurulmadan çalışır. Ollama'sız bir bilgisayarda (ör. sunum) panel, gerçek
-  modelin kaydedilmiş cevaplarıyla demonun bütün akışını gösterir: `--kayittan`.
+  modelin kaydedilmiş cevaplarıyla demonun bütün akışını gösterir: `.\kurulum.cmd --kayittan`.
 - Kurulumu sonradan denetlemek için: `python -m planlayici.kontrol`.
 - git'siz (zip ile), elle ya da internetsiz kurulum, aynı ağdaki başka bilgisayardan açmak, seçenekler ve
   sorun giderme: [docs/KURULUM.md](docs/KURULUM.md).
 - Yerel LLM: [docs/YEREL_LLM.md](docs/YEREL_LLM.md).
 
 ## Kullanım
+
+macOS'ta (zsh) `#` ile başlayan açıklamaları kopyalamayın ya da önce `setopt interactivecomments` yazın.
 
 ```bash
 # Etkileşimli panel (tarayıcıda): istek yaz, ajanları izle, programı gör, koşullarla oyna, deney sonuçlarına bak

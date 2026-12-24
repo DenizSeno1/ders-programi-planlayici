@@ -351,6 +351,14 @@ def test_sunucu_hatalar(sunucu):
     assert kod == 400 and d["hata"].startswith("Koşul geçersiz")
     kod, _, _ = _istek(sunucu, "/api/coz", b"bolum=1", {"Content-Type": "text/plain"})
     assert kod == 400
+    # Hata cevabı gövde okunmadan gönderilmez: yoksa bağlantı, cevap istemciye ulaşmadan kopabiliyor
+    with socket.create_connection(("127.0.0.1", int(sunucu.rsplit(":", 1)[1])), timeout=0.3) as c:
+        c.sendall(b"POST /api/coz HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: text/plain\r\nContent-Length: 7\r\n\r\n")
+        with pytest.raises(TimeoutError):
+            c.recv(1)
+        c.settimeout(10)
+        c.sendall(b"bolum=1")
+        assert b" 400 " in c.recv(100)
     assert _json(sunucu, "/api/planla", {"bolum": 1, "istekler": ["  "]})[0] == 400
     # Başka adla gelen istek (DNS rebinding) reddedilir
     assert _istek(sunucu, "/api/senaryolar", basliklar={"Host": "kotu.example:80"})[0] == 403

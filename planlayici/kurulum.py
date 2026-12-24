@@ -48,19 +48,30 @@ def baslik(metin: str) -> None:
     print(f"\n== {metin}")
 
 
+EVET, HAYIR = ("e", "evet", "y", "yes"), ("h", "hayır", "hayir", "n", "no")
+
+
 def sor(soru: str, sessiz: bool, varsayilan: bool = False, sorulamazsa: bool | None = None) -> bool:
     """Evet/hayır sorusu; Enter `varsayilan`ı seçer.
 
     Sessizken ya da konsol yokken (CI) soru sorulmaz: `sorulamazsa` döner (verilmezse `varsayilan`).
     Sistem ayarı gibi işler `sorulamazsa=False` ile sorulur: kimse "evet" demeden yapılmaz.
+    Başka bir cevapta yeniden sorar: komutlar terminale topluca yapıştırılınca kurulumdan sonraki
+    satır (ör. `.\\baslat.cmd`) soruya cevap olarak gelir.
     """
+    cevapsiz = varsayilan if sorulamazsa is None else sorulamazsa
     if sessiz or not (sys.stdin and sys.stdin.isatty()):
-        return varsayilan if sorulamazsa is None else sorulamazsa
-    try:
-        cevap = input(f"{soru} [{'E/h' if varsayilan else 'e/H'}] ").strip().lower()
-    except EOFError:
-        return varsayilan
-    return varsayilan if not cevap else cevap[0] in ("e", "y")
+        return cevapsiz
+    while True:
+        try:
+            cevap = input(f"{soru} [{'E/h' if varsayilan else 'e/H'}] ").strip().lower()
+        except EOFError:
+            return cevapsiz
+        if not cevap:
+            return varsayilan
+        if cevap in EVET + HAYIR:
+            return cevap in EVET
+        print(f"  \"{cevap}\" anlaşılmadı: evet için e, hayır için h yazın.")
 
 
 # --- .env ---------------------------------------------------------------------------------------

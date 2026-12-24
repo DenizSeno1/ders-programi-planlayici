@@ -1,6 +1,7 @@
 """Kurulum denetimi (planlayici.kontrol), kurulum adımları (planlayici.kurulum) ve kurulum betikleri."""
 
 import argparse
+import base64
 import io
 import os
 import re
@@ -209,6 +210,13 @@ def test_baglam_yeterli_ve_soru(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     assert kurulum.sor("?", sessiz=True, varsayilan=True, sorulamazsa=False) is False
     assert kurulum.sor("?", sessiz=False, varsayilan=True, sorulamazsa=False) is False
+    # Topluca yapıştırılan komutların sonraki satırı cevap sayılmaz; soru yeniden sorulur
+    cevaplar = [".\\baslat.cmd", "exit", "Evet", "yok", "HAYIR", ""]
+    monkeypatch.setattr(sys, "stdin", argparse.Namespace(isatty=lambda: True))
+    monkeypatch.setattr("builtins.input", lambda soru: cevaplar.pop(0))
+    assert [kurulum.sor("?", sessiz=False, varsayilan=v) for v in (False, True, True)] == [True, False, True]
+    assert cevaplar == [] and capsys.readouterr().out.count("anlaşılmadı") == 3
+    monkeypatch.setattr(sys, "stdin", io.StringIO(""))
     calisan = []
     monkeypatch.setattr(kurulum.subprocess, "run",
                         lambda *a, **k: calisan.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
@@ -274,3 +282,14 @@ def test_powershell_betiginin_sozdizimi():
     )
     r = subprocess.run(["powershell", "-NoProfile", "-Command", komut], capture_output=True, text=True, timeout=60)
     assert r.stdout.strip() == "0", r.stdout + r.stderr
+    # Sorular kurulum.sor gibi davranır: yapıştırılan sonraki komut cevap sayılmaz, soru yeniden sorulur
+    metin = (KOK / "kurulum.ps1").read_text(encoding="utf-8-sig")
+    komut = (
+        "$script:c = [System.Collections.ArrayList]@('.\\baslat.cmd', 'exit', 'Evet', 'yok', 'HAYIR', '')\n"
+        "function Read-Host { $ilk = $script:c[0]; $script:c.RemoveAt(0); $ilk }\n"
+        + re.search(r"^function Read-Evet.*?^}", metin, re.S | re.M).group(0)
+        + "\n(@(1..3 | ForEach-Object { Read-Evet '?' }) + $script:c.Count) -join ' '"
+    )
+    kodlu = base64.b64encode(komut.encode("utf-16-le")).decode("ascii")
+    r = subprocess.run(["powershell", "-NoProfile", "-EncodedCommand", kodlu], capture_output=True, timeout=60)
+    assert r.stdout.decode("ascii", "replace").split()[-4:] == ["True", "False", "False", "0"], r.stdout + r.stderr

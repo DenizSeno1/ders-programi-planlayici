@@ -26,7 +26,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz      # PR'lar birleşene kadar; birleşince bu satır gerekmez
+git switch ozellik/arayuz
 .\kurulum.cmd
 ```
 
@@ -38,9 +38,11 @@ is disabled"*) bu yolla sorun çıkarmaz.
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz      # PR'lar birleşene kadar; birleşince bu satır gerekmez
+git switch ozellik/arayuz
 ./kurulum.sh
 ```
+
+`git switch` satırı PR'lar birleşene kadar gerekli; birleşince atlayın.
 
 Kurulum bitince paneli açın:
 
@@ -329,6 +331,7 @@ LLM gerekmez: testler mock istemci kullanır, demo akışları kayıttan oynar. 
 | Paketler inmiyor, ağda vekil sunucu (proxy) var | Kurulumdan önce `$env:HTTPS_PROXY = "http://adres:port"`. Panel bu bilgisayardaki ve yerel ağdaki Ollama'ya vekil sunucusuz bağlanır |
 | Türkçe karakterler bozuk | Betikler UTF-8'e geçer. Elle çalıştırırken: `$env:PYTHONUTF8 = "1"`. Windows Terminal'i öneririz |
 | Linux: *"ensurepip is not available"* | `sudo apt install python3-venv` (sürüme uygun paket, ör. `python3.12-venv`), sonra betiği yeniden çalıştırın |
+| macOS: yapıştırılan komuttan sonra `quote>` ya da *"parse error"* | macOS'un kabuğu (zsh) komut satırında `#` açıklamalarını tanımaz. Ctrl+C'ye basın, `#`'ten sonrasını kopyalamayın ya da önce `setopt interactivecomments` yazın |
 | macOS / Linux: *"Permission denied"* | `chmod +x kurulum.sh baslat.sh` ya da `bash kurulum.sh` |
 | Denetimde *"Bağlam penceresi kısa"*; panelde sarı *"bağlam penceresi kısa"* | Ollama 8192'den kısa bağlamla çalışıyor; uzun istemleri sessizce kırpar. Windows: `setx OLLAMA_CONTEXT_LENGTH 8192`. macOS: Ollama ayarlarında Context length. Sonra Ollama'yı kapatıp açın ve `python -m planlayici.kontrol --model-yukle` ile yeniden bakın |
 | *"Yerel LLM sunucusuna ulaşılamadı"*, *"LLM sunucusuna bağlanılamadı"* | Ollama açık değil: Başlat menüsünden açın. Ollama'sız çalışmak için `.\baslat.cmd --kayittan` |
