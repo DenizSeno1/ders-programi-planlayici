@@ -47,7 +47,7 @@ tek tıkla başlar.
 | 0. Hazırlık | Model gemma4:12b, LLM göstergesinden **Modeli ısıt** | Üst barda "LLM hazır" | ilk yükleme ~7 sn |
 | 1. İstek → program | "Türkçe istekten programa" kartı | Canlı akış şeridi; koşullar tablosu (zorunlu / tercih, ✓); bir koşulun üstüne gelince panoda ilgili dersler; **Ajan kaydı**'nda bir istem ve ham cevabı | 4–8 sn |
 | 2. Yeni istek | "Program hazır, yeni istek geldi" kartı; sonra **Baştan kur** ve **Öncekini koru** | Üç istekle kurulan programa dördüncüsü eklenir; 14 dersin birkaçı yer değiştirir, kutu hangilerinin nereye geçtiğini yazar. Baştan kurunca neredeyse hepsi değişir | 8–10 sn |
-| 3. Çelişki | "Birlikte sağlanamayan istekler" kartı (S4); sonra ✓ bir öneride ya da en küçük gevşetmede **Uygula** | "Çözüm yok", çelişen çift, çözücünün bulduğu en küçük gevşetmeler, uzlaştırıcının açıklaması; öneriler ✓ / ✗ rozetli; Uygula'ya basınca koşul değişir ve program çıkar | 9 sn; Uygula 0,7–1,8 sn |
+| 3. Çelişki | "Birlikte sağlanamayan istekler" kartı (S4); sonra "Günlük sınır 3 yerine 4 saat olsun" gevşetmesinde **Uygula** | "Çözüm yok", çelişen çift, çözücünün bulduğu en küçük gevşetmeler, uzlaştırıcının açıklaması; öneriler ✓ / ✗ rozetli; Uygula'ya basınca koşul değişir ve program çıkar | 9 sn; Uygula ~1 sn (öbür gevşetme, 2 saatlik bloklar, ~10 sn) |
 | 4. Kıyas | "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü | Zincirin programı geçerli; sadece LLM'in ihlalleri, çakışan saatler kırmızı | 14 sn |
 | 5. Sonuçlar | **Deney sonuçları** sekmesi | 205/205 ve 0/141; modellerin yan yana sonuçları | anında |
 

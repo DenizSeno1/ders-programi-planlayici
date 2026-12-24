@@ -249,6 +249,10 @@ tek başına yüklüyken, kalite aşaması açık:
   ölçümleri [ANA_DENEY.md](ANA_DENEY.md) ve [GENELLEME.md](GENELLEME.md)'de.
 - Hazır programa istek eklemek (25 Aralık 2026, öz-kontrol açık, beş istek): LLM istek başına 1,5–1,7 sn,
   çözücü 0,3–0,4 sn; çelişkide en küçük gevşetmeler 0,2 sn.
+- En küçük gevşetmeyi uygulamak: 12 çelişkili senaryodaki 25 gevşetmenin 24'ünde 0,5–2,1 sn. Biri 10,6 sn:
+  S4'te Matematik I'in 2 saatlik bloklara dönmesi. Orada kalite cezası 0'a inemiyor (en iyisi 2) ve çözücü
+  daha iyisi olmadığını kanıtlamak için süre sınırına kadar arıyor. S4'ün öbür gevşetmesi (günlük sınır 4
+  saat) 0,9 sn.
 - S4 satırı öneri denetimi eklendikten sonra yeniden ölçüldü: uzlaştırıcı önerileri artık yapısal
   olarak da yazdığı için 2,1 sn'den 3,2 sn'ye çıktı; çözücünün önerileri denemesi 0,1 sn sürdü.
 - Model bellekte değilken ilk istek modeli yükler: bu makinede ilk istek 7 sn sürdü; yavaş diskte
@@ -278,8 +282,9 @@ Ayrıntılı sunum planı [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)'de. Panelle öner
    basıp farkı gösterin, sonra **Öncekini koru**. İsterseniz bir koşulu kapatarak devam edin.
 4. **Çelişki**: "Birlikte sağlanamayan istekler" kartı (S4). "Çözüm yok", çelişen çift, çözücünün bulduğu
    en küçük gevşetmeler, uzlaştırıcının açıklaması ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir
-   öneride **Uygula**: koşul değişir ("uzlaşmayla değişti") ve program çıkar. İsterseniz çelişen koşullardan birini **Tercihe
-   çevir**: program yine çıkar ama tercih "✗ sağlanmadı" olur.
+   öneride ya da "Günlük sınır 3 yerine 4 saat olsun" gevşetmesinde **Uygula**: koşul değişir ve program ~1
+   sn'de çıkar (öbür gevşetme ~10 sn sürer, bkz. Ölçülen süreler). İsterseniz çelişen koşullardan birini
+   **Tercihe çevir**: program yine çıkar ama tercih "✗ sağlanmadı" olur.
 5. **Kıyas**: "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü. Zincirin programı
    geçerli; sadece LLM'in programında ihlaller ve çakışan satırlar.
 6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları. Soru gelirse **Örnek

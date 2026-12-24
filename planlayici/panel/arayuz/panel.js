@@ -186,6 +186,7 @@ const D = {
   cozSayaci: 0,
   cozHatasi: null,
   cozuluyor: false,    // gösterilecek sonuç yokken LLM'siz çözüm sürüyor
+  uzunCozum: false,    // yeniden çözüm 3 saniyeyi geçti: bant nedenini yazar
   altSekme: "sonuc",
   duzen: "pano",
   gorunum: "grup",
@@ -881,8 +882,15 @@ async function cozYeniden({ bastan = false, temel = null } = {}) {
   const onceki = temel || D.sonProgram;
   D.cozumGuncel = false;
   D.cozHatasi = null;
+  D.uzunCozum = false;
   if (D.cozum) { durumBandi(); kosulTablosu(); } else { D.cozuluyor = true; gorunumuAyarla(); }
   seridiCiz();
+  // Kalite cezası 0'a inemiyorsa çözücü, daha iyisi olmadığını kanıtlamak için süre sınırına kadar arar
+  const uzunsa = setTimeout(() => {
+    if (sira !== D.cozSayaci || D.cozumGuncel || !D.cozum) return;
+    D.uzunCozum = $("#kalite").checked;
+    durumBandi();
+  }, 3000);
   let sonuc;
   try {
     sonuc = await api("/api/coz", {
@@ -892,7 +900,9 @@ async function cozYeniden({ bastan = false, temel = null } = {}) {
       onceki,
       koru: !bastan,
     });
+    clearTimeout(uzunsa);
   } catch (e) {
+    clearTimeout(uzunsa);
     if (sira !== D.cozSayaci) return;
     D.cozuluyor = false;
     D.cozHatasi = e.message;
@@ -965,7 +975,9 @@ function durumBandi() {
   if (!D.cozumGuncel) {
     parcalar.push(D.cozHatasi
       ? el("span", { class: "cozuluyor hata", role: "alert" }, `Yeniden çözülemedi: ${D.cozHatasi}`)
-      : el("span", { class: "cozuluyor", role: "status", title: "Kalite aşaması açıkken birkaç saniye sürebilir" }, "Yeniden çözülüyor…"));
+      : el("span", { class: "cozuluyor", role: "status" }, D.uzunCozum
+        ? "Yeniden çözülüyor… Kalite aşaması daha iyi bir program arıyor; 20 saniyeyi bulabilir."
+        : "Yeniden çözülüyor…"));
   }
   if (c.durum === "cozuldu") {
     const sonuc = c.kosul_sonuclari || []; // denetleyicinin saydığı; tablodaki sütunla aynı
