@@ -15,7 +15,7 @@ from planlayici.ajanlar.ayristirici import Ayristirici
 from planlayici.ajanlar.dogrulayici import Dogrulayici
 from planlayici.ajanlar.uzlastirici import UzlasmaOnerisi, Uzlastirici
 from planlayici.ajanlar.yorumlayici import YorumSonucu, yorumla
-from planlayici.alan import Bolum
+from planlayici.alan import Bolum, Program
 from planlayici.cozucu import CozumSonucu, coz
 from planlayici.kosullar import Kosul, referans_hatalari
 from planlayici.llm.istemci import LLMIstemci
@@ -80,13 +80,14 @@ def planla(
     kalite_siniri_sn: float = 15.0,
     oneri_denetimi: bool = True,
     zorunlu_ipucu: bool = False,
+    onceki: Program | None = None,
 ) -> PlanlamaSonucu:
     kosullar, yorumlar, uyarilar = isteklerden_kosullar(
         istekler, bolum, istemci, llm_kontrol=llm_kontrol, max_deneme=max_deneme
     )
     cozum = coz(
         bolum, kosullar, zaman_siniri_sn=zaman_siniri_sn, kalite=kalite, kalite_siniri_sn=kalite_siniri_sn,
-        zorunlu_ipucu=zorunlu_ipucu,
+        zorunlu_ipucu=zorunlu_ipucu, onceki=onceki,
     )
     uzlasma = None
     if cozum.durum == "cozumsuz":

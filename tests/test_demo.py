@@ -55,6 +55,7 @@ def test_demo_kosullar_dosyasindan(tmp_path, bolum):
         assert f"{g.ad} ({g.id}" in html
     assert "Ahmet Hoca cuma günleri gelemiyor" in html  # kaynak metinler istek olarak listelenir
     assert html.count("✓ sağlandı") == 4 and "✗" not in html
+    assert "En küçük gevşetmeler" not in html  # yalnızca çözüm yoksa
 
 
 def test_demo_cozumsuz_senaryo_celiskiyi_gosterir(tmp_path):
@@ -66,6 +67,9 @@ def test_demo_cozumsuz_senaryo_celiskiyi_gosterir(tmp_path):
     assert "Şu koşullar birlikte sağlanamıyor: &#x27;Doç. Dr. Ayşe Kaya (H2): dersler yalnızca" in html
     assert "Ayşe Hoca sadece salı ve çarşamba günleri gelebiliyor." in html  # senaryonun istekleri
     assert "İstekteki ifade" not in html  # altın koşulların kaynak metni yok
+    # Çelişen iki koşulun da çözücünün bulduğu en küçük gevşetmesi yazılır
+    bolum_ = html.split("<h2>En küçük gevşetmeler</h2>")[1].split("</ul>")[0]
+    assert bolum_.count("<li>") == 2 and "#1: Günlük sınır" in bolum_
 
 
 def test_demo_ikinci_bolum(tmp_path):
