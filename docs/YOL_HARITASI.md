@@ -11,8 +11,9 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
 
 ## 1. Neredeyiz?
 
-> **Durum (24 Aralık 2026):** Faz 1–4 bitti; rapor ve sunum taslağı hazır. Uzlaşma önerilerinin çözücüyle
-> denetimi, tek komutla kurulum ve bütün zinciri gösteren etkileşimli panel de eklendi. Teslime kadar
+> **Durum (25 Aralık 2026):** Faz 1–4 bitti; rapor ve sunum taslağı hazır. Uzlaşma önerilerinin çözücüyle
+> denetimi, tek komutla kurulum, bütün zinciri gösteren etkileşimli panel ve hazır programı en az
+> değişiklikle güncelleme de eklendi. Teslime kadar
 > kalan işler, kimin ne yapacağı ve her şeyin nasıl kurulup çalıştırılacağı:
 > [EKIP_REHBERI.md](EKIP_REHBERI.md).
 
@@ -30,7 +31,7 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
       beklenen sonucu veriyor. Çözücünün bulduğu çelişki kümeleri 4 çelişkili senaryonun
       hepsinde etiketle aynı.
 
-**Sonra yapılanlar** (6–24 Aralık 2026):
+**Sonra yapılanlar** (6–25 Aralık 2026):
 
 - [x] Gerçek LLM bağlantısı ve ilk ölçüm (PR #2)
 - [x] İstem iyileştirme döngüsü ve model seçimi: geliştirme seti, qwen3.5:9b (PR #3)
@@ -45,7 +46,10 @@ görev dağılımı. Günlük iş listesi için [YAPILACAKLAR.md](YAPILACAKLAR.m
 - [x] Tek komutla kurulum (Windows, macOS, Linux), kurulum denetimi, Ollama'sız demo için kayıttan
       oynatma, GitHub'da otomatik testler (PR #14, [KURULUM.md](KURULUM.md))
 - [x] Panelin ayrıntılı arayüzü: canlı akış, modele giden istemler ve cevaplar, haftalık pano, örnek örnek
-      deney sonuçları (`ozellik/arayuz`, [PANEL.md](PANEL.md))
+      deney sonuçları (PR #15, [PANEL.md](PANEL.md))
+- [x] Hazır programa sonradan istek ekleme: program baştan kurulmuyor, en az ders oynatılarak
+      güncelleniyor; çelişkide en küçük gevşetmeyi çözücü buluyor (PR #16,
+      [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md))
 
 **Kalanlar:** etiket kontrolü, raporun ve sunumun son hâli, demo provası. Ayrıntı ve görev dağılımı:
 [EKIP_REHBERI.md](EKIP_REHBERI.md).
