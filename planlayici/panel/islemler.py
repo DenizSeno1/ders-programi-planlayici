@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import statistics
 import threading
 import time
@@ -26,6 +25,7 @@ from planlayici.degerlendirme.denetleyici import denetle
 from planlayici.degerlendirme.kalite import program_kalitesi
 from planlayici.demo import KOK, kosul_aciklamasi
 from planlayici.kosullar import KOSUL_TIPLERI, Kosul, kosullari_ayristir, referans_hatalari
+from planlayici.llm.istemci import yerel_adres, yerel_agda_mi
 from planlayici.llm.kayit import (
     KIPLER,
     KaydedenIstemci,
@@ -321,19 +321,19 @@ def llm_ayarlari() -> dict:
     }
 
 
-def _yerel(url: str) -> str:
-    """"localhost" yerine 127.0.0.1: Windows'ta önce IPv6 (::1) denenip her bağlantıya ~2 sn ekleniyor."""
-    return re.sub(r"^(https?://)localhost(?=[:/]|$)", r"\g<1>127.0.0.1", url)
+# Yerel sunucuya vekil sunucu (proxy) üzerinden gidilmez (bkz. yerel_agda_mi)
+_dogrudan = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def _http_json(url: str, veri: dict | None = None, zaman_asimi: float = 2.0, api_key: str | None = None):
-    url = _yerel(url)
+    url = yerel_adres(url)
     basliklar = {"Content-Type": "application/json"}
     if api_key:
         basliklar["Authorization"] = f"Bearer {api_key}"
     govde = None if veri is None else json.dumps(veri).encode("utf-8")
     istek = urllib.request.Request(url, data=govde, headers=basliklar)
-    with urllib.request.urlopen(istek, timeout=zaman_asimi) as yanit:
+    ac = _dogrudan.open if yerel_agda_mi(url) else urllib.request.urlopen
+    with ac(istek, timeout=zaman_asimi) as yanit:
         return json.loads(yanit.read().decode("utf-8"))
 
 
@@ -421,7 +421,7 @@ def canli_istemci(model: str | None):
     if not model:
         raise PanelHatasi("Model seçilmedi.")
     return OpenAIUyumluIstemci(
-        base_url=_yerel(a["base_url"]),
+        base_url=yerel_adres(a["base_url"]),
         api_key=a["api_key"],
         model=model,
         sicaklik=a["sicaklik"],

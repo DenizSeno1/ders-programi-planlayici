@@ -51,6 +51,11 @@ class PanelSunucusu(ThreadingHTTPServer):
         # Yalnızca yerel adreste dinleniyorsa başka adla gelen istekler reddedilir (DNS rebinding'e karşı)
         self.yalniz_yerel = adres[0] in YEREL_ADLAR
 
+    def handle_error(self, request, client_address) -> None:
+        # Tarayıcı cevabı beklemeden bağlantıyı kapattı (sayfa yenilendi, sekme kapandı): hata değil
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
 
 class Isleyici(BaseHTTPRequestHandler):
     server: PanelSunucusu
@@ -129,6 +134,8 @@ class Isleyici(BaseHTTPRequestHandler):
         except (islemler.PanelHatasi, KeyError, TypeError, ValueError) as e:
             mesaj = str(e) if isinstance(e, islemler.PanelHatasi) else f"Geçersiz istek: {type(e).__name__}: {e}"
             self._hata(HTTPStatus.BAD_REQUEST, mesaj)
+        except ConnectionError:
+            raise  # PanelSunucusu.handle_error sessizce geçer
         except Exception as e:  # beklenmeyen hata: ayrıntı sunucu penceresine
             self._hata_yaz(traceback.format_exc())
             self._hata(HTTPStatus.INTERNAL_SERVER_ERROR, f"Sunucu hatası: {type(e).__name__}: {e}")

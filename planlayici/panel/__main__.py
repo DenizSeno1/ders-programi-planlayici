@@ -4,6 +4,7 @@
     python -m planlayici.panel --port 9000    # başka port
     python -m planlayici.panel --acma         # tarayıcıyı kendiliğinden açma
     python -m planlayici.panel --kayittan     # LLM'siz bilgisayarda: kayıttaki model cevaplarıyla
+    python -m planlayici.panel --host 0.0.0.0 # aynı ağdaki başka bilgisayarlar da tarayıcıdan açabilsin
 
 LLM'siz kipler (senaryoların altın koşulları, elle kurulan koşullar) model olmadan çalışır. LLM ile
 planlamak için Ollama açık olmalı; ayarlar .env'den okunur (bkz. docs/PANEL.md, docs/YEREL_LLM.md).
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import socket
 import sys
 import threading
 import webbrowser
@@ -25,11 +27,22 @@ from planlayici.panel import islemler
 from planlayici.panel.sunucu import PanelSunucusu
 
 
+def _ag_adresi() -> str | None:
+    """Bu bilgisayarın yerel ağdaki adresi. UDP soketi yalnızca yönlendirme için; paket gönderilmez."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))
+            return s.getsockname()[0]
+    except OSError:
+        return None
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m planlayici.panel", description=__doc__.splitlines()[0])
     ap.add_argument("--port", type=int, default=8765, help="port (doluysa sonraki 9 port denenir)")
     ap.add_argument(
-        "--host", default="127.0.0.1", help="dinlenecek adres; varsayılan yalnızca bu bilgisayar"
+        "--host", default="127.0.0.1",
+        help="dinlenecek adres; varsayılan yalnızca bu bilgisayar, 0.0.0.0 aynı ağdakilere de açar (parola yok)",
     )
     ap.add_argument("--acma", action="store_true", help="tarayıcıyı kendiliğinden açma")
     ap.add_argument("--sonuclar", default=str(SONUC_KLASORU), help="deney sonuçlarının klasörü")
@@ -58,6 +71,9 @@ def main(argv: list[str] | None = None) -> None:
     host = "127.0.0.1" if args.host in ("0.0.0.0", "", "::") else args.host
     adres = f"http://{host}:{sunucu.server_address[1]}"
     print(f"Panel çalışıyor: {adres}")
+    if args.host == "0.0.0.0" and (ag := _ag_adresi()):
+        print(f"Aynı ağdaki başka bilgisayardan: http://{ag}:{sunucu.server_address[1]}")
+        print("UYARI: panelde parola yok; ağdaki herkes açabilir. Yalnızca güvendiğiniz ağda kullanın.")
     llm = islemler.llm_durumu()
     k = llm.get("kayit")
     if k and k["kip"] == "oynat" and llm["ulasilabilir"]:

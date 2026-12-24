@@ -1,6 +1,9 @@
-"""LLM istemcisi testleri: ayarlar, istek gövdesi, sayaçlar, hata eşleme (ağ yok)."""
+"""LLM istemcisi testleri: ayarlar, istek gövdesi, sayaçlar, hata eşleme (gerçek LLM yok)."""
 
 import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 
 import openai
@@ -11,6 +14,7 @@ from planlayici.llm.istemci import (
     MockIstemci,
     OpenAIUyumluIstemci,
     istemci_olustur,
+    komut_istemcisi,
 )
 
 SEMA = {"type": "object", "properties": {"a": {"type": "integer"}}, "required": ["a"]}
@@ -121,3 +125,68 @@ def test_mock_sayac_ve_bilgi():
     ist.sohbet([])
     assert ist.kullanim()["cagri_sayisi"] == 2
     assert ist.bilgi() == {"saglayici": "mock"}
+
+
+@pytest.fixture
+def ollama(monkeypatch):
+    """Tek modelli küçük bir sahte Ollama; sistemde çalışmayan bir vekil sunucu (proxy) tanımlı."""
+
+    class Isleyici(BaseHTTPRequestHandler):
+        def _yanit(self, kod, veri):
+            govde = json.dumps(veri).encode()
+            self.send_response(kod)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(govde)))
+            self.end_headers()
+            self.wfile.write(govde)
+
+        def do_GET(self):
+            self._yanit(200, {"object": "list", "data": [{"id": "gemma4:12b", "object": "model"}]})
+
+        def do_POST(self):
+            model = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["model"]
+            if model == "GEMMA4:12B":  # listede böyle yazmıyor ama sunucu tanıyor
+                self._yanit(200, {"id": "1", "object": "chat.completion", "created": 0, "model": model, "choices": []})
+            else:
+                self._yanit(404, {"error": {"message": f"model '{model}' not found"}})
+
+        def log_message(self, *_):
+            pass
+
+    for ad in ("HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.setenv(ad, "http://127.0.0.1:9")
+    for ad in ("NO_PROXY", "no_proxy", "LLM_KAYIT"):
+        monkeypatch.delenv(ad, raising=False)
+    s = ThreadingHTTPServer(("127.0.0.1", 0), Isleyici)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    monkeypatch.setenv("LLM_SAGLAYICI", "openai_uyumlu")
+    monkeypatch.setenv("LLM_MODEL", "gemma4:12b")
+    monkeypatch.setenv("LLM_BASE_URL", f"http://localhost:{s.server_address[1]}/v1")
+    yield s
+    s.shutdown()
+    s.server_close()
+
+
+def test_yerel_sunucuya_vekil_sunucu_olsa_da_ulasilir(ollama):
+    from planlayici.panel import islemler
+
+    komut_istemcisi()  # hata vermez
+    assert islemler._http_json(os.environ["LLM_BASE_URL"] + "/models")["data"][0]["id"] == "gemma4:12b"
+
+
+def test_komut_istemcisi_sorunu_tek_cumleyle_soyler(ollama, monkeypatch, capsys):
+    monkeypatch.setenv("LLM_MODEL", "GEMMA4:12B")
+    assert komut_istemcisi().kullanim()["cagri_sayisi"] == 0  # deneme çağrısı sayaca yazılmaz
+    monkeypatch.setenv("LLM_MODEL", "olmayan:1b")
+    with pytest.raises(SystemExit, match="HATA: 'olmayan:1b' modeli bulunamadı.*gemma4:12b"):
+        komut_istemcisi()
+    monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:9/v1")
+    monkeypatch.setenv("LLM_KAYIT", "oynat")
+    with pytest.raises(SystemExit, match="(?s)HATA: LLM sunucusuna bağlanılamadı.*yalnızca panel"):
+        komut_istemcisi()
+    monkeypatch.setenv("LLM_MODEL", "")
+    with pytest.raises(SystemExit, match="HATA: LLM_MODEL boş"):
+        komut_istemcisi()
+    monkeypatch.setenv("LLM_SAGLAYICI", "mock")
+    assert isinstance(komut_istemcisi(), MockIstemci)
+    assert "LLM_SAGLAYICI=mock" in capsys.readouterr().err
