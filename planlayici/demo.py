@@ -26,6 +26,7 @@ from planlayici.alan import GUNLER, SAATLER, Bolum, Program
 from planlayici.cozucu import coz
 from planlayici.cozucu_onerileri import cozucu_onerileri, oneri_cumlesi
 from planlayici.degerlendirme.denetleyici import denetle
+from planlayici.girdi import bolum_oku, kosullari_oku
 from planlayici.kosullar import (
     AyniGunOlmasin,
     BosGun,
@@ -328,11 +329,13 @@ def sayfa(
 
 def senaryo_bul(kimlik: str) -> tuple[dict, Path]:
     """Senaryo setlerinde kimliği arar; (senaryo, bölüm verisi) döner."""
+    olanlar = []
     for set_yolu, veri in SENARYO_SETLERI:
         for s in json.loads(set_yolu.read_text(encoding="utf-8")):
-            if s["id"] == kimlik:
+            if s["id"] == kimlik.upper():
                 return s, veri
-    raise KeyError(f"Senaryo bulunamadı: {kimlik}")
+            olanlar.append(s["id"])
+    raise KeyError(f"Senaryo bulunamadı: {kimlik} (olanlar: {', '.join(olanlar)})")
 
 
 def main(argv: list[str] | None = None) -> Path:
@@ -351,7 +354,10 @@ def main(argv: list[str] | None = None) -> Path:
 
     istekler, veri, altin = list(args.istekler), args.veri, None
     if args.senaryo:
-        senaryo, senaryo_verisi = senaryo_bul(args.senaryo)
+        try:
+            senaryo, senaryo_verisi = senaryo_bul(args.senaryo)
+        except KeyError as e:
+            ap.error(e.args[0])
         istekler = istekler or senaryo["istekler"]
         veri = veri or senaryo_verisi
         altin = kosullari_ayristir(senaryo["beklenen_kosullar"])
@@ -359,7 +365,7 @@ def main(argv: list[str] | None = None) -> Path:
         ap.error("--altin yalnızca --senaryo ile kullanılır")
     if not (istekler or args.kosullar):
         ap.error("istek, --senaryo ya da --kosullar verin")
-    bolum = Bolum.yukle(veri or VARSAYILAN_VERI)
+    bolum = bolum_oku(veri or VARSAYILAN_VERI)
     kalite = not args.kalite_yok
 
     istemci = None
@@ -367,7 +373,7 @@ def main(argv: list[str] | None = None) -> Path:
     uzlasma, uzlasma_notu = None, ""
     if args.kosullar or args.altin:
         if args.kosullar:
-            kosullar = kosullari_ayristir(Path(args.kosullar).read_text(encoding="utf-8"))
+            kosullar = kosullari_oku(args.kosullar, bolum)
             kip = f"LLM'siz: koşullar {Path(args.kosullar).name} dosyasından"
             if not istekler:
                 istekler = [k.kaynak_metin for k in kosullar if k.kaynak_metin]

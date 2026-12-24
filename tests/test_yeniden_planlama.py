@@ -261,8 +261,8 @@ def _komut(monkeypatch, capsys, *argv) -> str:
 
 
 def test_komut_satiri_kaydet_ve_onceki(tmp_path, monkeypatch, capsys):
-    k1, k2, p = tmp_path / "k1.json", tmp_path / "k2.json", tmp_path / "p.json"
-    k1.write_text(json.dumps([_yasak("H1", ["Cuma"])]), encoding="utf-8")
+    k1, k2, p = tmp_path / "k1.json", tmp_path / "k2.json", tmp_path / "yeni klasör" / "p.json"
+    k1.write_text(json.dumps([_yasak("H1", ["Cuma"])]), encoding="utf-8-sig")  # PowerShell'in yazdığı gibi, BOM'lu
     _komut(monkeypatch, capsys, "--veri", VERI[1], "--kosullar", k1, "--kaydet", p)
     onceki = Program.model_validate_json(p.read_text(encoding="utf-8"))
     assert len(onceki.atamalar) == 40
@@ -289,10 +289,32 @@ def test_komut_satiri_hatalari_ve_gevsetme(tmp_path, monkeypatch, capsys, bolum,
     with pytest.raises(SystemExit, match="bu bölümün programı değil"):  # --veri unutuldu
         _komut(monkeypatch, capsys, "--veri", VERI[2], "--kosullar", kosullar, "--onceki", p)
     p.write_text('{"atamalar": [{"ders_id": "MAT101"}]}', encoding="utf-8")
-    with pytest.raises(SystemExit, match="önceki program okunamadı"):
+    with pytest.raises(SystemExit, match=r"önceki program geçersiz: .*atamalar\.0\.gun: eksik"):
         _komut(monkeypatch, capsys, "--veri", VERI[1], "--kosullar", kosullar, "--onceki", p)
-    with pytest.raises(SystemExit, match="önceki program okunamadı"):
+    with pytest.raises(SystemExit, match="önceki program okunamadı: .*dosya yok"):
         _komut(monkeypatch, capsys, "--veri", VERI[1], "--kosullar", kosullar, "--onceki", tmp_path / "yok.json")
+    with pytest.raises(SystemExit, match="bölüm verisi okunamadı: .*dosya yok"):
+        _komut(monkeypatch, capsys, "--veri", tmp_path / "yok.json", "--kosullar", kosullar)
+    with pytest.raises(SystemExit, match="bölüm verisi geçersiz: .*ad: eksik"):  # dosyalar karıştı
+        _komut(monkeypatch, capsys, "--veri", "veriler/ornek_kosullar.json", "--kosullar", kosullar)
+
+    def kosul_hatasi(icerik: bytes) -> str:
+        kosullar.write_bytes(icerik)
+        with pytest.raises(SystemExit) as e:
+            _komut(monkeypatch, capsys, "--veri", VERI[1], "--kosullar", kosullar)
+        assert str(kosullar) in e.value.code and "\n" not in e.value.code
+        return e.value.code
+
+    assert "geçerli JSON değil (satır 1, sütun 24)" in kosul_hatasi(b'[{"tip": "zaman_yasak",')
+    assert "geçerli JSON değil" in kosul_hatasi(b"")
+    assert "UTF-8 değil" in kosul_hatasi("[]".encode("utf-16"))  # PowerShell 5.1'de `>` böyle yazar
+    assert "kosullar: eksik" in kosul_hatasi(p.read_bytes())  # koşul yerine program dosyası
+    assert "kosullar: eksik" in kosul_hatasi(b'"metin"')
+    assert "kosullar.0: 'tip' yazılmamış" in kosul_hatasi(b'[{"zorunlu": true}]')
+    assert "kosullar.0: bilinmeyen koşul tipi (olanlar: zaman_yasak, " in kosul_hatasi(b'[{"tip": "yok"}]')
+    bos_gun = {"tip": "bos_gun", "hedef_turu": "grup", "hedef_id": "G3"}
+    assert "kosullar.1.gun: böyle bir alan yok" in kosul_hatasi(json.dumps([bos_gun, bos_gun | {"gun": 1}]).encode())
+    assert "[1] bos_gun: grup 'G9' bölümde yok" in kosul_hatasi(json.dumps([bos_gun, bos_gun | {"hedef_id": "G9"}]).encode())
 
 
 # --- Ölçüm komutu --------------------------------------------------------------------------------------

@@ -16,32 +16,17 @@ import argparse
 import json
 from pathlib import Path
 
-from pydantic import ValidationError
-
-from planlayici.alan import Bolum, Program
+from planlayici.alan import Bolum
 from planlayici.cozucu import coz
 from planlayici.cozucu_onerileri import cozucu_onerileri, oneri_cumlesi
 from planlayici.degerlendirme.degisim import degisim_satirlari, program_degisimi
-from planlayici.kosullar import kosullari_ayristir
+from planlayici.girdi import bolum_oku, kosullari_oku, program_oku
 
 
 def _yazdir_program(bolum: Bolum, program) -> None:
     for g in bolum.gruplar:
         print(f"\n=== {g.ad} ({g.id}) ===")
         print(program.tablo(bolum, g.id))
-
-
-def _onceki_oku(yol: str, bolum: Bolum) -> Program:
-    try:
-        program = Program.model_validate_json(Path(yol).read_text(encoding="utf-8"))
-    except (OSError, UnicodeError) as e:
-        raise SystemExit(f"HATA: önceki program okunamadı: {e}") from None
-    except ValidationError as e:
-        raise SystemExit(f"HATA: önceki program okunamadı: {yol}: {e.errors()[0]['msg']}") from None
-    # Başka bölümün programı sessizce yok sayılmasın ("0 ders değişti" yazardı)
-    if not {a.ders_id for a in program.atamalar} & {d.id for d in bolum.dersler}:
-        raise SystemExit(f"HATA: {yol} bu bölümün programı değil; --veri doğru mu?")
-    return program
 
 
 def main() -> None:
@@ -63,11 +48,11 @@ def main() -> None:
     )
     args = ap.parse_args()
 
-    bolum = Bolum.yukle(args.veri)
-    onceki = _onceki_oku(args.onceki, bolum) if args.onceki else None
+    bolum = bolum_oku(args.veri)
+    onceki = program_oku(args.onceki, bolum) if args.onceki else None
 
     if args.kosullar:
-        kosullar = kosullari_ayristir(Path(args.kosullar).read_text(encoding="utf-8"))
+        kosullar = kosullari_oku(args.kosullar, bolum)
         cozum = coz(
             bolum, kosullar, zaman_siniri_sn=args.zaman_siniri, kalite=args.kalite,
             kalite_siniri_sn=args.kalite_siniri, onceki=onceki,
@@ -113,6 +98,7 @@ def main() -> None:
             for s in degisim_satirlari(bolum, degisim):
                 print(f"  - {s}")
         if args.kaydet:
+            Path(args.kaydet).parent.mkdir(parents=True, exist_ok=True)
             Path(args.kaydet).write_text(cozum.program.model_dump_json(indent=1) + "\n", encoding="utf-8")
             print(f"\nProgram yazıldı: {args.kaydet}")
     elif cozum.durum == "cozumsuz":

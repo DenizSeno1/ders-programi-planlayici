@@ -91,10 +91,17 @@ def test_demo_llm_ile_ve_kiyas(tmp_path, monkeypatch):
     assert "<script>alert" not in html and "&lt;script&gt;alert(1)&lt;/script&gt;" in html
 
 
-def test_demo_arguman_hatalari(tmp_path):
+def test_demo_arguman_hatalari(tmp_path, capsys):
     with pytest.raises(SystemExit):
         main(["--cikti", str(tmp_path / "x.html")])  # istek yok
     with pytest.raises(SystemExit):
         main(["--altin", "--cikti", str(tmp_path / "x.html")])  # --altin senaryosuz
     with pytest.raises(KeyError):
         senaryo_bul("S99")
+    assert senaryo_bul("es4") == senaryo_bul("ES4")
+    with pytest.raises(SystemExit):
+        main(["--senaryo", "S99", "--cikti", str(tmp_path / "x.html")])
+    assert "Senaryo bulunamadı: S99 (olanlar: S1, " in capsys.readouterr().err
+    with pytest.raises(SystemExit, match="koşul dosyası okunamadı: .*dosya yok"):
+        main(["--kosullar", str(tmp_path / "yok.json"), "--cikti", str(tmp_path / "x.html")])
+    assert not (tmp_path / "x.html").exists()

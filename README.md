@@ -188,6 +188,7 @@ planlayici/            # ana Python paketi
   boru_hatti.py        # uçtan uca zincir
   oneri_denetimi.py    # uzlaşma önerilerini çözücüyle dener
   cozucu_onerileri.py  # çelişen koşullar için çözücünün bulduğu en küçük gevşetmeler (LLM'siz)
+  girdi.py             # komutların okuduğu JSON dosyaları; hatalı dosyada anlaşılır mesaj
   demo.py              # sunum için tek sayfalık HTML çıktı
   panel/               # etkileşimli panel: yerel web sunucusu + arayüz (ek paket yok)
   llm/kayit.py         # panel demosu için LLM cevaplarını kaydetme / kayıttan oynatma
