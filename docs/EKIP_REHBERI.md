@@ -120,8 +120,9 @@ En kolayı panel:
 
 Tarayıcıda panel açılır. Başlangıç ekranında **LLM'siz: yalnızca çözücü** kartına tıklayın ya da soldan
 bir senaryo seçip (ör. S7) **Altın koşullarla çöz**'e basın: program 1–2 saniyede gelir. Koşulları
-kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte en az ders oynatılarak güncellenir. S1–S4 çelişkili
-senaryolar. Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut penceresinde Ctrl+C.
+kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte en az ders oynatılarak güncellenir.
+S1–S4 çelişkili senaryolar: her çelişen koşulun altında çözücünün bulduğu en küçük gevşetme çıkar.
+Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut penceresinde Ctrl+C.
 
 Bu komutlar model istemez; Ollama kapalıyken ve internetsiz de çalışır:
 
@@ -214,6 +215,10 @@ Komutların tam listesi README'de. Demo sayfaları gemma4:12b ile Samet'in bilgi
 - **Anlamsal ölçüt:** aynı anlamın başka yazılışını da doğru sayan ikincil ölçüt.
 - **Kalite aşaması:** çözücünün programı toplu saatlerde ve aynı derslikte tutmaya çalıştığı isteğe
   bağlı ikinci aşama (`--kalite`; demoda varsayılan açık).
+- **Önceki programı koruma:** koşullar değişince programı sıfırdan kurmak yerine en az dersi oynatarak
+  güncellemek (`--onceki`; panelde kendiliğinden).
+- **En küçük gevşetme:** çelişen bir koşulun, öbürleri aynen kalırken programı kurduran en küçük
+  değişikliği. Çözücü bulur, LLM kullanmaz.
 - **"Etiket" iki anlamda geçiyor.** *Altın etiket:* setteki doğru cevap (ETIKET_KONTROLU.md). *Koşu
   etiketi:* `--etiket faz3` gibi sonuç dosyasına yazılan ad; tablolar bu adla süzülür.
 - **Fazlar:** Faz 2 istem ayarı, Faz 3 ana deney, Faz 4 genelleme ve model kıyası, Faz 5 rapor
@@ -399,7 +404,7 @@ kaynak belge yazılı.
 2. **Metni kendi cümlelerinizle yazın.** Taslağı bir yapay zekâ aracı derledi (Ek C). Bölümleri
    paylaşın (Bölüm 1'deki tablo). Sayıları değiştirmeyin; bir sayı yanlışsa önce kaynak belgedeki
    tabloyu düzeltin.
-3. **Kaynakça.** Ek B'deki 18 künye APA 7 biçiminde. Bağlantılarını açıp bilgileri karşılaştırın;
+3. **Kaynakça.** Ek B'deki 20 künye APA 7 biçiminde. Bağlantılarını açıp bilgileri karşılaştırın;
    ders başka bir biçim (IEEE vb.) istiyorsa çevirin. Künyeleri bir yapay zekâ aracı web aramasıyla
    kontrol etti ve biçimi o çevirdi; bir insanın da bakması gerekiyor. Ek B'nin sonundaki notlar neyin
    nereden alındığını söylüyor.

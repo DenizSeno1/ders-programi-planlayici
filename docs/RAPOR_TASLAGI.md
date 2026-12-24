@@ -603,10 +603,9 @@ Bütün komutlar: [EKIP_REHBERI.md](EKIP_REHBERI.md); panelin kullanımı: [PANE
 
 ### B. Kaynakça
 
-APA 7 biçiminde. Künyeler 8 Aralık 2026'da (Müller ve ark. ile Phillips ve ark. 25 Aralık'ta) kontrol
-edildi: yazarlar, yıl, yayın yeri ve sayfalar
-yayıncı sayfası, DOI, bildiri kitabı (PMLR, LIPIcs, ICLR, NeurIPS) ya da arXiv kaydıyla karşılaştırıldı;
-sürüm tarihleri GitHub'daki sürüm sayfalarından alındı.
+APA 7 biçiminde, 20 künye. 8 Aralık 2026'da (Müller vd. ile Phillips vd. 25 Aralık'ta) kontrol edildi:
+yazarlar, yıl, yayın yeri ve sayfalar yayıncı sayfası, DOI, bildiri kitabı (PMLR, LIPIcs, ICLR, NeurIPS)
+ya da arXiv kaydıyla karşılaştırıldı; sürüm tarihleri GitHub'daki sürüm sayfalarından alındı.
 
 - AhmadiTeshnizi, A., Gao, W., & Udell, M. (2024). OptiMUS: Scalable optimization modeling with (MI)LP
   solvers and large language models. *Proceedings of Machine Learning Research, 235*, 577–596.
@@ -696,8 +695,8 @@ Projede yapay zekâ iki ayrı rolde kullanıldı:
      puanlama komutu, etiket kontrol formu, uzlaşma önerilerinin çözücü denetimi ve ölçümü, güven
      aralıkları, kurulum betikleri ve denetimi, panelin kayıttan oynatma kipi ve demo kaydı, otomatik
      testler (CI), hazır programı en az değişiklikle güncelleme ve en küçük gevşetme, bu rapor, sunum
-     taslağı ve sunum slaytları. Değişiklikler
-     ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
+     taslağı ve sunum slaytları. Değişiklikler ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin
+     incelemesine sunuldu.
    - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti ve APA 7'ye çevirdi (Ek B).
    - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil
      (Bölüm 6).
