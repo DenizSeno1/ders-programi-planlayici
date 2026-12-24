@@ -3,6 +3,7 @@
 import argparse
 import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -104,6 +105,15 @@ def test_kontrol_komutu(capsys):
     assert kontrol.main(["--llmsiz"]) == 0
     cikti = capsys.readouterr().out
     assert "[TAMAM] Paketler" in cikti and "Demo kaydı" in cikti and "Sonuç: 0 hata" in cikti
+    assert re.search(r"programı \d+,\d sn'de kuruldu", cikti)
+
+
+def test_sonuc_klasoru(tmp_path):
+    """Panel --sonuclar ile başka klasör gösteriyorsa Sistem sekmesi de ona bakar."""
+    assert kontrol.sonuclar(tmp_path).durum == "bilgi"
+    (tmp_path / "a.json").write_text("{}", encoding="utf-8")
+    b = kontrol.sonuclar(tmp_path)
+    assert (b.durum, b.baslik, b.ayrinti) == ("tamam", "Deney sonuçları: 1 dosya", str(tmp_path))
 
 
 # --- kurulum adımları ---------------------------------------------------------------------------
