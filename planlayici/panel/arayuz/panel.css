@@ -684,6 +684,9 @@ button.serit-dugum:hover { background: var(--yuzey-3); }
 
 /* --- Dar ekranlar -------------------------------------------------------------------------- */
 @media (max-width: 1180px) {
+  /* üst bar ~1000 px'te de tek satıra sığsın */
+  .ust-ic { column-gap: .8rem; }
+  .sekmeler button { padding-left: .6rem; padding-right: .6rem; }
   .cz-satir { grid-template-columns: 9.5rem minmax(100px, 1fr) 4rem minmax(0, 1fr) 1rem; gap: .5rem; }
   .serit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .6rem; }
   .serit li:nth-child(3n + 1)::before { content: none; }
