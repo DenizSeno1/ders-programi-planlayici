@@ -155,7 +155,7 @@ flowchart TD
   ve kapasitesi uygun; her ders haftalık saatini tam alır.
 - Her kullanıcı koşulu için bir `e_i` değişkeni: koşulun kısıtları yalnızca `e_i` doğruysa geçerli.
   Zorunlu koşulda `e_i = 1`; tercihte amaç fonksiyonu sağlanmayan tercihlerin ağırlıklarını enazlar.
-- Tek işçi ve sabit tohumla deterministik; süre sınırı 30 sn.
+- Tek işçi ve sabit tohumla aynı bilgisayarda deterministik; süre sınırı 30 sn.
 - **Çelişki tespiti.** Çözüm yoksa önce koşulsuz model denenir (koşulsuz da çözüm yoksa sorun bölüm
   verisindedir). Sonra silme yöntemi: zorunlu koşullar tek tek çıkarılır; çıkarınca çözüm bulunuyorsa
   koşul kümeye geri konur. Kalan küme en küçüktür (herhangi biri kaldırılırsa çözüm var).

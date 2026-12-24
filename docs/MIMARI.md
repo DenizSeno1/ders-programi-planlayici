@@ -92,15 +92,16 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
 - **Yapılandırılmış çıktı.** Mümkünse LLM'den JSON Schema ile kısıtlı çıktı istenir (Ollama
   `response_format` destekler). Desteklemeyen modelde serbest metinden JSON ayıklanır ve
   doğrulayıcı yakalar.
-- **Çözücü deterministik.** Aynı koşullar için aynı sonuç alınır. Rastgelelik yalnızca LLM
-  tarafındadır, o da deneylerde sıcaklık 0 ile sınırlanır.
+- **Çözücü deterministik.** Aynı bilgisayarda aynı koşullar aynı programı verir. Başka bir işletim
+  sisteminde tercih cezası aynı, kendisi farklı bir program çıkabilir (CI'da görüldü). Bunun dışında
+  rastgelelik yalnızca LLM tarafındadır, o da deneylerde sıcaklık 0 ile sınırlanır.
 - **Program kalitesi isteğe bağlı ikinci aşama.** `--kalite` ile çözücü, çözümü bulduktan sonra
   aynı dersi aynı derslikte ve toplu saatlerde işlemeye çalışır. Kalite hiçbir tercihin önüne
   geçmez; süre deterministik zamanla sınırlı olduğu için sonuç yine tekrarlanabilir
   (bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md)).
 - **Koşullar değişince program baştan kurulmaz.** `coz(..., onceki=program)` eldeki programdan en az
   uzaklaşan programı arar: önce saati değişen ders sayısı, sonra yalnızca dersliği değişen ders sayısı
-  enazlanır; tercih cezası kötüleşemez. Panel her değişiklikte bunu kullanır; deneyler `onceki`
+  enazlanır, eşitlikte saatler ve derslikler de korunur; tercih cezası kötüleşemez. Panel her değişiklikte bunu kullanır; deneyler `onceki`
   vermediği için sonuçları aynı kalır. Hazır programa istek eklenirken LLM yalnızca yeni isteği okur
   (bkz. [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)).
 - **En küçük gevşetmeyi çözücü bulur.** Çelişen her koşul için, öbürleri aynen kalırken programı
@@ -113,7 +114,8 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   - `oynat` kipinde aynı soruyu kayıttan cevaplar; kayıtta yoksa hata verir, cevap uydurmaz.
 
   Çözücü deterministik olduğu için kayıttan oynayan panel, kod değişmedikçe kaydın yapıldığı
-  koşudaki koşulları, programı, çelişkiyi ve öneri denetimini gösterir. Deney komutları
+  koşudaki koşulları, çelişkiyi ve öneri denetimini gösterir; program başka bir işletim sisteminde
+  farklı olabilir. Deney komutları
   `istemci_olustur()`'u kullanır ve kaydı hiç okumaz: ölçümler her zaman canlı modelle yapılır
   (bkz. [KURULUM.md](KURULUM.md)).
 - **Panel zinciri izler, değiştirmez.** `planlayici/panel/izleme.py` LLM istemcisini sarar: her

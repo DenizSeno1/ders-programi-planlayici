@@ -32,6 +32,7 @@ Koşulları sağlayan programlar şu sırayla karşılaştırılır; üstteki he
 | 3 | yalnızca dersliği değişen ders sayısı | saatleri aynı kalan ders |
 | 4 | kalite cezası | kalite aşaması açıksa ([PROGRAM_KALITESI.md](PROGRAM_KALITESI.md)) |
 | 5 | taşınan ders saati | eşitlikte daha az saat oynasın |
+| 6 | dersliği değişen ders saati | yerinde kalan saat eski dersliğinde, taşınan saat mümkünse dersin eskiden kullandığı derslikte olsun |
 
 **Neden saat değil ders sayılıyor?** Haftada üç saatin biri de üçü de taşınsa değişiklik o dersi alan
 herkese duyurulur. Birim saat olsaydı çözücü bir dersin tek saatini koparıp başka güne koymayı, dersi
@@ -42,7 +43,9 @@ bütün halinde taşımaya yeğlerdi. Bu bir tasarım tercihidir; kullanıcılar
 
 1. İlk çözüm her zamanki gibi, önceki programa bakmadan. Program yoksa sonuç aynıdır: çelişen küme.
 2. Ara çözüm: tercih cezası ilkinden kötü olamaz (kısıt), amaç önceki programa uzaklık. Süre kalite
-   aşamasındaki gibi deterministik zamanla sınırlıdır; aynı girdi aynı programı verir.
+   aşamasındaki gibi deterministik zamanla sınırlıdır; aynı girdi aynı bilgisayarda aynı programı verir.
+   Başka bir işletim sisteminde çözücü başka bir program bulabiliyor (CI'da görüldü); önceki program
+   aynıysa en az olduğu kanıtlanan sayılar değişmez.
 3. Kalite aşaması (açıksa) bulunan değişim sayısını aşamaz. Önceki program olduğu gibi kalabildiyse hiç
    çalışmaz.
 4. Değişen dersleri çözücüden bağımsız `planlayici/degerlendirme/degisim.py` yeniden sayar. Paneldeki
@@ -88,20 +91,20 @@ geliştirme seti). İlk üçüyle program kurulur, dördüncüsü sonradan gelen
 zorunlu koşul, 27'sinde tercih). Dört koşulla program iki yoldan kurulur: **baştan** (panelin önceki
 davranışı) ve **koruyarak**. Ayarlar panelinkilerdir: kalite aşaması açık.
 
-25 Aralık 2026, commit `e3b258e` (çalışma ağacı temiz), tohum 100, bölüm başına 40 vaka, 4 süreç,
+25 Aralık 2026, commit `d63c12c` (çalışma ağacı temiz), tohum 100, bölüm başına 40 vaka, 4 süreç,
 Samet'in bilgisayarı. Tasarım sırasında tohum 1 ve 2'ye bakıldı, 100 yalnızca ölçümde kullanıldı. Ölçüm iki
 kez koşuldu; süreler dışında bütün sayılar aynı çıktı.
 
-| Bölüm | Vakalar | Yol | Saati değişen ders (ort. / ortanca / en çok) | Yalnızca dersliği değişen (ort.) | Taşınan saat (ort.) | Kalite cezası (ort. / en çok) | Tercih cezası (toplam) | Süre ort. / en çok (sn) |
-|---|---|---|---|---|---|---|---|---|
-| 1 | hepsi (40) | baştan | 13.5 / 14 / 14 | 0.2 | 36.1 | 0.0 / 0 | 0 | 1.0 / 2.1 |
-| 1 | hepsi (40) | koruyarak | 0.4 / 0 / 2 | 0.1 | 1.1 | 0.0 / 1 | 0 | 0.3 / 0.5 |
-| 1 | önceki program yetmeyenler (17) | baştan | 13.4 / 14 / 14 | 0.3 | 35.9 | 0.0 / 0 | 0 | 1.0 / 2.1 |
-| 1 | önceki program yetmeyenler (17) | koruyarak | 1.0 / 1 / 2 | 0.2 | 2.5 | 0.1 / 1 | 0 | 0.3 / 0.5 |
-| 2 | hepsi (40) | baştan | 17.1 / 18 / 18 | 0.2 | 45.0 | 0.2 / 1 | 0 | 1.7 / 5.4 |
-| 2 | hepsi (40) | koruyarak | 0.3 / 0 / 1 | 0.0 | 0.5 | 0.2 / 1 | 0 | 0.4 / 0.7 |
-| 2 | önceki program yetmeyenler (11) | baştan | 17.5 / 18 / 18 | 0.3 | 46.6 | 0.4 / 1 | 0 | 1.7 / 3.0 |
-| 2 | önceki program yetmeyenler (11) | koruyarak | 1.0 / 1 / 1 | 0.0 | 1.8 | 0.4 / 1 | 0 | 0.5 / 0.7 |
+| Bölüm | Vakalar | Yol | Saati değişen ders (ort. / ortanca / en çok) | Yalnızca dersliği değişen (ort.) | Taşınan saat (ort.) | Dersliği değişen saat (ort.) | Kalite cezası (ort. / en çok) | Tercih cezası (toplam) | Süre ort. / en çok (sn) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | hepsi (40) | baştan | 13.5 / 14 / 14 | 0.2 | 36.1 | 18.4 | 0.0 / 0 | 0 | 1.0 / 2.5 |
+| 1 | hepsi (40) | koruyarak | 0.4 / 0 / 2 | 0.1 | 1.1 | 0.2 | 0.0 / 1 | 0 | 0.4 / 0.6 |
+| 1 | önceki program yetmeyenler (17) | baştan | 13.4 / 14 / 14 | 0.3 | 35.9 | 19.5 | 0.0 / 0 | 0 | 1.1 / 2.5 |
+| 1 | önceki program yetmeyenler (17) | koruyarak | 1.0 / 1 / 2 | 0.2 | 2.5 | 0.5 | 0.1 / 1 | 0 | 0.4 / 0.6 |
+| 2 | hepsi (40) | baştan | 17.1 / 18 / 18 | 0.2 | 45.0 | 13.6 | 0.2 / 1 | 0 | 1.8 / 5.7 |
+| 2 | hepsi (40) | koruyarak | 0.3 / 0 / 1 | 0.0 | 0.5 | 0.0 | 0.2 / 1 | 0 | 0.4 / 0.6 |
+| 2 | önceki program yetmeyenler (11) | baştan | 17.5 / 18 / 18 | 0.3 | 46.6 | 12.6 | 0.4 / 1 | 0 | 1.8 / 3.4 |
+| 2 | önceki program yetmeyenler (11) | koruyarak | 1.0 / 1 / 1 | 0.0 | 1.8 | 0.0 | 0.4 / 1 | 0 | 0.5 / 0.6 |
 
 - Bölüm 1 (14 ders): 40 vakanın 40'ı ölçüldü. Önceki program 23 vakada yeni koşulu zaten sağlıyordu.
   Koruyarak saati değişen ders → vaka: 0 → 26, 1 → 11, 2 → 3.
@@ -116,8 +119,12 @@ Bulgular:
    Bölüm 1'deki 17 vakanın 3'ünde hiçbir saat oynamadı, bir dersin dersliğini değiştirmek yetti.
 2. **Bedeli küçük.** Tercih cezası iki yolda da 0. Önceki programın yetmediği 28 vakanın 27'sinde kalite
    cezası baştan kurulanla aynı, birinde 1 puan kötü.
-3. **Daha kısa sürüyor**: ortalama 0,3–0,5 sn; baştan kurmak 1,0–1,7 sn. Önceki program kalabildiyse kalite
+3. **Daha kısa sürüyor**: ortalama 0,4–0,5 sn; baştan kurmak 1,0–1,8 sn. Önceki program kalabildiyse kalite
    aşaması hiç çalışmıyor, kalamadıysa arama alanı küçülüyor.
+4. **Derslikler de korunuyor.** Aynı 28 vakada yalnızca 9 ders saati başka dersliğe geçti; üç vakadaki bu
+   saatlerde yeni koşulun kendisi dersi başka dersliğe istiyordu. 6. ölçüt ilk sürümde yoktu: saati değişen
+   dersin yerinde kalan saatleri de boş yere derslik değiştirebiliyordu (13 vakada 43 saat). Eksiği CI'ın
+   Linux'ta düşen bir testi gösterdi; ölçüt eklenince öbür sayılar vaka vaka aynı kaldı.
 
 ### Nasıl okunmalı
 
@@ -213,7 +220,8 @@ Kod: `planlayici/cozucu/gevsetme.py` (arama), `planlayici/cozucu_onerileri.py` (
   denendi: hiçbiri program vermedi.
 
 İki denetimin küçük birer kesiti testlerde (`tests/test_yeniden_planlama.py`, `tests/test_gevsetme.py`)
-her PR'da çalışır.
+her PR'da, üç işletim sisteminde çalışır. Dersliği değişen saatin en az olduğu da orada ayrı bir modelle
+sınanır.
 
 ## İlgili çalışmalar
 

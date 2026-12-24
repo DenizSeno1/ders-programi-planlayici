@@ -32,10 +32,10 @@ dersi olduğu).
 2. İkinci çözümde amaç `M × tercih cezası + kalite cezası`. M, kalite cezasının alabileceği en büyük
    değerden büyük: kalite hiçbir zaman bir tercihin önüne geçmez. Ayrıca tercih cezası ilk
    çözümdekinden kötü olamaz (kısıt). İlk çözüm ipucu olarak verilir.
-3. Süre **deterministik zamanla** sınırlanır (varsayılan 15). Tek işçi ve sabit tohumla sonuç makineden
-   ve makinenin o anki yükünden bağımsız tekrarlanır (testte sınanıyor). Bu makinede deterministik
-   zamanın 1 birimi duvar saatinde yaklaşık 1,1–1,4 sn sürdü; çözücü en iyiyi ispatlarsa daha erken
-   biter.
+3. Süre **deterministik zamanla** sınırlanır (varsayılan 15). Tek işçi ve sabit tohumla sonuç makinenin
+   hızına ve o anki yüküne bağlı değildir (testte sınanıyor). Başka bir işletim sisteminde çözücü başka
+   bir program bulabilir (25 Aralık 2026'da CI'da görüldü). Bu makinede deterministik zamanın 1 birimi
+   duvar saatinde yaklaşık 1,1–1,4 sn sürdü; çözücü en iyiyi ispatlarsa daha erken biter.
 4. Bildirilen kalite cezası programdan hesaplanır. Yeni program ilkinden kötü çıkarsa ilki kalır.
 
 Kod: `planlayici/cozucu/cpsat.py` (`_kalite_cezasi`, `_kaliteyi_iyilestir`). Ölçütler çözücüden
