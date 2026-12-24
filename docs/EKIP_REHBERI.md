@@ -58,7 +58,7 @@ Ayrıntılar, seçenekler ve kurulum sorunları: [KURULUM.md](KURULUM.md).
 | Python | 3.12, 3.13 ya da 3.14 | 3.15 desteklenmiyor: OR-Tools'un paketi yok. Ölçümler 3.14.10 ile yapıldı. Kurulum betiği uygun sürümü bulur; Windows'ta yoksa winget'le kurmayı önerir |
 | Ollama | 0.40 ya da üstü | Yalnızca canlı LLM için. Ölçümler 0.40.21 ile yapıldı. Ollama'sız bilgisayarda panel demosu kayıttan oynar (2.2) |
 | Disk | ~1 GB; modellerle 9–21 GB | gemma4:12b 8,0 GB, qwen3.5:9b 6,6 GB, qwen3.5:4b 3,3 GB, qwen3.5:2b 2,7 GB |
-| Ekran kartı | isteğe bağlı | gemma4:12b ekran kartında 8,8 GB ister. Daha küçük kartta ya da yalnız işlemciyle de çalışır ama yavaşlar: RTX 5070 Ti'de 7 sn süren üç istek, güçlü bir masaüstü işlemcide 81 sn sürdü ([KURULUM.md](KURULUM.md)) |
+| Ekran kartı | isteğe bağlı | gemma4:12b ekran kartında 8,8 GB ister. Daha küçük kartta ya da yalnız işlemciyle de çalışır ama yavaşlar: RTX 5070 Ti'de 7–8 sn süren üç istek, güçlü bir masaüstü işlemcide 81 sn sürdü ([KURULUM.md](KURULUM.md)) |
 
 Repoyu kısa bir klasöre indirin (ör. `C:\projeler`). Yol çok uzunsa ortools kurulurken *"DLL load
 failed ... Dosya adı veya uzantısı çok uzun"* hatası çıkar.

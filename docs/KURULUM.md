@@ -127,11 +127,12 @@ Modellerin istediği yer (8192 bağlamla, RTX 5070 Ti 16 GB'ta ölçüldü):
 
 Kart yetmezse model işlemciye taşar ve yavaşlar; `python -m planlayici.kontrol --model-yukle` bunu
 *"GPU'da %…"* diye gösterir. **Ekran kartı hiç yoksa** model yalnız işlemciyle de çalışır (gemma4:12b
-yaklaşık 7 GB boş bellek ister). Ölçüm: üç örnek istek, `python -m planlayici`, gemma4:12b.
+yaklaşık 7 GB boş bellek ister). Ölçüm: paneldeki üç örnek istekten program, komut satırından
+(`python -m planlayici "istek 1" "istek 2" "istek 3"`), gemma4:12b, öz-kontrol açık.
 
 | | Model yüklenirken (ilk) | Sonraki |
 |---|---|---|
-| RTX 5070 Ti | 14 sn | 7 sn |
+| RTX 5070 Ti | 12–14 sn | 7–8 sn |
 | Yalnız işlemci (Ryzen 7 9800X3D, masaüstü) | 103 sn | 81 sn |
 
 Dizüstü işlemcide ölçmedik; daha uzun sürmesini bekleyin. Böyle bir bilgisayarda demo için kayıttan
