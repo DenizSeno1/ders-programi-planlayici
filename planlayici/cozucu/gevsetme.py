@@ -42,9 +42,10 @@ from planlayici.kosullar import (
     ZamanZorunlu,
 )
 
-# Eşit küçüklükte iki gevşetmeden saatleri bitişik olan okunur ("09:00–13:00 arası"); bu ikincil ölçüt
-# asıl ölçünün önüne geçmesin diye asıl ölçü bu sayıyla çarpılır (bir günde en çok 4 ayrı saat parçası olur).
-_AGIRLIK = 5
+# Eşit küçüklükte iki gevşetmeden saatleri bitişik olan seçilir ("09:00–11:00", "09:00–10:00 ve 16:00–17:00"
+# değil). Bu ikincil ölçüt asıl ölçünün önüne geçmesin diye asıl ölçü bu sayıyla çarpılır: 8 saatlik günde
+# koşulun kalan saatleri ile değişen saatleri en çok 4'er ayrı parça olur.
+_AGIRLIK = 9
 
 
 class Gevsetme(BaseModel):
@@ -200,11 +201,14 @@ def _zaman_modeli(k, bolum: Bolum, kosul: ZamanYasak | ZamanZorunlu):
                 m.add(k.y[(d, g, s)] <= saat[s])
         miktar = sum(dilim.values()) - len(eski_gunler) * len(eski_saatler)
 
+    # Yasakta serbest kalabilecek, izinde eklenebilecek saatler
+    degisen = {s: 1 - v if yasak else v for s, v in saat.items() if (s in eski_saatler) == yasak}
     baslar = []
-    for s in SAATLER:
-        b = m.new_bool_var(f"gevsek_parca_{s}")
-        m.add(b >= saat[s] - (saat[s - 1] if s - 1 in saat else 0))
-        baslar.append(b)
+    for ad, saatler in (("yeni", saat), ("degisen", degisen)):
+        for s, v in saatler.items():
+            b = m.new_bool_var(f"gevsek_parca_{ad}_{s}")
+            m.add(b >= v - (saatler[s - 1] if s - 1 in saatler else 0))
+            baslar.append(b)
 
     def oku(solver):
         yeni_gunler = {g for g in gunler if solver.value(gun[g])}

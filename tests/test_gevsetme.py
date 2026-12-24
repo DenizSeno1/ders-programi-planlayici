@@ -36,7 +36,7 @@ def _gevset(liste, i, bolum_no=1):
 
 @pytest.mark.parametrize("liste, i, miktar, yeni", [
     ([YALNIZ_PZT_SALI, MAX3], 1, 1, {"max_saat": 4}),  # 7 saat iki güne: 4 + 3
-    ([CAR_PER_CUM_YASAK, MAX3], 0, 3, {"gunler": ["Çarşamba", "Perşembe", "Cuma"], "saatler": [9, 10, 11, 12, 13, 14, 15]}),
+    ([CAR_PER_CUM_YASAK, MAX3], 0, 3, {"gunler": ["Çarşamba", "Perşembe", "Cuma"]}),  # üç günde birer saat
     ([YALNIZ_PZT_SALI, MAX3], 0, 8, {"saatler": None}),  # bir gün daha
     ([{"tip": "ders_blok", "ders_id": "MAT101", "blok_uzunlugu": 4}, MAX3], 0, 2, {"blok_uzunlugu": 2}),
     ([{"tip": "ayni_gun_olmasin", "ders_idler": ["MAT101", "FIZ101", "BMT101", "BMT103", "MAT201", "BMT201"]}], 0, 1, {}),
@@ -62,6 +62,18 @@ def test_eklenen_gun_ve_listeden_cikan_ders():
     liste = ["MAT101", "FIZ101", "BMT101", "BMT103", "MAT201", "BMT201"]
     _, g = _gevset([{"tip": "ayni_gun_olmasin", "ders_idler": liste}], 0)
     assert set(g.yeni_kosul.ders_idler) < set(liste) and len(g.yeni_kosul.ders_idler) == 5
+
+
+def test_serbest_kalan_saatler_bitisik():
+    """Eşit küçüklükte gevşetmelerden saatleri dağınık olan seçilmez: 7 saat, her gün en çok 3; cuma da kapalı."""
+    kosullar, g = _gevset([
+        {"tip": "zaman_yasak", **H1, "gunler": ["Salı", "Çarşamba", "Perşembe", "Cuma"]}, MAX3,
+        {"tip": "zaman_yasak", **H1, "gunler": ["Cuma"]},
+    ], 0)
+    assert g.miktar == 8 and g.kanitli  # dört günde ikişer saat: cumanınki işe yaramaz ama biçim ayıramıyor
+    serbest = sorted(set(SAATLER) - set(g.yeni_kosul.saatler))
+    assert serbest in ([9, 10], [15, 16])
+    assert " ve 1" not in gevsetme_metni(kosullar[0], g.yeni_kosul, BOLUM[1]).split("günleri")[1]
 
 
 def test_derslik_gevsetmesi():
