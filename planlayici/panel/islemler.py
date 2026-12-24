@@ -13,6 +13,7 @@ import threading
 import time
 import urllib.request
 import uuid
+from collections import Counter
 from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
@@ -24,7 +25,7 @@ from planlayici.cozucu import CozumSonucu, coz
 from planlayici.degerlendirme.denetleyici import denetle
 from planlayici.degerlendirme.kalite import program_kalitesi
 from planlayici.demo import KOK, kosul_aciklamasi
-from planlayici.kosullar import KOSUL_TIPLERI, Kosul, kosullari_ayristir, referans_hatalari
+from planlayici.kosullar import KOSUL_TIPLERI, Kosul, kanonik, kosullari_ayristir, referans_hatalari
 from planlayici.llm.istemci import yerel_adres, yerel_agda_mi
 from planlayici.llm.kayit import (
     KIPLER,
@@ -34,6 +35,7 @@ from planlayici.llm.kayit import (
     kayit_ayari,
     oynatan_kur,
 )
+from planlayici.panel.izleme import IptalEdildi, IzleyenIstemci
 
 BOLUMLER = {
     1: {
@@ -54,8 +56,8 @@ ONERILEN_MODEL = "gemma4:12b"
 # Bağlam penceresi bundan kısaysa Ollama uzun istemi hata vermeden kırpar (docs/YEREL_LLM.md)
 ONERILEN_BAGLAM = 8192
 
-# Planla sekmesindeki örnek istekler (panel.js'teki ORNEKLER ile aynı olmalı; test denetler).
-# Kayıttan oynatma bunları kaydeder (planlayici/llm/kayit.py).
+# Planla sekmesindeki örnek istekler; arayüz bunları /api/durum'dan alır. Kayıttan oynatma da
+# bunları kaydeder (planlayici/llm/kayit.py): değişirse demo kaydı yenilenmeli.
 ORNEK_ISTEKLER = {
     1: (
         "Ahmet Hoca cuma günleri gelemiyor",
@@ -158,6 +160,12 @@ def _ilgili_dersler(kosul, bolum: Bolum) -> list[str]:
     return []
 
 
+def _aciklama(kosul, bolum: Bolum) -> str:
+    """Koşulun Türkçe açıklaması; bölümde olmayan bir kimlik geçiyorsa koşulun tipi ve nedeni."""
+    hatalar = referans_hatalari(kosul, bolum)
+    return f"{kosul.tip}: {', '.join(hatalar)}" if hatalar else kosul_aciklamasi(kosul, bolum)
+
+
 def kosul_sozlugu(kosul, bolum: Bolum) -> dict:
     return {
         "kosul": kosul.model_dump(),
@@ -214,6 +222,7 @@ def cozum_sozlugu(bolum: Bolum, kosullar: list[Kosul], cozum: CozumSonucu) -> di
     d = {
         "durum": cozum.durum,
         "sure_sn": round(cozum.sure_sn, 2),
+        "kalite_sure_sn": round(cozum.kalite_sure_sn, 2),
         "ceza": cozum.ceza,
         "saglanmayan_tercihler": cozum.saglanmayan_tercihler,
         "celisen_kosullar": cozum.celisen_kosullar,
@@ -281,8 +290,8 @@ def coz_yukle(bolum_no: int, kosul_listesi, kalite: bool = True, zaman_siniri_sn
 
 def _cozum_ozeti(cozum: CozumSonucu) -> str:
     if cozum.durum == "cozuldu":
-        ek = f", kalite cezası {cozum.kalite_cezasi}" if cozum.kalite_cezasi is not None else ""
-        return f"Program bulundu ({cozum.sure_sn:.1f} sn{ek})"
+        ek = f" (kalite cezası {cozum.kalite_cezasi})" if cozum.kalite_cezasi is not None else ""
+        return f"Program bulundu{ek}"
     if cozum.durum == "cozumsuz":
         if cozum.temel_kurallar_cozumsuz:
             return "Koşullar olmadan da çözüm yok"
@@ -475,51 +484,131 @@ def _model_adi(istemci) -> str:
 
 
 class Is:
-    """Bir arka plan işi ve adımları. Arayüz `sozluk()`'ü yarım saniyede bir sorar."""
+    """Bir arka plan işi: adımları ve LLM çağrıları. Arayüz `sozluk()`'ü iş sürerken sorar.
 
-    def __init__(self, tur: str):
+    Çağrıların tam metni (istem, cevap, şema) büyük olduğu için `sozluk()`'e girmez; tek tek
+    `cagri_ayrintisi()` ile alınır.
+    """
+
+    def __init__(self, tur: str, girdi: dict | None = None):
         self.id = uuid.uuid4().hex[:12]
         self.tur = tur
-        self.durum = "calisiyor"  # calisiyor | bitti | hata
+        self.girdi = girdi or {}  # işi başlatan istek; sayfa yenilenince arayüz süren işe bununla döner
+        self.durum = "calisiyor"  # calisiyor | bitti | hata | durduruldu
         self.adimlar: list[dict] = []
+        self.cagrilar: list[dict] = []
         self.sonuc: dict | None = None
         self.hata: str | None = None
         self.baslangic = time.monotonic()
         self.bitis: float | None = None
         self._kilit = threading.Lock()
+        self._durdur = threading.Event()
 
-    def adim(self, ad: str, ayrinti: str = "", alt: bool = False) -> dict:
-        a = {"ad": ad, "ayrinti": ayrinti, "durum": "calisiyor", "sure_sn": None, "alt": alt}
-        a["_t"] = time.monotonic()
+    def _gecen(self) -> float:
+        return time.monotonic() - self.baslangic
+
+    # --- adımlar ---
+
+    def adim(self, ad: str, ayrinti: str = "", alt: bool = False, tur: str = "") -> dict:
+        a = {
+            "ad": ad, "ayrinti": ayrinti, "durum": "calisiyor", "sure_sn": None, "alt": alt, "tur": tur,
+            "bas_sn": round(self._gecen(), 2), "_t": time.monotonic(),
+        }
         with self._kilit:
             self.adimlar.append(a)
         return a
 
-    def bitir(self, a: dict, ayrinti: str | None = None, durum: str = "bitti") -> None:
+    def bitir(self, a: dict, ayrinti: str | None = None, durum: str = "bitti", **ek) -> None:
         with self._kilit:
             a["durum"] = durum
             a["sure_sn"] = round(time.monotonic() - a["_t"], 1)
             if ayrinti is not None:
                 a["ayrinti"] = ayrinti
+            a.update(ek)
+
+    # --- LLM çağrıları (planlayici/panel/izleme.py yazar) ---
+
+    def cagri_basla(
+        self, ajan: str, mesajlar: list[dict], sema: dict | None, istek_no: int | None = None, deneme: int = 1
+    ) -> dict:
+        c = {
+            "ajan": ajan, "istek_no": istek_no, "deneme": deneme, "durum": "calisiyor",
+            "bas_sn": round(self._gecen(), 2), "sure_sn": None, "ozet": "", "dikkat": False,
+            "_t": time.monotonic(), "_mesajlar": [dict(m) for m in mesajlar], "_sema": sema, "_cevap": None,
+        }
+        with self._kilit:
+            c["no"] = len(self.cagrilar) + 1
+            self.cagrilar.append(c)
+        return c
+
+    def cagri_bitir(self, c: dict, cevap: str | None = None, hata: str | None = None, **ek) -> None:
+        with self._kilit:
+            c["durum"] = "bitti" if hata is None else "hata"
+            c["sure_sn"] = round(time.monotonic() - c["_t"], 2)
+            c["_cevap"] = cevap
+            if hata is not None:
+                c.update(ozet=hata, dikkat=True)
+            c.update(ek)
+
+    def cagri_ayrintisi(self, no: int) -> dict | None:
+        """Çağrının tamamı: gönderilen mesajlar, istenen JSON şeması ve modelin ham cevabı."""
+        with self._kilit:
+            c = next((c for c in self.cagrilar if c["no"] == no), None)
+            if c is None:
+                return None
+            return _acik(c) | {"mesajlar": c["_mesajlar"], "sema": c["_sema"], "cevap": c["_cevap"]}
+
+    # --- durdurma ---
+
+    def durdur(self) -> None:
+        """İşi durdurmayı ister. Süren LLM çağrısı yarıda kesilmez; o bitince iş bırakılır."""
+        self._durdur.set()
+
+    def durdurulduysa_birak(self) -> None:
+        if self._durdur.is_set():
+            raise IptalEdildi
+
+    def bekle(self, sn: float) -> None:
+        """Durdurma isteğine hemen cevap veren bekleme."""
+        if self._durdur.wait(sn):
+            raise IptalEdildi
+
+    # --- arayüze ---
 
     def sozluk(self) -> dict:
         simdi = time.monotonic()
         with self._kilit:
-            adimlar = []
-            for a in self.adimlar:
-                kopya = {k: v for k, v in a.items() if not k.startswith("_")}
-                if a["durum"] == "calisiyor":
-                    kopya["gecen_sn"] = round(simdi - a["_t"], 1)
-                adimlar.append(kopya)
             return {
                 "id": self.id,
                 "tur": self.tur,
+                "girdi": self.girdi,
                 "durum": self.durum,
-                "adimlar": adimlar,
+                "durduruluyor": self.durum == "calisiyor" and self._durdur.is_set(),
+                "adimlar": [_acik(a, simdi) for a in self.adimlar],
+                "cagrilar": [_acik(c, simdi) for c in self.cagrilar],
                 "sonuc": self.sonuc if self.durum == "bitti" else None,
                 "hata": self.hata,
                 "gecen_sn": round((self.bitis or simdi) - self.baslangic, 1),
             }
+
+    def kapat(self, durum: str, sonuc: dict | None = None, hata: str | None = None) -> None:
+        with self._kilit:
+            if durum != "bitti":
+                for a in [*self.adimlar, *self.cagrilar]:
+                    if a["durum"] == "calisiyor":
+                        a["durum"] = durum
+                        a["sure_sn"] = round(time.monotonic() - a["_t"], 1)
+            self.sonuc, self.hata = sonuc, hata
+            self.bitis = time.monotonic()
+            self.durum = durum
+
+
+def _acik(kayit: dict, simdi: float | None = None) -> dict:
+    """Adımın ya da çağrının arayüze giden alanları ("_" ile başlayanlar içeride kalır)."""
+    d = {k: v for k, v in kayit.items() if not k.startswith("_")}
+    if simdi is not None and kayit["durum"] == "calisiyor":
+        d["gecen_sn"] = round(simdi - kayit["_t"], 1)
+    return d
 
 
 def hata_metni(e: BaseException) -> str:
@@ -539,11 +628,13 @@ class IsYoneticisi:
         self._isler: dict[str, Is] = {}
         self._kilit = threading.Lock()
         self._llm = threading.Lock()
+        self._suren: Is | None = None
 
-    def baslat(self, tur: str, hedef: Callable[[Is], dict]) -> Is:
+    def baslat(self, tur: str, hedef: Callable[[Is], dict], girdi: dict | None = None) -> Is:
         if not self._llm.acquire(blocking=False):
-            raise Mesgul("Başka bir LLM işi sürüyor; bitmesini bekleyin.")
-        is_ = Is(tur)
+            raise Mesgul("Başka bir LLM işi sürüyor; bitmesini bekleyin ya da durdurun.")
+        is_ = Is(tur, girdi)
+        self._suren = is_
         with self._kilit:
             self._isler[is_.id] = is_
             bitenler = [i for i in self._isler.values() if i.durum != "calisiyor"]
@@ -551,22 +642,19 @@ class IsYoneticisi:
                 del self._isler[eski.id]
 
         def calis() -> None:
+            durum, sonuc, hata = "hata", None, None
             try:
                 sonuc = hedef(is_)
-                with is_._kilit:
-                    is_.sonuc = sonuc
-                    is_.durum = "bitti"
+                durum = "bitti"
+            except IptalEdildi:
+                durum = "durduruldu"
             except Exception as e:  # işin hatası arayüzde gösterilir
-                with is_._kilit:
-                    for a in is_.adimlar:
-                        if a["durum"] == "calisiyor":
-                            a["durum"] = "hata"
-                            a["sure_sn"] = round(time.monotonic() - a["_t"], 1)
-                    is_.hata = hata_metni(e)
-                    is_.durum = "hata"
+                hata = hata_metni(e)
             finally:
-                is_.bitis = time.monotonic()
+                # Önce kilit: arayüz işin bittiğini görünce hemen yenisini başlatabilsin
+                self._suren = None
                 self._llm.release()
+                is_.kapat(durum, sonuc, hata)
 
         threading.Thread(target=calis, name=f"panel-{tur}", daemon=True).start()
         return is_
@@ -577,6 +665,10 @@ class IsYoneticisi:
 
     def calisiyor_mu(self) -> bool:
         return self._llm.locked()
+
+    def suren(self) -> Is | None:
+        """Şu an süren LLM işi (sayfa yenilenince arayüz ona döner)."""
+        return self._suren
 
 
 def kiyas_sozlugu(bolum: Bolum, kosullar: list[Kosul], kiyas) -> dict:
@@ -613,11 +705,54 @@ def _kiyas_ozeti(k: dict) -> str:
     )
 
 
+def altinla_esle(kosullar: list[Kosul], altin: list[Kosul]) -> tuple[list[bool], list[Kosul]]:
+    """Hangi koşullar altın etikette de var, altından hangileri eksik? (kosullar.kanonik ile)"""
+    kalan = Counter(kanonik(k) for k in altin)
+    eslesen = []
+    for k in kosullar:
+        a = kanonik(k)
+        eslesen.append(kalan[a] > 0)
+        kalan[a] -= kalan[a] > 0
+    eksik = []
+    for k in altin:
+        a = kanonik(k)
+        if kalan[a] > 0:
+            kalan[a] -= 1
+            eksik.append(k)
+    return eslesen, eksik
+
+
+def altin_kiyasi(bolum_no: int, istekler: list[str], kosullar: list[Kosul]) -> dict | None:
+    """İstekler bir senaryonunkilerle birebir aynıysa LLM'in koşulları altın etiketle karşılaştırılır.
+
+    Eşleme deneylerdeki gibidir (kosullar.kanonik; bkz. degerlendirme/metrikler.py): `eslesen`,
+    koşullarla aynı sırada, hangilerinin altın etikette de olduğunu; `eksik`, LLM'in çıkarmadığı
+    altın koşulları söyler. Başka istekler için etiket yoktur, None döner.
+    """
+    s = next((s for s in _senaryolar() if s["bolum"] == bolum_no and s["istekler"] == istekler), None)
+    if s is None:
+        return None
+    bolum = bolum_yukle(bolum_no)
+    altin = kosullari_ayristir(s["beklenen_kosullar"])
+    eslesen, eksik = altinla_esle(kosullar, altin)
+    return {
+        "senaryo": s["id"],
+        "cozulebilir": s["cozulebilir"],
+        "altin_sayisi": len(altin),
+        "tam_eslesme": all(eslesen) and not eksik,
+        "eslesen": eslesen,
+        "eksik": [
+            kosul_aciklamasi(k, bolum) + ("" if k.zorunlu else f" (tercih, ağırlık {k.agirlik})") for k in eksik
+        ],
+    }
+
+
 def _uzlastir(is_: Is, istemci, bolum: Bolum, kosullar: list[Kosul], cozum: CozumSonucu) -> dict:
     from planlayici.ajanlar.uzlastirici import Uzlastirici
     from planlayici.oneri_denetimi import denetim_ozeti, onerileri_denetle
 
-    adim = is_.adim("Uzlaştırıcı", "LLM çelişkiyi açıklıyor ve uzlaşma öneriyor")
+    istemci.istek_no = None
+    adim = is_.adim("Uzlaştırıcı", "LLM çelişkiyi açıklıyor ve uzlaşma öneriyor", tur="uzlastirici")
     metinli = _metinli(kosullar, bolum)
     u = Uzlastirici(istemci, bolum).oner(metinli, cozum.celisen_kosullar, cozum.temel_kurallar_cozumsuz)
     yedek = Uzlastirici._yedek(
@@ -632,7 +767,8 @@ def _uzlastir(is_: Is, istemci, bolum: Bolum, kosullar: list[Kosul], cozum: Cozu
     sonuc = {"aciklama": u.aciklama, "oneriler": u.oneriler, "kaynak": kaynak, "degisiklikler": []}
     if not u.degisiklikler:
         return sonuc
-    denetim = is_.adim("Öneri denetimi", "Çözücü her öneriyi koşullara uygulayıp yeniden deniyor")
+    is_.durdurulduysa_birak()
+    denetim = is_.adim("Öneri denetimi", "Çözücü her öneriyi koşullara uygulayıp yeniden deniyor", tur="denetim")
     onerileri_denetle(bolum, kosullar, u.degisiklikler)
     ozet = denetim_ozeti(u.degisiklikler)
     is_.bitir(
@@ -644,6 +780,19 @@ def _uzlastir(is_: Is, istemci, bolum: Bolum, kosullar: list[Kosul], cozum: Cozu
     return sonuc
 
 
+def _kiyasla(is_: Is, istemci, bolum: Bolum, istekler: list[str], kosullar: list[Kosul]) -> dict:
+    """Aynı isteklerin programını LLM'e çözücüsüz yazdırır; verilen koşullarla denetler."""
+    from planlayici.sadece_llm.uretici import program_uret
+
+    istemci.istek_no = None
+    adim = is_.adim(
+        "Sadece LLM (kıyas)", f"{_model_adi(istemci)} programı çözücüsüz, tek başına yazıyor", tur="kiyas"
+    )
+    k = kiyas_sozlugu(bolum, kosullar, program_uret(istemci, bolum, istekler))
+    is_.bitir(adim, _kiyas_ozeti(k), "bitti" if k["gecerli"] else "uyari")
+    return k
+
+
 def planla_isi(
     is_: Is,
     bolum_no: int,
@@ -653,20 +802,23 @@ def planla_isi(
     kalite: bool = True,
     kiyas: bool = False,
     istemci=None,
+    kayit_hizinda: bool = False,
 ) -> dict:
     """Zincirin tamamı: istekler → koşullar → program (→ uzlaştırıcı) (→ sadece LLM kıyası).
 
-    `istemci` verilmezse `istemci_kur(model)` (demo kaydı kendi istemcisini verir).
+    `istemci` verilmezse `istemci_kur(model)` (demo kaydı kendi istemcisini verir). `kayit_hizinda`
+    yalnızca kayıttan oynatmada etkilidir (bkz. IzleyenIstemci).
     """
     from planlayici.boru_hatti import isteklerden_kosullar
 
     baslangic = time.monotonic()
     bolum = bolum_yukle(bolum_no)
-    istemci = istemci or istemci_kur(model)
+    istemci = IzleyenIstemci(istemci or istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
     yorum_adimi = is_.adim(
         "Yorumlama",
         f"{len(istekler)} istek {_model_adi(istemci)} ile koşula çevriliyor"
         + (" (öz-kontrol açık)" if llm_kontrol else ""),
+        tur="yorumlama",
     )
     istek_adimlari: dict[int, dict] = {}
     istek_bilgileri: list[dict] = []
@@ -674,7 +826,9 @@ def planla_isi(
 
     def ilerleme(sira: int, istek: str, yorum) -> None:
         if yorum is None:
-            istek_adimlari[sira] = is_.adim(f"İstek {sira + 1}/{len(istekler)}", istek, alt=True)
+            is_.durdurulduysa_birak()
+            istemci.istek_no = sira
+            istek_adimlari[sira] = is_.adim(f"İstek {sira + 1}/{len(istekler)}", istek, alt=True, tur="istek")
             istek_adimlari[sira]["_cagri"] = istemci.cagri_sayisi
             return
         adim = istek_adimlari[sira]
@@ -682,7 +836,14 @@ def planla_isi(
         ozet = f"{len(yorum.kosullar)} koşul · {yorum.deneme_sayisi} deneme · {cagri} LLM çağrısı"
         if not yorum.gecerli:
             ozet += " · tam doğrulanamadı"
-        is_.bitir(adim, f"{istek} → {ozet}", "bitti" if yorum.gecerli else "uyari")
+        is_.bitir(
+            adim, f"{istek} → {ozet}", "bitti" if yorum.gecerli else "uyari",
+            # Arayüz çıkan koşulları istek bitince hemen gösterir; çözücüyü beklemez
+            kosullar=[
+                {"aciklama": _aciklama(k, bolum), "zorunlu": k.zorunlu, "agirlik": k.agirlik} for k in yorum.kosullar
+            ],
+            hatalar=list(yorum.hatalar),
+        )
         istek_bilgileri.append(
             {
                 "istek": istek,
@@ -703,9 +864,10 @@ def planla_isi(
     is_.bitir(yorum_adimi, f"{len(kosullar)} koşul çıkarıldı" + (f", {len(uyarilar)} uyarı" if uyarilar else ""))
     if len(kaynak_sira) != len(kosullar):  # olmamalı; olursa kaynak gösterilmez
         kaynak_sira = [None] * len(kosullar)
+    istemci.istek_no = None
 
     coz_adimi = is_.adim(
-        "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else "")
+        "Çözücü", "OR-Tools CP-SAT programı kuruyor" + (" (kalite aşaması açık)" if kalite else ""), tur="cozucu"
     )
     cozum = coz(bolum, kosullar, kalite=kalite, zorunlu_ipucu=True)
     is_.bitir(coz_adimi, _cozum_ozeti(cozum), "bitti" if cozum.durum == "cozuldu" else "uyari")
@@ -716,39 +878,50 @@ def planla_isi(
         "kosullar": [kosul_sozlugu(k, bolum) | {"istek_no": s} for k, s in zip(kosullar, kaynak_sira)],
         "uyarilar": uyarilar,
         "istek_bilgileri": istek_bilgileri,
+        "altin": altin_kiyasi(bolum_no, istekler, kosullar),
         "cozum": cozum_sozlugu(bolum, kosullar, cozum),
         "uzlasma": None,
         "kiyas": None,
     }
+    is_.durdurulduysa_birak()
     if cozum.durum == "cozumsuz":
         sonuc["uzlasma"] = _uzlastir(is_, istemci, bolum, kosullar, cozum)
     if kiyas:
-        from planlayici.sadece_llm.uretici import program_uret
-
-        adim = is_.adim("Sadece LLM (kıyas)", f"{_model_adi(istemci)} programı çözücüsüz, tek başına yazıyor")
-        sonuc["kiyas"] = kiyas_sozlugu(bolum, kosullar, program_uret(istemci, bolum, istekler))
-        is_.bitir(adim, _kiyas_ozeti(sonuc["kiyas"]), "bitti" if sonuc["kiyas"]["gecerli"] else "uyari")
+        sonuc["kiyas"] = _kiyasla(is_, istemci, bolum, istekler, kosullar)
     sonuc["llm"] = istemci.bilgi()
     sonuc["kullanim"] = istemci.kullanim()
     sonuc["sure_sn"] = round(time.monotonic() - baslangic, 1)
     return sonuc
 
 
-def uzlas_isi(is_: Is, bolum_no: int, kosul_listesi, model: str | None, istemci=None) -> dict:
+def uzlas_isi(
+    is_: Is, bolum_no: int, kosul_listesi, model: str | None, istemci=None, kayit_hizinda: bool = False
+) -> dict:
     """Elle değiştirilmiş koşullardaki çelişkiyi LLM'e açıklatır."""
     bolum = bolum_yukle(bolum_no)
     kosullar = kosullari_oku(kosul_listesi)
     _referanslari_denetle(kosullar, bolum)
-    adim = is_.adim("Çözücü", "Çelişen koşullar bulunuyor")
+    adim = is_.adim("Çözücü", "Çelişen koşullar bulunuyor", tur="cozucu")
     cozum = coz(bolum, kosullar, zorunlu_ipucu=True)
     is_.bitir(adim, _cozum_ozeti(cozum))
     if cozum.durum != "cozumsuz":
         return {"uzlasma": None, "celisen_kosullar": [], "not": "Bu koşullarla çözüm var; açıklanacak çelişki yok."}
-    istemci = istemci or istemci_kur(model)
+    istemci = IzleyenIstemci(istemci or istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
     return {
         "uzlasma": _uzlastir(is_, istemci, bolum, kosullar, cozum),
         "celisen_kosullar": cozum.celisen_kosullar,
     }
+
+
+def kiyas_isi(
+    is_: Is, bolum_no: int, istekler: list[str], kosul_listesi, model: str | None, kayit_hizinda: bool = False
+) -> dict:
+    """Program kurulduktan sonra kıyası ayrıca çalıştırır (planlarken açılmamışsa)."""
+    bolum = bolum_yukle(bolum_no)
+    kosullar = kosullari_oku(kosul_listesi)
+    _referanslari_denetle(kosullar, bolum)
+    istemci = IzleyenIstemci(istemci_kur(model), is_, kayit_hizinda=kayit_hizinda)
+    return {"kiyas": _kiyasla(is_, istemci, bolum, istekler, kosullar), "model": _model_adi(istemci)}
 
 
 def isit_isi(is_: Is, model: str | None) -> dict:
@@ -766,6 +939,40 @@ def isit_isi(is_: Is, model: str | None) -> dict:
     ).strip()
     is_.bitir(adim, f"Model hazır. Cevap: {cevap[:60]}")
     return {"model": _model_adi(istemci), "cevap": cevap[:200]}
+
+
+# --- Ajanların istemleri ve sistem denetimi ----------------------------------------------------------
+
+
+def ajan_istemleri(bolum_no: int) -> list[dict]:
+    """Ajanlara bu bölüm için gerçekten gönderilen sistem istemleri ve istenen cevabın JSON şeması."""
+    from planlayici.ajanlar import istemler
+    from planlayici.ajanlar.ayristirici import llm_cikti_semasi
+    from planlayici.ajanlar.dogrulayici import _KONTROL_SEMASI
+    from planlayici.ajanlar.uzlastirici import _YAPISAL_SEMA
+    from planlayici.sadece_llm.uretici import cevap_semasi
+
+    bolum = bolum_yukle(bolum_no)
+    return [
+        {"ajan": "ayristirici", "istem": istemler.ayristirici_sistem_istemi(bolum), "sema": llm_cikti_semasi()},
+        {"ajan": "dogrulayici", "istem": istemler.dogrulayici_sistem_istemi(bolum), "sema": _KONTROL_SEMASI},
+        {"ajan": "uzlastirici", "istem": istemler.uzlastirici_sistem_istemi(bolum, True), "sema": _YAPISAL_SEMA},
+        {"ajan": "sadece_llm", "istem": istemler.sadece_llm_sistem_istemi(bolum), "sema": cevap_semasi()},
+    ]
+
+
+def sistem_denetimi(sonuc_klasoru: Path | None = None) -> dict:
+    """`python -m planlayici.kontrol` ile aynı denetim: Python, paketler, çözücü, ayarlar, LLM, demo kaydı."""
+    from planlayici import kontrol
+
+    baslangic = time.monotonic()
+    bulgular = kontrol.denetle(sonuc_klasoru=sonuc_klasoru)
+    return {
+        "bulgular": [vars(b) for b in bulgular],
+        "hata": sum(b.durum == "hata" for b in bulgular),
+        "uyari": sum(b.durum == "uyari" for b in bulgular),
+        "sure_sn": round(time.monotonic() - baslangic, 1),
+    }
 
 
 # --- Demo sayfası (yedek ya da paylaşmak için) ------------------------------------------------------

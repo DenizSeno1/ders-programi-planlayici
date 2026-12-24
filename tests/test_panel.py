@@ -15,7 +15,7 @@ import pytest
 from planlayici.alan import Bolum
 from planlayici.boru_hatti import isteklerden_kosullar
 from planlayici.llm.istemci import MockIstemci, yerel_adres, yerel_agda_mi
-from planlayici.panel import islemler
+from planlayici.panel import deneyler, islemler
 from planlayici.panel.sunucu import PanelSunucusu
 
 KOK = Path(__file__).resolve().parents[1]
@@ -98,7 +98,7 @@ def test_yerel_adres():
 # --- deney sonuçları özeti ---------------------------------------------------------------------
 
 
-def _yaz(klasor, ad, set_adi, yontem, ozet, etiket="faz3", model="m1", senaryolar=None):
+def _yaz(klasor, ad, set_adi, yontem, ozet, etiket="faz3", model="m1", senaryolar=None, ornekler=None):
     veri = {
         "ozet": ozet,
         "ayarlar": {"set": set_adi, "yontem": yontem, "sinir": None, "etiket": etiket, "llm_kontrol_yok": True},
@@ -112,6 +112,8 @@ def _yaz(klasor, ad, set_adi, yontem, ozet, etiket="faz3", model="m1", senaryola
     }
     if senaryolar is not None:
         veri["senaryolar"] = senaryolar
+    if ornekler is not None:
+        veri["ornekler"] = ornekler
     (klasor / ad).write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
 
 
@@ -146,6 +148,63 @@ def test_sonuc_ozeti(tmp_path):
     hucre = satir["hucreler"]["m1"]
     assert hucre["n"] == 2 and hucre["ort_metin"] == "0.97" and hucre["metin"] == "0.97 ± 0.04"
     assert islemler.sonuc_ozeti(tmp_path, etiket=None)["programlar"]["altin"]["gecerli"] == 1
+
+
+def test_deney_dokumu_yorumlama(tmp_path):
+    def ornek(kimlik, tahmin):
+        return {"id": kimlik, "istek": "Ahmet Hoca cuma gelemiyor", "zorluk": "kolay", "altin": [CUMA_H1],
+                "tahmin": tahmin, "karsilastirma": {"tam_eslesme": tahmin == [CUMA_H1]}}
+
+    pazartesi = {**CUMA_H1, "gunler": ["Pazartesi"]}
+    for i, tahmin in enumerate([[CUMA_H1], [pazartesi], [pazartesi]]):
+        _yaz(tmp_path, f"y{i}.json", "yorumlama", "zincir", _yorumlama(1.0),
+             ornekler=[ornek("Y10", [CUMA_H1]), ornek("Y2", tahmin)])
+    _yaz(tmp_path, "baska.json", "yorumlama", "zincir", _yorumlama(0.0), etiket="baska", ornekler=[ornek("Y2", [])])
+
+    d = deneyler.deney_dokumu(tmp_path, "yorumlama")
+    [sutun] = d["sutunlar"]
+    assert (sutun["model"], sutun["kosu"], sutun["oz_kontrol"]) == ("m1", 3, False)
+    assert [s["id"] for s in d["satirlar"]] == ["Y2", "Y10"]  # Y2 < Y10
+    y2, y10 = (s["hucreler"][sutun["anahtar"]] for s in d["satirlar"])
+    assert (y2["dogru"], y2["kosu"], y10["dogru"], y10["yanlislar"]) == (1, 3, 3, [])
+    [yanlis] = y2["yanlislar"]  # iki koşuda aynı yanlış: bir kez, sayısıyla
+    assert yanlis["kez"] == 2 and not yanlis["anlamca_dogru"] and [k["eslesti"] for k in yanlis["kosullar"]] == [False]
+    assert "Pazartesi" in yanlis["kosullar"][0]["metin"] and "Cuma" in yanlis["eksik"][0]
+    assert yanlis["hata_turleri"] and set(yanlis["hata_turleri"]) <= set(d["hata_adlari"])
+    assert {s["set"]: s["kosu"] for s in d["setler"]} == {
+        "yorumlama": 3, "yorumlama2": 0, "gelistirme": 0, "senaryo": 0, "senaryo2": 0}
+    assert deneyler.deney_dokumu(tmp_path / "yok", "senaryo")["satirlar"] == []
+    with pytest.raises(islemler.PanelHatasi, match="Bilinmeyen set"):
+        deneyler.deney_dokumu(tmp_path, "uydurma")
+
+
+def test_deney_dokumu_senaryo(tmp_path):
+    def s5(uyumlu):
+        return {"id": "S5", "cozulebilir": True, "program_var": True, "gecerli": uyumlu, "tam_uyumlu": uyumlu,
+                "ek": {"durum": "cozuldu"}, "sure_sn": 2.0,
+                "rapor": {"kosul_sonuclari": [True, uyumlu], "temel_ihlaller": [] if uyumlu else ["çakışma"] * 8}}
+
+    def s1(**ek):
+        return {"id": "S1", "cozulebilir": False, "beklenen_celiski": [0, 1], "program_var": False, "sure_sn": 1.0, **ek}
+
+    zincir = [s1(ek={"durum": "cozumsuz"}, celiski={"dogru": dogru}) for dogru in (True, False)]
+    _yaz(tmp_path, "s.json", "senaryo", "sadece_llm", _senaryo_ozeti(0.0),
+         senaryolar=[s1(ek={"cozum_yok_dedi": True}), s5(False)])
+    for i, uyumlu in enumerate((True, False)):
+        _yaz(tmp_path, f"z{i}.json", "senaryo", "zincir", _senaryo_ozeti(1.0), senaryolar=[s5(uyumlu), zincir[i]])
+
+    d = deneyler.deney_dokumu(tmp_path, "senaryo")
+    assert [(s["yontem"], s["kosu"]) for s in d["sutunlar"]] == [("zincir", 2), ("sadece_llm", 1)]
+    z, llm = (s["anahtar"] for s in d["sutunlar"])
+    celiskili, cozulebilir = d["satirlar"]
+    assert (celiskili["id"], cozulebilir["id"]) == ("S1", "S5") and celiskili["beklenen_celiski"] == [0, 1]
+    assert len(cozulebilir["istekler"]) == len(_senaryo("S5")["istekler"]) and cozulebilir["altin"]
+    # Çözülebilir senaryoda doğru: tam uyumlu program. Çelişkilide doğru: "çözüm yok"; küme ayrıca sayılır.
+    assert [cozulebilir["hucreler"][a]["dogru"] for a in (z, llm)] == [1, 0]
+    assert [(celiskili["hucreler"][a]["dogru"], celiskili["hucreler"][a]["kume"]) for a in (z, llm)] == [(2, 1), (1, None)]
+    bozuk = cozulebilir["hucreler"][z]["kosular"][1]
+    assert (bozuk["ihlal_sayisi"], len(bozuk["ihlaller"]), bozuk["saglanan"], bozuk["kosul_sayisi"]) == (
+        8, deneyler.EN_COK_IHLAL, 1, 2)
 
 
 # --- LLM işleri (mock) -------------------------------------------------------------------------
@@ -232,7 +291,7 @@ def test_is_yoneticisi_hata_ve_mesgul():
 
 @pytest.fixture
 def sunucu(tmp_path, monkeypatch):
-    monkeypatch.setattr(islemler, "llm_durumu", lambda: {"ulasilabilir": False, "modeller": [], "yuklu": []})
+    monkeypatch.setattr(islemler, "llm_durumu", lambda: {"ulasilabilir": False, "modeller": [], "yuklu": [], "hata": None})
     s = PanelSunucusu(("127.0.0.1", 0), tmp_path)
     t = threading.Thread(target=s.serve_forever, daemon=True)
     t.start()
@@ -259,16 +318,25 @@ def _json(adres, yol, govde=None, basliklar=None):
     return kod, json.loads(govde.decode("utf-8"))
 
 
+def _is_bekle(adres, is_id):
+    for _ in range(200):
+        is_ = _json(adres, f"/api/is/{is_id}")[1]
+        if is_["durum"] != "calisiyor":
+            break
+        time.sleep(0.05)
+    return is_
+
+
 def test_sunucu_sayfalar_ve_veri(sunucu):
     kod, basliklar, govde = _istek(sunucu, "/")
     assert kod == 200 and "Ders Programı Planlayıcı" in govde.decode("utf-8")
     assert basliklar["Cache-Control"] == "no-store"
-    assert _istek(sunucu, "/panel.js")[0] == 200 and _istek(sunucu, "/panel.css")[0] == 200
+    for ad in ("/panel.css", "/panel.js", "/akis.js", "/program.js", "/baslangic.js", "/deney.js", "/sistem.js"):
+        assert _istek(sunucu, ad)[0] == 200, ad
     kod, durum = _json(sunucu, "/api/durum")
     assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [1, 2] and not durum["llm_isi_suruyor"]
-    # Örnek istekler tek yerde (sunucu); kayıttan oynatma da aynılarını kaydeder
+    assert durum["suren_is"] is None and durum["model_gb"]["gemma4:12b"][1] > 8  # Sistem sekmesindeki bellek
     assert durum["ornek_istekler"] == {"1": list(islemler.ORNEK_ISTEKLER[1]), "2": []}
-    assert "Ahmet Hoca cuma" not in (KOK / "planlayici" / "panel" / "arayuz" / "panel.js").read_text(encoding="utf-8")
     assert len(_json(sunucu, "/api/senaryolar")[1]) == 14
     assert _json(sunucu, "/api/bolum/2")[1]["toplam_saat"] == 50
     assert _json(sunucu, "/api/sonuclar")[1]["dosya_sayisi"] == 0
@@ -315,13 +383,54 @@ def test_sunucu_planla_isi(sunucu, monkeypatch):
     assert _json(sunucu, "/api/planla", govde)[0] == 409  # aynı anda tek LLM işi
     assert _json(sunucu, "/api/durum")[1]["llm_isi_suruyor"] is True
     olay.set()
-    for _ in range(200):
-        is_ = _json(sunucu, f"/api/is/{d['is']}")[1]
-        if is_["durum"] != "calisiyor":
-            break
-        time.sleep(0.05)
+    is_ = _is_bekle(sunucu, d["is"])
     assert is_["durum"] == "bitti", is_
     assert is_["sonuc"]["cozum"]["durum"] == "cozuldu" and is_["sonuc"]["cozum"]["kosul_sonuclari"] == [True]
+
+
+def test_sunucu_cagri_ayrintisi_ve_durdurma(sunucu, monkeypatch):
+    olay = threading.Event()
+
+    def cevap(mesajlar, sema):
+        olay.wait(10)
+        return json.dumps({"kosullar": [CUMA_H1]})
+
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock(cevap))
+    is_id = _json(sunucu, "/api/planla", {"bolum": 1, "istekler": ["", "Ahmet Hoca cuma gelemiyor", " ", "ikinci"]})[1]["is"]
+    # Sayfa yenilenirse arayüz süren işe buradan döner
+    assert _json(sunucu, "/api/durum")[1]["suren_is"] == is_id
+    assert _json(sunucu, f"/api/is/{is_id}/durdur", {})[0] == 202
+    assert _json(sunucu, f"/api/is/{is_id}")[1]["durduruluyor"] is True
+    olay.set()
+    is_ = _is_bekle(sunucu, is_id)
+    assert is_["durum"] == "durduruldu" and is_["sonuc"] is None and len(is_["cagrilar"]) == 1
+    assert is_["girdi"]["istekler"] == ["Ahmet Hoca cuma gelemiyor", "ikinci"]  # boş satırlar sayılmaz
+    assert _json(sunucu, "/api/durum")[1]["suren_is"] is None
+
+    kod, c = _json(sunucu, f"/api/is/{is_id}/cagri/1")
+    assert kod == 200 and (c["ajan"], c["istek_no"], c["deneme"]) == ("ayristirici", 0, 1)
+    assert "Ahmet Hoca cuma gelemiyor" in c["mesajlar"][-1]["content"]
+    assert json.loads(c["cevap"]) == {"kosullar": [CUMA_H1]} and "kosullar" in c["sema"]["properties"]
+    for yol in (f"/api/is/{is_id}/cagri/9", f"/api/is/{is_id}/cagri/x", f"/api/is/{is_id}/baska", "/api/is/yok/cagri/1"):
+        assert _json(sunucu, yol)[0] == 404, yol
+    assert _json(sunucu, "/api/is/yok/durdur", {})[0] == 404
+
+
+def test_sunucu_istemler_deney_ve_kontrol(sunucu, monkeypatch, tmp_path):
+    kod, istemler = _json(sunucu, "/api/istemler/2")
+    assert kod == 200 and len(istemler) == 4 and all("EEM201" in i["istem"] for i in istemler)
+    assert _json(sunucu, "/api/deney?set=senaryo2")[1]["satirlar"] == []
+    assert _json(sunucu, "/api/deney?set=uydurma")[0] == 400
+    kod, d = _json(sunucu, "/api/kontrol")
+    assert kod == 200 and d["hata"] == 0 and any(b["baslik"].startswith("Çözücü") for b in d["bulgular"])
+    assert _json(sunucu, "/api/sonuclar")[1]["klasor"] == str(tmp_path)
+    # Ağdan bağlanan (--host 0.0.0.0) paneli kullanır ama bu bilgisayarın denetimini ve klasör yollarını göremez
+    monkeypatch.setattr(PanelSunucusu, "finish_request",
+                        lambda self, istek, adres: self.RequestHandlerClass(istek, ("192.168.1.20", adres[1]), self))
+    kod, d = _json(sunucu, "/api/kontrol")
+    assert kod == 403 and "bulgular" not in d and _json(sunucu, "/api/bolum/1")[0] == 200
+    assert _json(sunucu, "/api/sonuclar")[1]["klasor"] == tmp_path.name
+    assert tmp_path.name not in json.dumps(_json(sunucu, "/api/durum")[1])
 
 
 def test_sunucu_kopan_baglanti_hata_dokmez(sunucu, monkeypatch, capsys):
