@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum    # PR'lar birleşene kadar
+git switch ozellik/arayuz    # PR'lar birleşene kadar
 .\kurulum.cmd                 # Ollama'sız bilgisayarda: .\kurulum.cmd --kayittan
 .\baslat.cmd                  # paneli açar
 ```
@@ -58,7 +58,7 @@ git switch ozellik/kurulum    # PR'lar birleşene kadar
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum    # PR'lar birleşene kadar
+git switch ozellik/arayuz    # PR'lar birleşene kadar
 ./kurulum.sh                  # Ollama'sız bilgisayarda: ./kurulum.sh --kayittan
 ./baslat.sh                   # paneli açar
 ```
@@ -73,7 +73,7 @@ git switch ozellik/kurulum    # PR'lar birleşene kadar
 ## Kullanım
 
 ```bash
-# Etkileşimli panel (tarayıcıda): istek yaz, programı gör, koşullarla oyna, deney sonuçlarına bak
+# Etkileşimli panel (tarayıcıda): istek yaz, ajanları izle, programı gör, koşullarla oyna, deney sonuçlarına bak
 python -m planlayici.panel
 
 # LLM'siz deneme: koşullar doğrudan JSON'dan → çözücü → grupların haftalık tablosu

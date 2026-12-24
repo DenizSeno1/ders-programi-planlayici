@@ -59,7 +59,7 @@ değil.
   4. Önceden kaydedilmiş protokollerle deneyler: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
      bölüme genelleme ve dört yerel modelin kıyası (Faz 4), uzlaşma önerilerinin ölçümü.
   5. Açık kod: Windows, macOS ve Linux'ta tek komutla kurulum; tek komutla tekrarlanan deneyler;
-     206 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
+     239 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
 
 ## 2. İlgili çalışmalar
 
@@ -555,7 +555,7 @@ Gelecek çalışmalar:
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 206 test
+pytest                                                                     # 239 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven        # güven aralıkları (§5.7)

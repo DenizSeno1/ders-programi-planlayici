@@ -103,6 +103,10 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   koşudaki koşulları, programı, çelişkiyi ve öneri denetimini gösterir. Deney komutları
   `istemci_olustur()`'u kullanır ve kaydı hiç okumaz: ölçümler her zaman canlı modelle yapılır
   (bkz. [KURULUM.md](KURULUM.md)).
+- **Panel zinciri izler, değiştirmez.** `planlayici/panel/izleme.py` LLM istemcisini sarar: her
+  çağrının hangi ajandan geldiğini (istenen JSON şemasından anlar), istemini, ham cevabını ve süresini
+  not eder; soruya ve cevaba dokunmaz. Durdurma da buradan geçer: süren çağrı biter, sıradaki yapılmaz
+  (bkz. [PANEL.md](PANEL.md)).
 - **Kurulum işletim sisteminden bağımsız.** Betikler (`kurulum.cmd` / `.ps1`, `kurulum.sh`) yalnızca
   uygun Python'u bulup sanal ortamı kurar. Geri kalan adımlar (`.env`, sonuç zip'i, Ollama, testler)
   `planlayici/kurulum.py`'de. Denetim `planlayici/kontrol.py`'de: Python, paketler, çözücü, `.env`,

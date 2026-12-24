@@ -15,8 +15,9 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 - Genelleme ve model kıyası (Faz 4): ikinci bölüm, dört model (qwen3.5 2b/4b/9b, gemma4:12b).
   [GENELLEME.md](GENELLEME.md)
 - Ekler: program kalitesi aşaması, anlamsal ölçüt, HTML demo, yeniden puanlama komutu.
-- Etkileşimli panel: tarayıcıda istek yazıp programı görmek, koşullarla oynamak, sonuçlara bakmak
-  (`python -m planlayici.panel`). [PANEL.md](PANEL.md)
+- Etkileşimli panel: tarayıcıda istek yazıp programı görmek, her ajana ne sorulup ne cevap geldiğini
+  izlemek, koşullarla oynamak, deney sonuçlarına örnek örnek bakmak (`python -m planlayici.panel`).
+  [PANEL.md](PANEL.md)
 - Rapor ve sunum taslağı; kaynakça doğrulandı ve APA 7'ye çevrildi; ders adı ve ekip yazıldı;
   Y33/EY18 kararı verildi. [RAPOR_TASLAGI.md](RAPOR_TASLAGI.md),
   [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)
@@ -26,7 +27,7 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
   [BELIRSIZLIK.md](BELIRSIZLIK.md)
 - Tek komutla kurulum (Windows, macOS, Linux), kurulum denetimi, Ollama'sız demo için kayıttan
   oynatma ve GitHub'da otomatik testler (CI). [KURULUM.md](KURULUM.md)
-- 206 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
+- 239 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
   macOS ve Linux'ta 1).
 
 **Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
@@ -34,7 +35,7 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
 | # | İş | Kim (öneri) | Ayrıntı |
 |---|---|---|---|
 | 1 | Kurulum; testleri ve paneli çalıştırmak | Herkes | Bölüm 2 |
-| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4 → #14) | Deniz | Bölüm 5 |
+| 2 | Açık PR'ları sırayla incelemek ve birleştirmek (#4'ten başlayarak) | Deniz | Bölüm 5 |
 | 3 | Araçla yazılan setlerin etiket kontrolü (Y33/EY18 kararı verildi: etiket olduğu gibi kaldı) | Furkan ve Deniz | [ETIKET_KONTROLU.md](ETIKET_KONTROLU.md) |
 | 4 | Kaynakçanın bağlantılarını açıp kontrol etmek (APA 7'ye çevrildi; ders başka biçim isterse çevirmek) | Göktuğ | Bölüm 7 |
 | 5 | Raporu kendi cümlelerinizle yazmak, [EKİP] yerlerini doldurmak | Göktuğ: 1–3. bölümler; Furkan: 4–5; herkes: 6–7 ve ekler | Bölüm 7 |
@@ -72,7 +73,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum
+git switch ozellik/arayuz
 .\kurulum.cmd
 ```
 
@@ -87,10 +88,11 @@ Betiğin yaptıkları:
 
 İndirmeden ya da sistem ayarını değiştirmeden önce sorar. Sonunda paneli açın: `.\baslat.cmd`.
 
-- Testlerde `204 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
-- `ozellik/kurulum`, PR'lar birleşene kadar her şeyin (panel, doğrulanmış öneriler ve kurulum dahil)
-  bir arada olduğu dal.
-  - Önceden kurduysanız: `git fetch`, `git switch ozellik/kurulum`, `git pull`, sonra `.\kurulum.cmd`.
+- Testlerde `237 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
+- `ozellik/arayuz`, PR'lar birleşene kadar her şeyin (panelin son hâli, doğrulanmış öneriler
+  ve kurulum dahil) bir arada olduğu dal.
+  - Önceden kurduysanız: `git fetch`, `git switch ozellik/arayuz`, `git pull`, sonra
+    `.\kurulum.cmd`.
     Var olan `.venv`'i ve `.env`'i korur, paketleri denenmiş sürümlere getirir.
   - PR'lar birleşince: `git switch main` ve `git pull`.
 - **Ollama'sız bilgisayarda** (ör. sunum bilgisayarı): `.\kurulum.cmd --kayittan`. Panel, demonun
@@ -113,10 +115,10 @@ En kolayı panel:
 .\baslat.cmd
 ```
 
-Tarayıcıda panel açılır. Soldan bir senaryo seçip (ör. S7) **Altın koşullarla çöz**'e basın: program bir
-saniyenin altında gelir. Koşulları kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte
-yeniden kurulur. S1–S4 çelişkili senaryolar. Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut
-penceresinde Ctrl+C.
+Tarayıcıda panel açılır. Başlangıç ekranında **LLM'siz: yalnızca çözücü** kartına tıklayın ya da soldan
+bir senaryo seçip (ör. S7) **Altın koşullarla çöz**'e basın: program 1–2 saniyede gelir. Koşulları
+kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte yeniden kurulur. S1–S4 çelişkili
+senaryolar. Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut penceresinde Ctrl+C.
 
 Bu komutlar model istemez; Ollama kapalıyken ve internetsiz de çalışır:
 
@@ -182,9 +184,11 @@ PowerShell penceresinde bu model kullanılır; pencere kapanınca `.env`'deki de
 
 ### 2.5 LLM'li deneme
 
-Panelde (`.\baslat.cmd` ya da `python -m planlayici.panel`) model listesinden gemma4:12b'yi seçip **Modeli ısıt**'a, sonra
-istekleri yazıp **LLM ile planla**'ya basın. Ajanların adımları canlı görünür; gemma4:12b ile bir senaryo
-4–8 sn sürdü ([PANEL.md](PANEL.md)). Komut satırından:
+Panelde (`.\baslat.cmd` ya da `python -m planlayici.panel`) başlangıç kartlarından birine tıklayın ya da
+istekleri yazıp **LLM ile planla**'ya basın. Ajanların adımları canlı görünür; **Ajan kaydı**'nda bir
+çağrıya tıklayınca modele giden istem ve ham cevap açılır. gemma4:12b ile bir senaryo 4–8 sn sürdü;
+ilk istekten önce sağ üstteki LLM göstergesinden **Modeli ısıt**'a basın ([PANEL.md](PANEL.md)). Komut
+satırından:
 
 | Komut | Ne görürsünüz |
 |---|---|
@@ -258,6 +262,7 @@ Açık PR'lar bir yığın: her biri bir öncekinin üstüne kurulu.
 | #12 | `ozellik/panel` → #10 | Etkileşimli panel ([PANEL.md](PANEL.md)) |
 | #13 | `ozellik/dogrulanmis-oneriler` → #12 | Uzlaşma önerilerinin çözücüyle denetimi ve ölçümü, güven aralıkları ([UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md), [BELIRSIZLIK.md](BELIRSIZLIK.md)) |
 | #14 | `ozellik/kurulum` → #13 | Tek komutla kurulum, kurulum denetimi, Ollama'sız demo için kayıttan oynatma, CI ([KURULUM.md](KURULUM.md)) |
+| sonraki | `ozellik/arayuz` → #14 | Panelin ayrıntılı arayüzü: canlı akış, ajan kaydı, haftalık pano, program analizi, örnek örnek deney sonuçları ([PANEL.md](PANEL.md)) |
 | #11 | `dokuman/durum-guncelleme` → `main` | Yol haritasının durumu ve kilometre taşları; README'deki eski "buradan başla" satırı. Yığından ayrı; bağlantıları #10'daki belgelere gittiği için **en son** birleştirin |
 
 Sırayla, birer birer:
@@ -278,8 +283,8 @@ git pull
 python -m pytest -q
 ```
 
-`204 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#14 ve #11) main'le birleştirilerek önceden denendi:
-çakışma çıkmadı ve testler geçti.
+`237 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#14, panel ve #11) main'le birleştirilerek
+önceden denendi: çakışma çıkmadı ve testler geçti.
 
 #14 otomatik testleri (CI) ekliyor. O PR'da ve birleşince main'e her gönderimde GitHub Actions
 testleri Windows, macOS ve Linux'ta çalıştırır; sonuç PR sayfasındaki **Checks** bölümünde görünür.
@@ -416,9 +421,9 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
 
 - [ ] `python -m planlayici.kontrol --model-yukle`: hata çıkmamalı; bağlam penceresi 8192, model
       %100 ekran kartında.
-- [ ] `.\baslat.cmd`; model gemma4:12b, **Modeli ısıt**. Üst barda "LLM hazır · gemma4:12b"
-      görünmeli. Sarıysa birden çok model yüklü (**Diğer modelleri boşalt**) ya da bağlam penceresi
-      kısa (Bölüm 2.4).
+- [ ] `.\baslat.cmd`; model gemma4:12b, sağ üstteki LLM göstergesinden **Modeli ısıt**. Göstergede
+      "LLM hazır · gemma4:12b" yazmalı. Sarıysa birden çok model yüklü (**Diğer modelleri boşalt**)
+      ya da bağlam penceresi kısa (Bölüm 2.4). **Sistem** sekmesindeki denetimde hata olmamalı.
 - [ ] Ollama açık; `ollama ps`'te yalnızca demo modeli yüklü. Başka model varsa `ollama stop <ad>`.
       İki model birden yüklüyken demo adımları 3–4 kat yavaşladı.
 - [ ] `$env:LLM_MODEL = "gemma4:12b"; $env:LLM_DUSUNME = "none"`
@@ -429,14 +434,16 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
       yanında çözücünün sonucu var. LLM'siz yedek: `python -m planlayici.demo --senaryo S4 --altin --ac`.
 - [ ] Üç demo adımını sırayla çalıştırıp süreleri ölçün (Samet'in bilgisayarında gemma4:12b ile
       8 / 10 / 18 sn).
-- [ ] Panelde S4, **LLM ile planla**: öneriler ✓ / ✗ rozetli çıkmalı; ✓ birinde **Uygula** programı
-      kurmalı (Samet'in bilgisayarında 8,7 sn, Uygula 0,7 sn).
+- [ ] Panelde "Birlikte sağlanamayan istekler" kartı (S4): öneriler ✓ / ✗ rozetli çıkmalı; ✓ birinde
+      **Uygula** programı kurmalı (Samet'in bilgisayarında 8,7 sn, Uygula 0,7 sn). Provadaki sonuçlar
+      başlangıç ekranındaki **son çalıştırmalar**'da kalır; sunumda bir şey ters giderse oradan açın.
 - [ ] Sunum bilgisayarında Ollama yoksa ya da yavaşsa yedek: `.\baslat.cmd --kayittan` (hiçbir ayarı
-      değiştirmez; bilgisayar kurulu değilse önce `.\kurulum.cmd --kayittan`). Demonun bütün akışı kayıttaki gemma4:12b cevaplarıyla çalışır; üst barda
-      "Kayıttan oynatma · LLM çağrılmıyor" yazar. İzleyiciye cevapların bu bilgisayarda üretilmediğini
+      değiştirmez; bilgisayar kurulu değilse önce `.\kurulum.cmd --kayittan`). Demonun bütün akışı
+      kayıttaki gemma4:12b cevaplarıyla çalışır; üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar. İzleyiciye cevapların bu bilgisayarda üretilmediğini
       söyleyin. Kayıtta olmayan bir istek yazılırsa panel bunu açıkça söyler
       ([KURULUM.md](KURULUM.md), "Kayıttan oynatma").
-- [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı).
+- [ ] Tarayıcı yakınlaştırması arka sıradan okunacak kadar büyük olsun (Ctrl ve artı); projeksiyonda
+      açık tema daha okunaklı (sağ üstteki tema düğmesi).
 - [ ] Sorulara hazırlık: SUNUM_TASLAGI'ndaki yedek slayt ve raporun 6. bölümü (sınırlılıklar).
 
 Demo internet istemez; model ve kod bilgisayarda.
