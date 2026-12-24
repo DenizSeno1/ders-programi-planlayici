@@ -35,6 +35,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            kisitlar.txt
       - name: Paketler
         run: python -m pip install --disable-pip-version-check -r requirements.txt
       - name: Testler
@@ -52,21 +55,15 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          # ARM işlemcili Windows: OR-Tools'un paketi yalnızca x64, Python da x64 olmalı
+          - os: windows-11-arm
+            mimari: x64
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - name: kurulum.cmd (Windows, Ollama'sız)
-        if: runner.os == 'Windows'
-        shell: cmd
-        run: kurulum.cmd --kayittan --sessiz --test-yok
-      - name: kurulum.sh (macOS / Linux, Ollama'sız)
-        if: runner.os != 'Windows'
-        run: ./kurulum.sh --kayittan --sessiz --test-yok
-      - name: Kayıttan oynatma, kurulan ortamla
-        shell: bash
-        run: |
-          if [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
-          grep -q '^LLM_KAYIT=oynat$' .env
-          "$PY" -m planlayici.llm.kayit --denetle
+          architecture: ${{ matrix.mimari }}
+      - name: Başka bilgisayardaymış gibi kur, aç, boz, onar
+        run: python .github/kurulum_dene.py
