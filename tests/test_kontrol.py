@@ -1,5 +1,6 @@
 """Kurulum denetimi (planlayici.kontrol), kurulum adımları (planlayici.kurulum) ve kurulum betikleri."""
 
+import argparse
 import io
 import os
 import shutil
@@ -9,6 +10,8 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 from planlayici import kontrol, kurulum
 from planlayici.panel import islemler
@@ -25,6 +28,21 @@ def test_python_surumu(surum, durum):
     assert b.durum == durum
     if surum == (3, 15):
         assert "OR-Tools" in b.ayrinti
+    for tur in ("win32", "win-arm64"):  # OR-Tools'un Windows paketi yalnızca x64
+        assert kontrol.python_surumu(surum, tur).durum == "hata"
+
+
+def test_visual_c_kitapligi_yoksa_onu_soyler(monkeypatch):
+    def yuklenemez(ad):
+        raise FileNotFoundError("Could not find module 'abseil_dll.dll' (or one of its dependencies)")
+
+    monkeypatch.setattr(kontrol.importlib, "import_module", yuklenemez)
+    monkeypatch.setattr(kontrol, "vc_kitapligi_var", lambda: False)
+    b = kontrol.paketler()
+    assert b.durum == "hata" and "Visual C++" in b.baslik and kontrol.VC_ADRESI in b.cozum
+    monkeypatch.setattr(kontrol, "vc_kitapligi_var", lambda: True)
+    b = kontrol.paketler()
+    assert b.durum == "hata" and "Visual C++" not in b.baslik and "kısa bir yola" in b.cozum
 
 
 def test_bu_ortam_destekleniyor():
@@ -109,6 +127,43 @@ def test_env_olustur(tmp_path):
     assert kurulum.env_degeri("LLM_KAYIT", tmp_path) == "oynat"
 
 
+def test_env_guncelle_yalnizca_isteneni_degistirir(tmp_path):
+    (tmp_path / ".env").write_bytes("\ufeff# notum: ş ğ ı\r\nLLM_MODEL=gemma4:12b\r\nLLM_API_KEY=benim\r\n".encode("utf-8"))
+    assert kurulum.env_guncelle({"LLM_MODEL": "gemma4:12b", "LLM_KAYIT": ""}, tmp_path) == {}  # değişiklik yok
+    assert (tmp_path / ".env").read_bytes().startswith(b"\xef\xbb\xbf")  # dosyaya hiç dokunulmadı
+    assert kurulum.env_guncelle({"LLM_MODEL": "qwen3.5:9b", "LLM_KAYIT": "oynat"}, tmp_path) == {
+        "LLM_MODEL": "gemma4:12b", "LLM_KAYIT": ""}
+    assert (tmp_path / ".env").read_text(encoding="utf-8").splitlines() == [
+        "# notum: ş ğ ı", "LLM_MODEL=qwen3.5:9b", "LLM_API_KEY=benim", "LLM_KAYIT=oynat"]
+
+
+def _env_adimi(klasor: Path, **secenek) -> dict[str, str]:
+    kurulum.env_adimi(argparse.Namespace(**{"kayittan": False, "canli": False, "model": None} | secenek), klasor)
+    return {a: kurulum.env_degeri(a, klasor) for a in ("LLM_SAGLAYICI", "LLM_MODEL", "LLM_KAYIT", "LLM_DUSUNME")}
+
+
+def test_env_adimi_secenekle_isteneni_uygular(tmp_path):
+    _ornek_env(tmp_path)
+    canli = {"LLM_SAGLAYICI": "openai_uyumlu", "LLM_MODEL": "gemma4:12b", "LLM_KAYIT": "", "LLM_DUSUNME": "none"}
+    assert _env_adimi(tmp_path) == canli  # yeni .env
+    # Sunum bilgisayarının yedeği: .env varken de --kayittan işlemeli, seçeneksiz tekrar onu bozmamalı
+    assert _env_adimi(tmp_path, kayittan=True) == canli | {"LLM_KAYIT": "oynat"}
+    assert _env_adimi(tmp_path) == canli | {"LLM_KAYIT": "oynat"}
+    assert _env_adimi(tmp_path, canli=True, model="qwen3.5:9b") == canli | {"LLM_MODEL": "qwen3.5:9b"}
+    # Elle kopyalanmış .env.example (mock, model boş) --canli ile kullanılır hale gelir
+    shutil.copy(tmp_path / ".env.example", tmp_path / ".env")
+    assert _env_adimi(tmp_path, canli=True) == canli
+
+
+def test_yeterlilik_uyarilari():
+    assert kurulum.yeterlilik_uyarilari("gemma4:12b", kart=16, bos_disk=100) == []
+    kucuk = kurulum.yeterlilik_uyarilari("gemma4:12b", kart=8, bos_disk=5)
+    assert len(kucuk) == 2 and "diskte 5 GB" in kucuk[0] and "belleği 8 GB" in kucuk[1] and "--kayittan" in kucuk[1]
+    [yok] = kurulum.yeterlilik_uyarilari("gemma4:12b", kart=None, bos_disk=100)
+    assert "ekran kartı bulunamadı" in yok
+    assert kurulum.yeterlilik_uyarilari("bilinmeyen:1b", kart=None, bos_disk=0) == []
+
+
 def test_zip_bul_ve_ac(tmp_path):
     for ad in ("sonuclar_yedek_2026-12-01.zip", "sonuclar_yedek_2026-12-08.zip"):
         with zipfile.ZipFile(tmp_path / ad, "w") as z:
@@ -153,9 +208,25 @@ def test_baglam_yeterli_ve_soru(monkeypatch, capsys):
     kurulum.baglam_adimi(sessiz=False)
     assert calisan == []
     assert "OLLAMA_CONTEXT_LENGTH" in capsys.readouterr().out
+    # Türkçe Windows'ta setx'in çıktısı UTF-8 değildir: kurulum çökmemeli
+    assert kurulum.konsol_metni("BAŞARISIZ: Erişim engellendi.\r\n".encode("cp857")).startswith("BA")
 
 
 # --- betikler -----------------------------------------------------------------------------------
+
+
+def test_sabit_surumler_araliklara_uyuyor():
+    """kisitlar.txt her doğrudan bağımlılığı, requirements.txt'teki aralıkta bir sürüme sabitler."""
+    def satirlar(ad):
+        metin = (KOK / ad).read_text(encoding="utf-8")
+        return [s.strip() for s in metin.splitlines() if s.strip() and not s.startswith("#")]
+
+    sabit = {canonicalize_name(r.name): r.specifier for r in map(Requirement, satirlar("kisitlar.txt"))}
+    gereken = satirlar("requirements.txt")
+    assert gereken[0] == "-c kisitlar.txt"
+    for r in map(Requirement, gereken[1:]):
+        [surum] = sabit[canonicalize_name(r.name)]
+        assert surum.operator == "==" and r.specifier.contains(surum.version), r.name
 
 
 def test_betiklerin_kodlamasi():

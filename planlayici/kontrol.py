@@ -18,6 +18,7 @@ import os
 import platform
 import subprocess
 import sys
+import sysconfig
 import time
 from dataclasses import dataclass
 from importlib import metadata
@@ -38,6 +39,9 @@ PAKETLER = {  # içe aktarılan ad: dağıtım adı
 # Windows'ta 260 karakter sınırı: .venv içindeki en uzun dosya yolu ~140 karakter; OR-Tools'un DLL'i
 # uzun yolda yüklenemeyebiliyor. Bu uzunluğun üstündeki repo yolları için uyarılır.
 UZUN_YOL = 80
+VC_ADRESI = "https://aka.ms/vc14/vc_redist.x64.exe"
+# Modelin dosyası ve 8192 bağlamla ekran kartında kapladığı bellek (GB; RTX 5070 Ti'de ölçüldü)
+MODEL_GB = {"gemma4:12b": (8.0, 8.8), "qwen3.5:9b": (6.6, 6.5), "qwen3.5:4b": (3.3, 4.0), "qwen3.5:2b": (2.7, 3.2)}
 
 
 @dataclass
@@ -48,11 +52,17 @@ class Bulgu:
     cozum: str = ""
 
 
-def python_surumu(surum: tuple[int, int] | None = None) -> Bulgu:
+def python_surumu(surum: tuple[int, int] | None = None, tur: str | None = None) -> Bulgu:
     surum = surum or sys.version_info[:2]
+    tur = tur or sysconfig.get_platform()
     metin = f"Python {surum[0]}.{surum[1]}"
     if surum == tuple(sys.version_info[:2]):
         metin = f"Python {platform.python_version()} ({sys.executable})"
+    if tur in ("win32", "win-arm64"):
+        return Bulgu(
+            "hata", f"{metin} · {tur}", "OR-Tools'un Windows paketi yalnızca 64 bit x64 Python için.",
+            "python.org'dan Python 3.14'ün 64 bit (x64) sürümünü kurup kurulum.cmd'yi yeniden çalıştırın.",
+        )
     if EN_ESKI_PYTHON <= surum <= EN_YENI_PYTHON:
         return Bulgu("tamam", metin)
     if surum > EN_YENI_PYTHON:
@@ -64,6 +74,23 @@ def python_surumu(surum: tuple[int, int] | None = None) -> Bulgu:
     return Bulgu("hata", metin, "Proje Python 3.12–3.14 ister.", "Python 3.14 kurun (python.org).")
 
 
+def vc_kitapligi_var() -> bool:
+    """OR-Tools'un Windows'ta sistemden beklediği Visual C++ kitaplığı (MSVCP140.dll) var mı?
+
+    Paketin içinde gelmez, yeni kurulmuş bir Windows'ta da olmayabilir. kurulum.ps1 paketleri
+    yükledikten sonra bunu sorar.
+    """
+    if os.name != "nt":
+        return True
+    import ctypes
+
+    try:
+        ctypes.WinDLL("msvcp140.dll")
+    except OSError:
+        return False
+    return True
+
+
 def paketler() -> Bulgu:
     surumler, sorunlar = [], []
     for modul, dagitim in PAKETLER.items():
@@ -72,11 +99,17 @@ def paketler() -> Bulgu:
             surumler.append(f"{dagitim} {metadata.version(dagitim)}")
         except Exception as e:  # ImportError ya da DLL yüklenemedi (OSError)
             sorunlar.append(f"{dagitim}: {type(e).__name__}: {str(e)[:120]}")
+    if sorunlar and not vc_kitapligi_var():
+        return Bulgu(
+            "hata", "Visual C++ kitaplığı yok (MSVCP140.dll)", "; ".join(sorunlar),
+            f"OR-Tools bu kitaplığı sistemden bekler. {VC_ADRESI} dosyasını kurun ya da kurulum.cmd'yi "
+            "yeniden çalıştırın (kurmayı sorar).",
+        )
     if sorunlar:
         return Bulgu(
             "hata", "Paketler eksik ya da yüklenemiyor", "; ".join(sorunlar),
-            "Sanal ortamda: python -m pip install -r requirements.txt. Windows'ta DLL hatası alıyorsanız "
-            r"repoyu C:\projeler gibi kısa bir yola taşıyın.",
+            "Kurulum betiğini yeniden çalıştırın (ya da sanal ortamda: python -m pip install -r "
+            r"requirements.txt). Windows'ta DLL hatası sürerse repoyu C:\projeler gibi kısa bir yola taşıyın.",
         )
     return Bulgu("tamam", "Paketler", ", ".join(surumler))
 
@@ -144,6 +177,11 @@ def ayarlar() -> tuple[Bulgu, dict | None]:
             "bilgi", ".env yok: varsayılanlar kullanılıyor", ozet,
             "Canlı model için kurulum betiği .env'i oluşturur ya da .env.example'ı .env adıyla kopyalayın.",
         ), a
+    if a["saglayici"] == "mock":
+        return Bulgu(
+            "uyari", ".env: LLM_SAGLAYICI=mock", f"{ozet}. Komut satırı LLM'i çağırmaz ve istekleri yok "
+            "sayar; panel bundan etkilenmez.", "Canlı model için kurulum betiğini --canli ile çalıştırın.",
+        ), a
     if a["saglayici"] == "openai_uyumlu" and not a["model"]:
         return Bulgu("hata", ".env: LLM_MODEL boş", ozet, "LLM_MODEL=gemma4:12b yazın."), a
     return Bulgu("tamam", ".env", ozet), a
@@ -166,8 +204,10 @@ def llm(a: dict, model_yukle: bool = False) -> list[Bulgu]:
     if model not in d["modeller"]:
         bulgular.append(Bulgu(
             "uyari", f"{model} kurulu değil", "",
-            f"ollama pull {model} (yaklaşık 8 GB indirir; ekran kartı belleği 8 GB'tan azsa küçük model için "
-            "docs/KURULUM.md'ye bakın).",
+            f"ollama pull {model}" + (
+                " (yaklaşık {:.0f} GB indirir, ekran kartında yaklaşık {:.0f} GB ister; daha küçük kartta "
+                "docs/KURULUM.md'ye bakın)".format(*MODEL_GB[model]) if model in MODEL_GB else ""
+            ),
         ))
         return bulgular
     yuklu = {m["ad"]: m for m in d["yuklu"]}
@@ -247,7 +287,8 @@ def sonuclar() -> Bulgu:
 def git_bilgisi() -> Bulgu | None:
     try:
         dal, kisa = (
-            subprocess.run(["git", "-C", str(KOK), *a], capture_output=True, text=True, timeout=10, check=True)
+            subprocess.run(["git", "-C", str(KOK), *a], capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=10, check=True)
             .stdout.strip()
             for a in (["rev-parse", "--abbrev-ref", "HEAD"], ["rev-parse", "--short", "HEAD"])
         )

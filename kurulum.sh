@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ders programı planlayıcısı · macOS / Linux kurulumu
 #
-#   ./kurulum.sh [--kayittan] [--model AD] [--model-indir] [--sonuc-zip YOL] [--test-yok] [--sessiz]
+#   ./kurulum.sh [--kayittan] [--canli] [--model AD] [--model-indir] [--sonuc-zip YOL] [--test-yok] [--sessiz]
 #
 # Python 3.12–3.14'ü bulur (3.15 için OR-Tools paketi henüz yok), .venv'i kurar ve paketleri yükler;
 # gerisini (.env, deney sonuçları, Ollama, testler, denetim) python -m planlayici.kurulum yapar.
@@ -47,7 +47,8 @@ echo "Python: $PY ($("$PY" --version 2>&1))"
 
 echo
 echo "== Sanal ortam (.venv) ve paketler"
-if [ -x .venv/bin/python ]; then
+# Klasör başka bir bilgisayardan kopyalandıysa .venv/bin/python olmayan bir Python'u gösterir
+if [ -e .venv/bin/python ] || [ -L .venv/bin/python ]; then
   if ! .venv/bin/python -c 'import sys; sys.exit(0 if (3, 12) <= sys.version_info[:2] <= (3, 14) else 1)' 2>/dev/null \
      || ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
     echo "UYARI: .venv uygun olmayan ya da bozuk bir Python'la kurulmuş; yeniden oluşturuluyor."
