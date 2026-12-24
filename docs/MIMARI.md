@@ -52,6 +52,10 @@ Bir üniversite bölümünün **haftalık ders programı** hazırlanır:
                                               │ 6. Öneri denetimi (çözücü)             │
                                               │    her öneri koşullara uygulanıp       │
                                               │    denenir: program kuruluyor mu?      │
+                                              ├──────────────────────────────────────┤
+                                              │ 7. En küçük gevşetme (çözücü)          │
+                                              │    LLM'siz: çelişen her koşul en az    │
+                                              │    ne kadar gevşemeli?                 │
                                               └──────────────────────────────────────┘
 ```
 
@@ -94,6 +98,15 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   aynı dersi aynı derslikte ve toplu saatlerde işlemeye çalışır. Kalite hiçbir tercihin önüne
   geçmez; süre deterministik zamanla sınırlı olduğu için sonuç yine tekrarlanabilir
   (bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md)).
+- **Koşullar değişince program baştan kurulmaz.** `coz(..., onceki=program)` eldeki programdan en az
+  uzaklaşan programı arar: önce saati değişen ders sayısı, sonra yalnızca dersliği değişen ders sayısı
+  enazlanır; tercih cezası kötüleşemez. Panel her değişiklikte bunu kullanır; deneyler `onceki`
+  vermediği için sonuçları aynı kalır. Hazır programa istek eklenirken LLM yalnızca yeni isteği okur
+  (bkz. [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)).
+- **En küçük gevşetmeyi çözücü bulur.** Çelişen her koşul için, öbürleri aynen kalırken programı
+  kurduran en küçük gevşetme bir en iyileme problemi olarak çözülür (`planlayici/cozucu/gevsetme.py`,
+  metni `planlayici/cozucu_onerileri.py`). Uzlaştırıcı ajanın önerilerinin yerine geçmez, yanında
+  gösterilir.
 - **Kayıttan oynatma yalnızca panelde.** `planlayici/llm/kayit.py` panelin LLM istemcisini sarar.
   - `kaydet` kipinde canlı cevapları bir JSON dosyasına yazar. Anahtar, isteğin (model, mesajlar,
     şema) özetidir (sha256).

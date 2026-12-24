@@ -1,6 +1,6 @@
 # Ekip rehberi
 
-Kurulum, çalıştırma, deneme ve teslime kadar kalan işler (8 Aralık 2026). Projeyi kendi
+Kurulum, çalıştırma, deneme ve teslime kadar kalan işler (25 Aralık 2026). Projeyi kendi
 bilgisayarınızda kurmak, komutları denemek, sonuçları yeniden üretmek ve kalan işleri bitirmek için
 gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi okuyun.
 
@@ -23,11 +23,14 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
   [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)
 - Uzlaşma önerileri çözücüyle sınanıyor: panelde ✓ / ✗ ve **Uygula**; dört modelde ölçüldü.
   [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md)
+- Program hazırken gelen yeni istek programı baştan kurdurmuyor: LLM yalnızca yeni isteği okuyor, çözücü
+  en az dersi oynatarak güncelliyor. Çelişkide her koşulun en küçük gevşetmesini çözücü buluyor.
+  [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)
 - Raporun sayılarına güven aralıkları ve kıyas testleri eklendi (sonradan yapılan analiz).
   [BELIRSIZLIK.md](BELIRSIZLIK.md)
 - Tek komutla kurulum (Windows, macOS, Linux), kurulum denetimi, Ollama'sız demo için kayıttan
   oynatma ve GitHub'da otomatik testler (CI). [KURULUM.md](KURULUM.md)
-- 239 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
+- 299 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
   macOS ve Linux'ta 1).
 
 **Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
@@ -73,7 +76,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz
+git switch ozellik/yeniden-planlama
 .\kurulum.cmd
 ```
 
@@ -88,10 +91,10 @@ Betiğin yaptıkları:
 
 İndirmeden ya da sistem ayarını değiştirmeden önce sorar. Sonunda paneli açın: `.\baslat.cmd`.
 
-- Testlerde `237 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
-- `ozellik/arayuz`, PR'lar birleşene kadar her şeyin (panelin son hâli, doğrulanmış öneriler
+- Testlerde `297 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
+- `ozellik/yeniden-planlama`, PR'lar birleşene kadar her şeyin (panelin son hâli, doğrulanmış öneriler
   ve kurulum dahil) bir arada olduğu dal.
-  - Önceden kurduysanız: `git fetch`, `git switch ozellik/arayuz`, `git pull`, sonra
+  - Önceden kurduysanız: `git fetch`, `git switch ozellik/yeniden-planlama`, `git pull`, sonra
     `.\kurulum.cmd`.
     Var olan `.venv`'i ve `.env`'i korur, paketleri denenmiş sürümlere getirir.
   - PR'lar birleşince: `git switch main` ve `git pull`.
@@ -117,7 +120,7 @@ En kolayı panel:
 
 Tarayıcıda panel açılır. Başlangıç ekranında **LLM'siz: yalnızca çözücü** kartına tıklayın ya da soldan
 bir senaryo seçip (ör. S7) **Altın koşullarla çöz**'e basın: program 1–2 saniyede gelir. Koşulları
-kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte yeniden kurulur. S1–S4 çelişkili
+kapatıp açın, zorunluyu tercihe çevirin; program her değişiklikte en az ders oynatılarak güncellenir. S1–S4 çelişkili
 senaryolar. Ayrıntı: [PANEL.md](PANEL.md). Kapatmak için komut penceresinde Ctrl+C.
 
 Bu komutlar model istemez; Ollama kapalıyken ve internetsiz de çalışır:
@@ -239,6 +242,7 @@ Raporun tabloları LLM'siz, saniyeler içinde yeniden çıkar:
 | `python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4` | 5.3: atılan koşullar |
 | `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi` | 5.4: model kıyası |
 | `python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10` | 5.5: program kalitesi (zip gerekmez; birkaç dakika sürebilir) |
+| `python -m planlayici.degerlendirme.yeniden_planlama` | Raporda tablo yok; [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)'deki tablo (zip gerekmez; ~1 dk) |
 | `python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4` | 5.6: anlamsal ölçüt |
 | `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven` | 5.7: güven aralıkları ve kıyas testleri |
 | `python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma` | 5.8: uzlaşma önerileri |
@@ -262,7 +266,8 @@ Açık PR'lar bir yığın: her biri bir öncekinin üstüne kurulu.
 | #12 | `ozellik/panel` → #10 | Etkileşimli panel ([PANEL.md](PANEL.md)) |
 | #13 | `ozellik/dogrulanmis-oneriler` → #12 | Uzlaşma önerilerinin çözücüyle denetimi ve ölçümü, güven aralıkları ([UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md), [BELIRSIZLIK.md](BELIRSIZLIK.md)) |
 | #14 | `ozellik/kurulum` → #13 | Tek komutla kurulum, kurulum denetimi, Ollama'sız demo için kayıttan oynatma, CI ([KURULUM.md](KURULUM.md)) |
-| sonraki | `ozellik/arayuz` → #14 | Panelin ayrıntılı arayüzü: canlı akış, ajan kaydı, haftalık pano, program analizi, örnek örnek deney sonuçları ([PANEL.md](PANEL.md)) |
+| #15 | `ozellik/arayuz` → #14 | Panelin ayrıntılı arayüzü: canlı akış, ajan kaydı, haftalık pano, program analizi, örnek örnek deney sonuçları ([PANEL.md](PANEL.md)) |
+| #16 | `ozellik/yeniden-planlama` → #15 | Hazır programı en az değişiklikle güncellemek, programa sonradan istek eklemek, çelişkide en küçük gevşetme ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)) |
 | #11 | `dokuman/durum-guncelleme` → `main` | Yol haritasının durumu ve kilometre taşları; README'deki eski "buradan başla" satırı. Yığından ayrı; bağlantıları #10'daki belgelere gittiği için **en son** birleştirin |
 
 Sırayla, birer birer:
@@ -283,7 +288,7 @@ git pull
 python -m pytest -q
 ```
 
-`237 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#14, panel ve #11) main'le birleştirilerek
+`297 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#16; #11 dahil) main'le birleştirilerek
 önceden denendi: çakışma çıkmadı ve testler geçti.
 
 #14 otomatik testleri (CI) ekliyor. O PR'da ve birleşince main'e her gönderimde GitHub Actions

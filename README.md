@@ -5,6 +5,7 @@ LLM ajanları yapılandırılmış koşullara dönüştürür ve doğrular. Bu k
 (CP-SAT)** ile çözülerek bir üniversite bölümü için haftalık ders programı üretilir.
 Çözüm bulunamazsa sistem birbiriyle çelişen koşulları tespit eder ve kullanıcıya
 **uzlaşma önerileri** sunar; her öneri çözücüyle denenir, işe yarayanlar tek tıkla uygulanır.
+Program hazırken yeni bir istek gelirse baştan kurulmaz: olabildiğince az ders yer değiştirir.
 
 Sistemin başarısı, **yalnızca LLM kullanan** bir yaklaşımla karşılaştırılarak ölçülür:
 
@@ -48,7 +49,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz
+git switch ozellik/yeniden-planlama
 .\kurulum.cmd
 ```
 
@@ -57,7 +58,7 @@ git switch ozellik/arayuz
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz
+git switch ozellik/yeniden-planlama
 ./kurulum.sh
 ```
 
@@ -84,6 +85,10 @@ python -m planlayici --kosullar veriler/ornek_kosullar.json
 
 # Türkçe isteklerle tam zincir (LLM .env'den)
 python -m planlayici "Ahmet Hoca cuma günleri gelemiyor" "2. sınıflar mümkünse sabah olsun"
+
+# Programı kaydet; koşullar değişince en az dersi oynatarak güncelle (LLM'siz de çalışır)
+python -m planlayici --kosullar veriler/ornek_kosullar.json --kalite --kaydet program.json
+python -m planlayici --kosullar yeni_kosullar.json --kalite --onceki program.json
 
 # LLM bağlantı testi
 python -m planlayici.llm.dene
@@ -124,6 +129,10 @@ python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma          
 # Program kalitesi (aynı derslik, toplu saatler): çözücünün isteğe bağlı kalite aşaması, LLM'siz kıyas
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10
 
+# Yeni istek gelince programın ne kadarı değişiyor; çelişkide en küçük gevşetme (LLM'siz)
+python -m planlayici.degerlendirme.yeniden_planlama
+python -m planlayici.degerlendirme.yeniden_planlama --gevsetme
+
 # Anlamsal eşleşme (ikincil ölçüt): aynı anlamın farklı yazılışını doğru sayar; kayıtlı sonuçlardan
 python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4
 
@@ -163,6 +172,7 @@ Genelleme ve model kıyası (Faz 4): [docs/GENELLEME.md](docs/GENELLEME.md).
 Program kalitesi (isteğe bağlı kalite aşaması): [docs/PROGRAM_KALITESI.md](docs/PROGRAM_KALITESI.md).
 Uzlaşma önerilerinin çözücüyle denetimi: [docs/UZLASMA_DENETIMI.md](docs/UZLASMA_DENETIMI.md).
 Güven aralıkları ve kıyas testleri: [docs/BELIRSIZLIK.md](docs/BELIRSIZLIK.md).
+Yeniden planlama ve en küçük gevşetme: [docs/YENIDEN_PLANLAMA.md](docs/YENIDEN_PLANLAMA.md).
 
 ## Klasör yapısı
 
@@ -172,11 +182,12 @@ planlayici/            # ana Python paketi
   kosullar.py          # koşul şeması (LLM ↔ çözücü sözleşmesi)
   llm/                 # LLM istemci arayüzü: mock + OpenAI uyumlu (Ollama)
   ajanlar/             # ayrıştırıcı, doğrulayıcı, uzlaştırıcı ajanlar
-  cozucu/              # OR-Tools CP-SAT modeli + çelişki tespiti
+  cozucu/              # OR-Tools CP-SAT modeli, çelişki tespiti, önceki programı koruma, en küçük gevşetme
   sadece_llm/          # kıyas yöntemi: programı yalnızca LLM üretir
   degerlendirme/       # bağımsız program denetleyicisi + metrikler
   boru_hatti.py        # uçtan uca zincir
   oneri_denetimi.py    # uzlaşma önerilerini çözücüyle dener
+  cozucu_onerileri.py  # çelişen koşullar için çözücünün bulduğu en küçük gevşetmeler (LLM'siz)
   demo.py              # sunum için tek sayfalık HTML çıktı
   panel/               # etkileşimli panel: yerel web sunucusu + arayüz (ek paket yok)
   llm/kayit.py         # panel demosu için LLM cevaplarını kaydetme / kayıttan oynatma
@@ -209,6 +220,7 @@ docs/                  # rehber dokümanlar
 - [docs/PANEL.md](docs/PANEL.md): etkileşimli panel (`python -m planlayici.panel`): kullanım, demo, süreler
 - [docs/UZLASMA_DENETIMI.md](docs/UZLASMA_DENETIMI.md): uzlaşma önerilerinin çözücüyle denetimi (ön kayıt ve sonuçlar)
 - [docs/BELIRSIZLIK.md](docs/BELIRSIZLIK.md): güven aralıkları (Wilson) ve kıyas testleri (McNemar)
+- [docs/YENIDEN_PLANLAMA.md](docs/YENIDEN_PLANLAMA.md): hazır programı en az değişiklikle güncellemek; çelişkide en küçük gevşetme
 - [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md): araçla yazılan setlerin etiket kontrol formu, Y33/EY18 kararı
 - [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md): kurulum, çalıştırma, deneme ve teslime kadar kalan işler
 - [docs/KURULUM.md](docs/KURULUM.md): başka bilgisayarda kurulum (git, zip, elle, internetsiz), kayıttan oynatma (Ollama'sız demo), denetim, CI

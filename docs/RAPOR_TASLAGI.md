@@ -12,7 +12,7 @@ yeniden yazmalı. **[EKİP]** işaretli yerler ekibin kararını ya da bilgisini
 
 - [EKİP] Dönem ve danışman (yukarıda)
 - [EKİP] Raporun biçimi (sayfa sınırı, şablon, dil)
-- [EKİP] Kaynakça APA 7 biçiminde (Ek B). Künyeler 8 Aralık 2026'da yayıncı sayfası, DOI, bildiri
+- [EKİP] Kaynakça APA 7 biçiminde (Ek B). Künyeler 8 ve 25 Aralık 2026'da yayıncı sayfası, DOI, bildiri
   kitabı ya da arXiv kaydından tek tek kontrol edildi; kontrolü ve biçim çevirisini bir yapay zekâ
   aracı (Claude Code) web aramasıyla yaptı. Teslimden önce biriniz bağlantıları açıp bakmalı; ders
   başka bir biçim (IEEE vb.) istiyorsa çevirin.
@@ -59,7 +59,7 @@ değil.
   4. Önceden kaydedilmiş protokollerle deneyler: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
      bölüme genelleme ve dört yerel modelin kıyası (Faz 4), uzlaşma önerilerinin ölçümü.
   5. Açık kod: Windows, macOS ve Linux'ta tek komutla kurulum; tek komutla tekrarlanan deneyler;
-     239 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
+     299 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
 
 ## 2. İlgili çalışmalar
 
@@ -72,6 +72,9 @@ Her başlık için kaynaklar. Künyeler ve bağlantılar Ek B'de.
 - **Kısıt programlama ve çelişki açıklama.** CP-SAT, OR-Tools'un SAT tabanlı kısıt çözücüsü
   (Perron ve Didier, 2026; Perron vd., 2023). Çözümsüz bir kısıt kümesinde en küçük çelişen alt kümeyi silme
   yöntemiyle bulmak: Chinneck ve Dravnieks (1991). Tercihli açıklama: Junker (2004, QuickXplain).
+- **Yeniden planlama.** Problem değişince ilk çözüme olabildiğince yakın yeni bir çözüm aramak (*minimal
+  perturbation problem*) ders programında Müller, Rudová ve Barták (2005) ile Phillips vd. (2017)
+  tarafından çalışıldı.
 - **LLM ile optimizasyon modelleme.** Doğal dil tanımından optimizasyon modeli kurma: NL4Opt
   yarışması (Ramamonjison vd., 2022), OptiMUS (AhmadiTeshnizi vd., 2024), Chain-of-Experts (Xiao vd.,
   2024). Doğal dilden kısıt modeline: Tsouros vd. (2023). Bu çalışmalarda LLM çoğunlukla modelin
@@ -168,6 +171,12 @@ flowchart TD
   derslikte ve toplu saatlerde işlemeye çalışır. Amaç `M × tercih cezası + kalite cezası`; kalite hiçbir
   tercihin önüne geçmez. Bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md). Faz 3 ve 4 ölçümleri bu aşama
   olmadan yapıldı.
+- **Önceki programı koruma (panelde).** Koşullar değişince eldeki programdan en az uzaklaşan program
+  aranır: tercih cezası kötüleşmeden önce saati değişen, sonra yalnızca dersliği değişen ders sayısı
+  enazlanır. Hazır programa istek eklenince LLM yalnızca yeni isteği okur.
+- **En küçük gevşetme (panelde).** Çelişen her koşul için, öbür zorunlular aynen kalırken programı kurduran
+  en küçük gevşetme ayrı bir en iyileme problemi olarak çözülür. Bu iki ekleme deneylerden sonra yapıldı;
+  Bölüm 5'teki sayıları etkilemiyor. Tasarım ve ölçüm: [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md).
 
 ### 3.5 Kıyas yöntemi: sadece LLM
 
@@ -541,26 +550,30 @@ Gelecek çalışmalar:
 - Gerçek bölüm verisi ve kullanıcılarla (bölüm sekreteri, hocalar) deneme
 - Yeni koşul tipleri: öğle arası, hocanın günlük yükü, ders sırası, seçmeli ders grupları
 - Uzlaştırıcının açıklamalarını ve çözen önerilerin kabul edilebilirliğini insan değerlendirmesiyle
-  ölçmek; en küçük gevşetmeyi çözücüye aratmak (ör. günlük sınır en az kaç saat artmalı) ve LLM'e
-  yalnızca anlatmayı bırakmak
+  ölçmek. En küçük gevşetmeyi (ör. günlük sınır en az kaç saat artmalı) artık çözücü buluyor
+  ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)); sırada LLM'e yalnızca bulunanı anlatmayı bırakmak var
 - Daha güçlü kıyaslar: geri beslemeli sadece LLM, LLM'in CP-SAT modeli yazması
 - Ad → kimlik eşlemesini LLM'e bırakmamak (kodla eşlemek ya da doğrulayıcının geri bildiriminde en yakın
   kimliği önermek); Faz 4'teki kimlik kırpmasına karşı. Her model için ayrı istem ayarı ve düşünmenin
   etkisi de ölçülmedi.
-- Mevcut programı en az değişiklikle güncelleyen yeniden planlama. Panel (Ek A) koşullar değişince
-  programı baştan çözüyor; yeni bir istek gelince öteki dersleri yerinde tutmaya çalışmıyor.
+- Yeniden planlamanın gerçek istek sıralarıyla denenmesi. Yeni bir istek gelince program artık baştan
+  kurulmuyor, en az dersi oynatarak güncelleniyor; ama bu yalnızca rastgele çekilmiş koşullarla ve tek
+  adımlık değişikliklerle ölçüldü ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)): önceki programın yetmediği
+  28 vakada ortalama 1, en çok 2 dersin saati değişti; baştan kurunca 14 dersin en az 12'si, 18 dersin en
+  az 17'si.
 
 ## Ekler
 
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 239 test
+pytest                                                                     # 299 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven        # güven aralıkları (§5.7)
 python -m planlayici.degerlendirme.rapor --etiket uzlasma-v1 --uzlasma     # uzlaşma önerileri (§5.8)
 python -m planlayici.degerlendirme.kalite --sinirlar 1,5,15 --rastgele 10  # program kalitesi
+python -m planlayici.degerlendirme.yeniden_planlama                        # yeniden planlama (YENIDEN_PLANLAMA.md)
 python -m planlayici.degerlendirme.anlamsal --etiket faz3,faz4             # anlamsal ölçüt
 python -m planlayici.degerlendirme.hatalar --atlanan --etiket faz3,faz4    # atılan koşullar (Faz 4)
 python -m planlayici.panel                                                 # etkileşimli panel (PANEL.md)
@@ -590,7 +603,8 @@ Bütün komutlar: [EKIP_REHBERI.md](EKIP_REHBERI.md); panelin kullanımı: [PANE
 
 ### B. Kaynakça
 
-APA 7 biçiminde. Künyeler 8 Aralık 2026'da kontrol edildi: yazarlar, yıl, yayın yeri ve sayfalar
+APA 7 biçiminde. Künyeler 8 Aralık 2026'da (Müller ve ark. ile Phillips ve ark. 25 Aralık'ta) kontrol
+edildi: yazarlar, yıl, yayın yeri ve sayfalar
 yayıncı sayfası, DOI, bildiri kitabı (PMLR, LIPIcs, ICLR, NeurIPS) ya da arXiv kaydıyla karşılaştırıldı;
 sürüm tarihleri GitHub'daki sürüm sayfalarından alındı.
 
@@ -612,11 +626,17 @@ sürüm tarihleri GitHub'daki sürüm sayfalarından alındı.
   Qu, R., & Burke, E. K. (2010). Setting the research agenda in automated timetabling: The second
   international timetabling competition. *INFORMS Journal on Computing, 22*(1), 120–130.
   https://doi.org/10.1287/ijoc.1090.0320
+- Müller, T., Rudová, H., & Barták, R. (2005). Minimal perturbation problem in course timetabling. In E.
+  Burke & M. Trick (Eds.), *Practice and Theory of Automated Timetabling V* (LNCS 3616, pp. 126–146).
+  Springer. https://doi.org/10.1007/11593577_8
 - Ollama. (2026). *Ollama* (Version 0.40.21) [Computer software]. https://ollama.com
 - Perron, L., & Didier, F. (2026). *CP-SAT* (Version 9.15) [Computer software]. Google.
   https://developers.google.com/optimization/cp/cp_solver
 - Perron, L., Didier, F., & Gay, S. (2023). The CP-SAT-LP solver (Invited talk). *Leibniz
   International Proceedings in Informatics, 280*, 3:1–3:2. https://doi.org/10.4230/LIPIcs.CP.2023.3
+- Phillips, A. E., Walker, C. G., Ehrgott, M., & Ryan, D. M. (2017). Integer programming for minimal
+  perturbation problems in university course timetabling. *Annals of Operations Research, 252*(2),
+  283–304. https://doi.org/10.1007/s10479-015-2094-z
 - Qwen Team. (2026, February). *Qwen3.5: Towards native multimodal agents*.
   https://qwen.ai/blog?id=qwen3.5
 - Ramamonjison, R., Yu, T., Li, R., Li, H., Carenini, G., Ghaddar, B., He, S., Mostajabdaveh, M.,
@@ -664,18 +684,19 @@ Projede yapay zekâ iki ayrı rolde kullanıldı:
 
 1. **Yöntemin parçası olarak.** Yerel LLM'ler (Qwen3.5 ve Gemma 4, Ollama ile) Türkçe istekleri koşullara
    çeviriyor ve çelişkileri açıklıyor (Bölüm 3). Bütün ölçümlerde modeller ekibin bilgisayarında koştu.
-2. **Geliştirme aracı olarak.** Anthropic'in kodlama aracı Claude Code (Claude Opus 5.5 modeli) projenin
-   bir kısmını bir ekip üyesinin yönlendirmesiyle yazdı:
+2. **Geliştirme aracı olarak.** Anthropic'in kodlama aracı Claude Code (Claude Opus 5.5 ve 5.6 modelleri)
+   projenin bir kısmını bir ekip üyesinin yönlendirmesiyle yazdı:
    - 6 Aralık'taki ilk sürümü ekip ekledi: alan modeli ve koşul şeması, CP-SAT çözücü ve çelişki
      tespiti, denetleyici ve ölçütler, LLM ajanları ve sadece LLM yöntemi, bölüm 1 verisi, test seti ve
      8 senaryo. **[EKİP]** Bu sürümün nasıl yazıldığını (araç kullanıldıysa hangisi) siz belirtin.
-   - 6–8 Aralık arasında Claude Code şunları yazdı ve koştu: LLM istemcisinin ayarları ve deney
+   - 6–25 Aralık arasında Claude Code şunları yazdı ve koştu: LLM istemcisinin ayarları ve deney
      altyapısı (çelişki ölçütü, hata türü analizi, tekrarlı ölçüm, rapor komutları), geliştirme seti ve
      istem ayarı (Faz 2), Faz 3 ve Faz 4'ün protokolleri, ölçümleri ve sonuç belgeleri, ikinci bölümün
      verisi ve setleri, program kalitesi aşaması, anlamsal ölçüt, demo, etkileşimli panel, yeniden
      puanlama komutu, etiket kontrol formu, uzlaşma önerilerinin çözücü denetimi ve ölçümü, güven
      aralıkları, kurulum betikleri ve denetimi, panelin kayıttan oynatma kipi ve demo kaydı, otomatik
-     testler (CI), bu rapor, sunum taslağı ve sunum slaytları. Değişiklikler
+     testler (CI), hazır programı en az değişiklikle güncelleme ve en küçük gevşetme, bu rapor, sunum
+     taslağı ve sunum slaytları. Değişiklikler
      ekip üyesinin hesabıyla commit edildi ve PR'larla ekibin incelemesine sunuldu.
    - Kaynakçadaki künyeleri Claude Code web aramasıyla kontrol etti ve APA 7'ye çevirdi (Ek B).
    - İkinci bölümün etiketlerini istemleri ayarlayan araç yazdığı için etiketler bağımsız değil
