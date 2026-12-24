@@ -539,6 +539,7 @@ function llmGoster(llm) {
 // LLM'in durumuna bağlı her şey: düğmeler, not, ayar özeti, başlangıç kartları, model tablosu
 function llmDegisti() {
   const hazir = llmHazir();
+  $("#llm-cip").title = `${$("#llm-cip-metin").textContent}. Ayrıntı için tıklayın.`; // dar ekranda yazı kısalıyor
   $("#planla-dugme").disabled = !hazir || D.mesgul;
   const not = $("#planla-not");
   not.hidden = hazir;

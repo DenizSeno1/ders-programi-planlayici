@@ -119,24 +119,27 @@ a { color: var(--vurgu-metin); }
 .ust { background: var(--yuzey); border-bottom: 1px solid var(--cizgi); position: sticky; top: 0; z-index: 20; }
 .ust-ic {
   max-width: 1600px; margin: 0 auto; padding: 0 1.25rem; min-height: var(--ust-boy); position: relative;
-  display: flex; align-items: center; gap: .3rem 1.4rem; flex-wrap: wrap;
+  display: flex; align-items: center; gap: .3rem 1.4rem;
 }
-.marka { display: flex; align-items: center; gap: .6rem; }
+.marka { display: flex; align-items: center; gap: .6rem; flex: none; }
 .amblem { width: 26px; height: 26px; flex: none; }
 .amblem rect { fill: var(--vurgu); }
 .amblem path { stroke: #fff; stroke-width: 2; stroke-linecap: round; fill: none; }
-.sekmeler { display: flex; gap: .15rem; }
+.sekmeler { display: flex; gap: .15rem; flex: none; }
 .sekmeler button {
   font: inherit; font-size: .93rem; border: 0; background: none; color: var(--metin-2);
   padding: .42rem .75rem; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 .sekmeler button:hover { background: var(--yuzey-2); color: var(--metin); }
 .sekmeler button[aria-selected="true"] { background: var(--vurgu-zemin); color: var(--vurgu-metin); font-weight: 600; }
-.ust-sag { margin-left: auto; display: flex; align-items: center; gap: .45rem; }
+/* Yer yetmezse barda yalnızca durum yazısı kısalır; tamamı ipucunda ve açılan kartta */
+.ust-sag { margin-left: auto; display: flex; align-items: center; gap: .45rem; min-width: 0; }
 .llm-cip {
   font: inherit; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem;
   color: var(--metin-2); background: var(--yuzey-2); border: 1px solid var(--cizgi); border-radius: 999px; padding: .28rem .75rem;
+  min-width: 0;
 }
+#llm-cip-metin { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .llm-cip:hover, .llm-cip[aria-expanded="true"] { border-color: var(--cizgi-guclu); color: var(--metin); }
 .llm-cip .nokta { width: 8px; height: 8px; border-radius: 50%; background: var(--metin-3); flex: none; }
 .llm-cip.hazir .nokta { background: var(--iyi); }
@@ -145,7 +148,7 @@ a { color: var(--vurgu-metin); }
 .llm-cip.kayit { color: var(--vurgu-metin); background: var(--vurgu-zemin); border-color: var(--vurgu-iz); }
 .llm-cip.kayit .nokta { background: var(--vurgu); }
 .simge-dugme {
-  width: 2.1rem; height: 2.1rem; display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+  width: 2.1rem; height: 2.1rem; flex: none; display: inline-grid; place-items: center; cursor: pointer; padding: 0;
   border: 1px solid var(--cizgi); border-radius: 8px; background: var(--yuzey); color: var(--metin-2);
 }
 .simge-dugme:hover { background: var(--yuzey-2); color: var(--metin); }
@@ -684,7 +687,7 @@ button.serit-dugum:hover { background: var(--yuzey-3); }
 
 /* --- Dar ekranlar -------------------------------------------------------------------------- */
 @media (max-width: 1180px) {
-  /* üst bar ~1000 px'te de tek satıra sığsın */
+  /* üst barda durum yazısına yer kalsın */
   .ust-ic { column-gap: .8rem; }
   .sekmeler button { padding-left: .6rem; padding-right: .6rem; }
   .cz-satir { grid-template-columns: 9.5rem minmax(100px, 1fr) 4rem minmax(0, 1fr) 1rem; gap: .5rem; }
@@ -698,7 +701,7 @@ button.serit-dugum:hover { background: var(--yuzey-3); }
   .form-kart { max-height: none; }
   /* Çalışma başlarken içerik kısadır; sonuç alanı yine ekranın başına kaydırılabilsin */
   #sonuc-alani { scroll-margin-top: .6rem; min-height: 100vh; }
-  .ust-ic { padding-top: .4rem; padding-bottom: .4rem; }
+  .ust-ic { padding-top: .4rem; padding-bottom: .4rem; flex-wrap: wrap; }
   .sekmeler { order: 3; width: 100%; overflow-x: auto; }
   .ayrinti-izgara, .cagri-sutunlari { grid-template-columns: minmax(0, 1fr); }
   .gecmis-listesi button { grid-template-columns: 6rem 6rem minmax(0, 1fr); }
