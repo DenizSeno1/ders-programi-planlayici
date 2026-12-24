@@ -74,7 +74,11 @@ def _adimlar(istemci) -> None:
 
 
 def main() -> None:
-    istemci = istemci_olustur()
+    try:
+        istemci = istemci_olustur()
+    except ValueError as e:
+        print(f"HATA: {e}")
+        raise SystemExit(1) from None
     print("Ayarlar:", istemci.bilgi())
     if isinstance(istemci, MockIstemci):
         print("UYARI: mock modda çalışıyor; gerçek LLM'e bağlanılmadı (.env: LLM_SAGLAYICI).")

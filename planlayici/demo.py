@@ -375,13 +375,16 @@ def main(argv: list[str] | None = None) -> Path:
             uzlasma_notu = "LLM'siz kip: uzlaştırıcının LLM kullanmayan, kural tabanlı yedek açıklaması."
     else:
         from planlayici.boru_hatti import planla
-        from planlayici.llm.istemci import istemci_olustur
+        from planlayici.llm.istemci import LLMBaglantiHatasi, komut_istemcisi
 
-        istemci = istemci_olustur()
-        sonuc = planla(
-            istekler, bolum, istemci, llm_kontrol=not args.llm_kontrol_yok, kalite=kalite,
-            zorunlu_ipucu=True,
-        )
+        istemci = komut_istemcisi()
+        try:
+            sonuc = planla(
+                istekler, bolum, istemci, llm_kontrol=not args.llm_kontrol_yok, kalite=kalite,
+                zorunlu_ipucu=True,
+            )
+        except LLMBaglantiHatasi as e:
+            raise SystemExit(f"HATA: {e}") from None
         kosullar, cozum, uzlasma, uyarilar = sonuc.kosullar, sonuc.cozum, sonuc.uzlasma, sonuc.uyarilar
         bilgi = istemci.bilgi()
         kip = f"LLM: {bilgi.get('model') or bilgi.get('saglayici')}"
@@ -389,10 +392,10 @@ def main(argv: list[str] | None = None) -> Path:
 
     kiyas = None
     if args.kiyas:
-        from planlayici.llm.istemci import istemci_olustur
+        from planlayici.llm.istemci import komut_istemcisi
         from planlayici.sadece_llm.uretici import program_uret
 
-        kiyas = program_uret(istemci or istemci_olustur(), bolum, istekler)
+        kiyas = program_uret(istemci or komut_istemcisi(), bolum, istekler)
 
     yol = Path(args.cikti)
     yol.parent.mkdir(parents=True, exist_ok=True)

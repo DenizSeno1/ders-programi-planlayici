@@ -1,6 +1,9 @@
 """Panel testleri: işlemler (HTTP'siz), arka plan işleri ve yerel HTTP sunucusu. LLM yerine mock."""
 
 import json
+import socket
+import struct
+import sys
 import threading
 import time
 import urllib.error
@@ -11,7 +14,7 @@ import pytest
 
 from planlayici.alan import Bolum
 from planlayici.boru_hatti import isteklerden_kosullar
-from planlayici.llm.istemci import MockIstemci
+from planlayici.llm.istemci import MockIstemci, yerel_adres, yerel_agda_mi
 from planlayici.panel import islemler
 from planlayici.panel.sunucu import PanelSunucusu
 
@@ -83,9 +86,13 @@ def test_kosul_dogrula_ve_hata_mesajlari():
 
 
 def test_yerel_adres():
-    assert islemler._yerel("http://localhost:11434/v1") == "http://127.0.0.1:11434/v1"
-    assert islemler._yerel("http://localhostx:1/v1") == "http://localhostx:1/v1"
-    assert islemler._yerel("https://example.com/localhost") == "https://example.com/localhost"
+    assert yerel_adres("http://localhost:11434/v1") == "http://127.0.0.1:11434/v1"
+    assert yerel_adres("http://localhostx:1/v1") == "http://localhostx:1/v1"
+    assert yerel_adres("https://example.com/localhost") == "https://example.com/localhost"
+    for yerel in ("http://localhost:11434/v1", "http://127.0.0.1:1", "http://[::1]:1/v1", "http://192.168.1.20:11434/v1"):
+        assert yerel_agda_mi(yerel)
+    for uzak in ("https://api.openai.com/v1", "http://8.8.8.8/v1", "http://localhost.example.com/v1", ""):
+        assert not yerel_agda_mi(uzak)
 
 
 # --- deney sonuçları özeti ---------------------------------------------------------------------
@@ -239,7 +246,9 @@ def _istek(adres, yol, govde=None, basliklar=None):
     h = {"Content-Type": "application/json"} if govde is not None else {}
     h.update(basliklar or {})
     try:
-        with urllib.request.urlopen(urllib.request.Request(adres + yol, data=veri, headers=h), timeout=60) as y:
+        # Vekil sunucu (proxy) tanımlı bir bilgisayarda da testler bu bilgisayardaki sunucuya gitsin
+        ac = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+        with ac(urllib.request.Request(adres + yol, data=veri, headers=h), timeout=60) as y:
             return y.status, y.headers, y.read()
     except urllib.error.HTTPError as e:
         return e.code, e.headers, e.read()
@@ -257,6 +266,9 @@ def test_sunucu_sayfalar_ve_veri(sunucu):
     assert _istek(sunucu, "/panel.js")[0] == 200 and _istek(sunucu, "/panel.css")[0] == 200
     kod, durum = _json(sunucu, "/api/durum")
     assert kod == 200 and [b["no"] for b in durum["bolumler"]] == [1, 2] and not durum["llm_isi_suruyor"]
+    # Örnek istekler tek yerde (sunucu); kayıttan oynatma da aynılarını kaydeder
+    assert durum["ornek_istekler"] == {"1": list(islemler.ORNEK_ISTEKLER[1]), "2": []}
+    assert "Ahmet Hoca cuma" not in (KOK / "planlayici" / "panel" / "arayuz" / "panel.js").read_text(encoding="utf-8")
     assert len(_json(sunucu, "/api/senaryolar")[1]) == 14
     assert _json(sunucu, "/api/bolum/2")[1]["toplam_saat"] == 50
     assert _json(sunucu, "/api/sonuclar")[1]["dosya_sayisi"] == 0
@@ -271,6 +283,14 @@ def test_sunucu_hatalar(sunucu):
     assert kod == 400 and d["hata"].startswith("Koşul geçersiz")
     kod, _, _ = _istek(sunucu, "/api/coz", b"bolum=1", {"Content-Type": "text/plain"})
     assert kod == 400
+    # Hata cevabı gövde okunmadan gönderilmez: yoksa bağlantı, cevap istemciye ulaşmadan kopabiliyor
+    with socket.create_connection(("127.0.0.1", int(sunucu.rsplit(":", 1)[1])), timeout=0.3) as c:
+        c.sendall(b"POST /api/coz HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: text/plain\r\nContent-Length: 7\r\n\r\n")
+        with pytest.raises(TimeoutError):
+            c.recv(1)
+        c.settimeout(10)
+        c.sendall(b"bolum=1")
+        assert b" 400 " in c.recv(100)
     assert _json(sunucu, "/api/planla", {"bolum": 1, "istekler": ["  "]})[0] == 400
     # Başka adla gelen istek (DNS rebinding) reddedilir
     assert _istek(sunucu, "/api/senaryolar", basliklar={"Host": "kotu.example:80"})[0] == 403
@@ -310,3 +330,26 @@ def test_sunucu_planla_isi(sunucu, monkeypatch):
         time.sleep(0.05)
     assert is_["durum"] == "bitti", is_
     assert is_["sonuc"]["cozum"]["durum"] == "cozuldu" and is_["sonuc"]["cozum"]["kosul_sonuclari"] == [True]
+
+
+def test_sunucu_kopan_baglanti_hata_dokmez(sunucu, monkeypatch, capsys):
+    """Tarayıcı cevabı beklemeden bağlantıyı kapatırsa (F5) panel penceresine iz dökümü yazılmaz."""
+    basladi, koptu = threading.Event(), threading.Event()
+
+    def yavas(*_):
+        basladi.set()
+        koptu.wait(10)
+        return {"dolgu": "x" * 5_000_000}
+
+    monkeypatch.setattr(islemler, "coz_yukle", yavas)
+    with socket.create_connection(("127.0.0.1", int(sunucu.rsplit(":", 1)[1]))) as c:
+        # SO_LINGER 0: kapanınca bağlantı sıfırlanır (RST)
+        c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if sys.platform == "win32" else "ii", 1, 0))
+        c.sendall(b"POST /api/coz HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+                  b"Content-Length: 11\r\n\r\n" + b'{"bolum":1}')
+        assert basladi.wait(10)
+    koptu.set()
+    for t in threading.enumerate():
+        if "process_request_thread" in t.name:
+            t.join(10)
+    assert capsys.readouterr().err == ""

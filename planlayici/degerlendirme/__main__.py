@@ -90,7 +90,8 @@ def istem_surumu() -> str:
 def _git(*arg: str) -> str | None:
     try:
         cikti = subprocess.run(
-            ["git", "-C", str(KOK), *arg], capture_output=True, text=True, timeout=10, check=True
+            ["git", "-C", str(KOK), *arg], capture_output=True, encoding="utf-8", errors="replace",
+            timeout=10, check=True,
         )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -154,9 +155,9 @@ def _olc_ve_kaydet(args: argparse.Namespace, bolum: Bolum, set_yolu: Path, tekra
     llm_kontrol = not args.llm_kontrol_yok
     istemci = None
     if args.yontem in ("zincir", "sadece_llm"):
-        from planlayici.llm.istemci import istemci_olustur
+        from planlayici.llm.istemci import komut_istemcisi
 
-        istemci = istemci_olustur()  # her tekrarda yeni: kullanım sayaçları koşu başına tutulur
+        istemci = komut_istemcisi()  # her tekrarda yeni: kullanım sayaçları koşu başına tutulur
 
     if args.set in YORUMLAMA_SETLERI:
         from planlayici.boru_hatti import isteklerden_kosullar

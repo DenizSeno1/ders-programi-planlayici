@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
+import re
+import sys
 from abc import ABC, abstractmethod
 from typing import Callable
+from urllib.parse import urlsplit
 
 # Yapılandırılmış çıktı modları (.env: LLM_JSON_MODU)
 #   sema        : response_format=json_schema → çıktı şemaya göre kısıtlanır (varsayılan)
@@ -13,6 +17,24 @@ from typing import Callable
 #                 doğrulayıcı denetler. Karmaşık şemada zorlanan küçük modeller için.
 #   kapali      : response_format gönderilmez; JSON serbest metinden ayıklanır.
 JSON_MODLARI = ("sema", "json_object", "kapali")
+
+
+def yerel_adres(url: str) -> str:
+    """"localhost" yerine 127.0.0.1: Windows'ta önce IPv6 (::1) denenip her bağlantıya ~2 sn ekleniyor."""
+    return re.sub(r"^(https?://)localhost(?=[:/]|$)", r"\g<1>127.0.0.1", url)
+
+
+def yerel_agda_mi(url: str) -> bool:
+    """Adres bu bilgisayarda ya da yerel ağda mı (127.0.0.1, 192.168.x.x ...)?
+
+    Öyleyse sistemde tanımlı vekil sunucu (proxy) atlanır: okul ve iş yeri ağlarında vekil sunucu bu
+    bilgisayardaki Ollama'ya ulaşamaz.
+    """
+    try:
+        ad = urlsplit(url).hostname or ""
+        return ad == "localhost" or ipaddress.ip_address(ad).is_private
+    except ValueError:  # alan adı ya da bozuk adres
+        return False
 
 
 class LLMIstemci(ABC):
@@ -33,6 +55,9 @@ class LLMIstemci(ABC):
 
         `json_semasi` verilirse çıktı bu JSON Schema'ya göre kısıtlanır.
         """
+
+    def baglantiyi_dene(self) -> None:
+        """Sunucu ya da model hazır değilse LLMBaglantiHatasi verir; sayaçlara yazılmaz."""
 
     def bilgi(self) -> dict:
         """Deney sonuçlarına yazılacak ayarlar. API anahtarı buraya GİRMEZ."""
@@ -99,7 +124,7 @@ class OpenAIUyumluIstemci(LLMIstemci):
         json_modu: str = "sema",
         dusunme: str | None = None,
     ):
-        from openai import OpenAI  # geç içe aktarım: mock modda gerekmesin
+        from openai import DefaultHttpxClient, OpenAI  # geç içe aktarım: mock modda gerekmesin
 
         if json_modu not in JSON_MODLARI:
             raise ValueError(
@@ -111,7 +136,11 @@ class OpenAIUyumluIstemci(LLMIstemci):
         self.json_modu = json_modu
         self.dusunme = dusunme or None
         self.son_kullanim: dict | None = None
-        self._istemci = OpenAI(base_url=base_url, api_key=api_key or "yok", timeout=zaman_asimi)
+        # trust_env=False: sistemdeki vekil sunucu (proxy) ayarına bakılmaz
+        dogrudan = {"http_client": DefaultHttpxClient(trust_env=False)} if yerel_agda_mi(base_url) else {}
+        self._istemci = OpenAI(
+            base_url=yerel_adres(base_url), api_key=api_key or "yok", timeout=zaman_asimi, **dogrudan
+        )
 
     def bilgi(self) -> dict:
         return {
@@ -122,6 +151,40 @@ class OpenAIUyumluIstemci(LLMIstemci):
             "json_modu": self.json_modu,
             "dusunme": self.dusunme,
         }
+
+    def _ulasilamadi(self, e: Exception) -> LLMBaglantiHatasi:
+        return LLMBaglantiHatasi(
+            f"LLM sunucusuna bağlanılamadı ({self.base_url}). Ollama'nın çalıştığını "
+            f"('ollama serve') ve .env içindeki LLM_BASE_URL değerini kontrol edin. Ayrıntı: {e}"
+        )
+
+    def _model_yok(self, ayrinti: str) -> LLMBaglantiHatasi:
+        return LLMBaglantiHatasi(
+            f"'{self.model}' modeli bulunamadı. 'ollama list' ile adı kontrol edin, gerekirse "
+            f"'ollama pull {self.model}' çalıştırın. Ayrıntı: {ayrinti}"
+        )
+
+    def baglantiyi_dene(self) -> None:
+        import openai
+
+        istemci = self._istemci.with_options(max_retries=0)
+        try:
+            adlar = {m.id for m in istemci.with_options(timeout=10).models.list()}
+        except openai.APIConnectionError as e:
+            raise self._ulasilamadi(e) from e
+        except openai.APIError:
+            return  # model listesi vermeyen sunucu: sorun varsa ilk çağrıda görülür
+        if self.model in adlar:
+            return
+        # Listede yok: ad başka biçimde yazılmış olabilir (ör. ":latest"), kararı sunucu versin
+        try:
+            istemci.chat.completions.create(
+                model=self.model, messages=[{"role": "user", "content": "."}], max_tokens=1
+            )
+        except openai.NotFoundError as e:
+            raise self._model_yok("sunucudaki modeller: " + (", ".join(sorted(adlar)) or "yok")) from e
+        except openai.APIError:
+            return
 
     def _response_format(self, json_semasi: dict | None) -> dict | None:
         if json_semasi is None or self.json_modu == "kapali":
@@ -148,15 +211,9 @@ class OpenAIUyumluIstemci(LLMIstemci):
                 f"(LLM_ZAMAN_ASIMI_SN) deneyin. Ayrıntı: {e}"
             ) from e
         except openai.APIConnectionError as e:
-            raise LLMBaglantiHatasi(
-                f"LLM sunucusuna bağlanılamadı ({self.base_url}). Ollama'nın çalıştığını "
-                f"('ollama serve') ve .env içindeki LLM_BASE_URL değerini kontrol edin. Ayrıntı: {e}"
-            ) from e
+            raise self._ulasilamadi(e) from e
         except openai.NotFoundError as e:
-            raise LLMBaglantiHatasi(
-                f"'{self.model}' modeli bulunamadı. 'ollama list' ile adı kontrol edin, gerekirse "
-                f"'ollama pull {self.model}' çalıştırın. Ayrıntı: {e}"
-            ) from e
+            raise self._model_yok(str(e)) from e
         except openai.BadRequestError as e:
             raise LLMBaglantiHatasi(
                 "LLM isteği reddetti (400). Sunucu ya da model yapılandırılmış çıktıyı desteklemiyor "
@@ -212,3 +269,25 @@ def istemci_olustur() -> LLMIstemci:
             dusunme=os.environ.get("LLM_DUSUNME", "").strip().lower() or None,
         )
     raise ValueError(f"Bilinmeyen LLM_SAGLAYICI: '{saglayici}'. 'mock' veya 'openai_uyumlu' olmalı.")
+
+
+def komut_istemcisi() -> LLMIstemci:
+    """Komut satırı araçlarının istemcisi: ayar ya da bağlantı sorununda iz dökümü yerine tek cümleyle çıkar.
+
+    Sunucu baştan denenir. Denenmezse Ollama kapalıyken başlatılan bir deney, her örneği hatalı sayan
+    bir sonuç dosyası yazar ve tabloları bozar.
+    """
+    try:
+        istemci = istemci_olustur()
+        istemci.baglantiyi_dene()
+    except (LLMBaglantiHatasi, ValueError) as e:
+        not_ = ""
+        if os.environ.get("LLM_KAYIT", "").strip().lower() == "oynat":
+            not_ = "\nBu bilgisayar kayıttan oynatmaya ayarlı; kaydı yalnızca panel kullanır (baslat)."
+        raise SystemExit(f"HATA: {e}{not_}") from None
+    if isinstance(istemci, MockIstemci):
+        print(
+            "UYARI: LLM_SAGLAYICI=mock: LLM çağrılmıyor, istekler koşula çevrilmiyor. Canlı model için kurulum "
+            "betiğini --canli ile çalıştırın.", file=sys.stderr,
+        )
+    return istemci

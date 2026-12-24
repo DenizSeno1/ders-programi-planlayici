@@ -1,5 +1,11 @@
 # Satır sonları repoda LF tutulur (Windows/macOS/Linux karışık ekip)
 * text=auto eol=lf
+# Windows betikleri CRLF (cmd.exe LF'li .cmd dosyalarında satırları yanlış bölebiliyor);
+# kurulum.ps1 ayrıca UTF-8 BOM'lu kalmalı (Windows PowerShell 5.1 Türkçe karakterler için)
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
 *.png binary
 *.jpg binary
 *.docx binary

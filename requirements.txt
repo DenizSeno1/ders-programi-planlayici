@@ -1,3 +1,5 @@
+# Her bilgisayara aynı, denenmiş sürümler kurulsun
+-c kisitlar.txt
 # Optimizasyon (CP-SAT çözücü)
 ortools>=9.15,<10
 # Koşul şeması / veri doğrulama

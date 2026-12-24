@@ -94,3 +94,17 @@ Test seti `deneyler/` altında tutulur: Türkçe istek ile beklenen koşul JSON'
   aynı dersi aynı derslikte ve toplu saatlerde işlemeye çalışır. Kalite hiçbir tercihin önüne
   geçmez; süre deterministik zamanla sınırlı olduğu için sonuç yine tekrarlanabilir
   (bkz. [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md)).
+- **Kayıttan oynatma yalnızca panelde.** `planlayici/llm/kayit.py` panelin LLM istemcisini sarar.
+  - `kaydet` kipinde canlı cevapları bir JSON dosyasına yazar. Anahtar, isteğin (model, mesajlar,
+    şema) özetidir (sha256).
+  - `oynat` kipinde aynı soruyu kayıttan cevaplar; kayıtta yoksa hata verir, cevap uydurmaz.
+
+  Çözücü deterministik olduğu için kayıttan oynayan panel, kod değişmedikçe kaydın yapıldığı
+  koşudaki koşulları, programı, çelişkiyi ve öneri denetimini gösterir. Deney komutları
+  `istemci_olustur()`'u kullanır ve kaydı hiç okumaz: ölçümler her zaman canlı modelle yapılır
+  (bkz. [KURULUM.md](KURULUM.md)).
+- **Kurulum işletim sisteminden bağımsız.** Betikler (`kurulum.cmd` / `.ps1`, `kurulum.sh`) yalnızca
+  uygun Python'u bulup sanal ortamı kurar. Geri kalan adımlar (`.env`, sonuç zip'i, Ollama, testler)
+  `planlayici/kurulum.py`'de. Denetim `planlayici/kontrol.py`'de: Python, paketler, çözücü, `.env`,
+  Ollama (bağlam penceresi ve ekran kartı payı dahil), demo kaydı, sonuçlar. Her bulgu bir çözüm
+  önerisiyle gelir. CI aynı betikleri Windows, macOS ve Linux'ta sıfırdan çalıştırır.

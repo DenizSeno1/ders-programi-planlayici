@@ -49,17 +49,20 @@ def main() -> None:
         uzlasma, uyarilar = None, []
     else:
         from planlayici.boru_hatti import planla
-        from planlayici.llm.istemci import istemci_olustur
+        from planlayici.llm.istemci import LLMBaglantiHatasi, komut_istemcisi
 
-        sonuc = planla(
-            args.istekler,
-            bolum,
-            istemci_olustur(),
-            llm_kontrol=not args.llm_kontrol_yok,
-            zaman_siniri_sn=args.zaman_siniri,
-            kalite=args.kalite,
-            kalite_siniri_sn=args.kalite_siniri,
-        )
+        try:
+            sonuc = planla(
+                args.istekler,
+                bolum,
+                komut_istemcisi(),
+                llm_kontrol=not args.llm_kontrol_yok,
+                zaman_siniri_sn=args.zaman_siniri,
+                kalite=args.kalite,
+                kalite_siniri_sn=args.kalite_siniri,
+            )
+        except LLMBaglantiHatasi as e:
+            raise SystemExit(f"HATA: {e}") from None
         kosullar, cozum, uzlasma, uyarilar = sonuc.kosullar, sonuc.cozum, sonuc.uzlasma, sonuc.uyarilar
 
     print(f"Koşullar ({len(kosullar)}):")

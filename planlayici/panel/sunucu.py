@@ -51,6 +51,11 @@ class PanelSunucusu(ThreadingHTTPServer):
         # Yalnızca yerel adreste dinleniyorsa başka adla gelen istekler reddedilir (DNS rebinding'e karşı)
         self.yalniz_yerel = adres[0] in YEREL_ADLAR
 
+    def handle_error(self, request, client_address) -> None:
+        # Tarayıcı cevabı beklemeden bağlantıyı kapattı (sayfa yenilendi, sekme kapandı): hata değil
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
 
 class Isleyici(BaseHTTPRequestHandler):
     server: PanelSunucusu
@@ -100,18 +105,22 @@ class Isleyici(BaseHTTPRequestHandler):
             return self._hata(HTTPStatus.NOT_FOUND, f"{ad} bulunamadı")
         self._gonder(HTTPStatus.OK, govde, tur)
 
+    def _govdeyi_oku(self) -> bytes | None:
+        """İsteğin gövdesi; uzunluğu geçersizse None."""
+        try:
+            uzunluk = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return None
+        return self.rfile.read(uzunluk) if 0 <= uzunluk <= EN_BUYUK_GOVDE else None
+
     def _govde(self) -> dict:
         tur = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if tur != "application/json":
             raise islemler.PanelHatasi("İstek gövdesi JSON olmalı (Content-Type: application/json).")
-        try:
-            uzunluk = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            uzunluk = -1
-        if uzunluk < 0 or uzunluk > EN_BUYUK_GOVDE:
+        if self._ham_govde is None:
             raise islemler.PanelHatasi("İstek gövdesinin uzunluğu geçersiz.")
         try:
-            veri = json.loads(self.rfile.read(uzunluk).decode("utf-8") or "{}")
+            veri = json.loads(self._ham_govde.decode("utf-8") or "{}")
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
             raise islemler.PanelHatasi(f"JSON okunamadı: {e}") from e
         if not isinstance(veri, dict):
@@ -129,6 +138,8 @@ class Isleyici(BaseHTTPRequestHandler):
         except (islemler.PanelHatasi, KeyError, TypeError, ValueError) as e:
             mesaj = str(e) if isinstance(e, islemler.PanelHatasi) else f"Geçersiz istek: {type(e).__name__}: {e}"
             self._hata(HTTPStatus.BAD_REQUEST, mesaj)
+        except ConnectionError:
+            raise  # PanelSunucusu.handle_error sessizce geçer
         except Exception as e:  # beklenmeyen hata: ayrıntı sunucu penceresine
             self._hata_yaz(traceback.format_exc())
             self._hata(HTTPStatus.INTERNAL_SERVER_ERROR, f"Sunucu hatası: {type(e).__name__}: {e}")
@@ -168,6 +179,7 @@ class Isleyici(BaseHTTPRequestHandler):
                         for no, ayar in islemler.BOLUMLER.items()
                     ],
                     "sonuc_klasoru": str(self.server.sonuc_klasoru),
+                    "ornek_istekler": {str(no): list(i) for no, i in islemler.ORNEK_ISTEKLER.items()},
                 },
             )
         if yol == "/api/llm":
@@ -189,6 +201,8 @@ class Isleyici(BaseHTTPRequestHandler):
     # --- POST ---
 
     def do_POST(self) -> None:
+        # İstek reddedilecek olsa da gövde önce okunur: okunmadan kapanan bağlantı, hata cevabı ulaşmadan kopabiliyor
+        self._ham_govde = self._govdeyi_oku()
         self._guvenli(self._post)
 
     def _post(self) -> None:

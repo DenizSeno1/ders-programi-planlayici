@@ -139,7 +139,7 @@ def ozetle(kayitlar: list[dict]) -> dict:
 
 def main() -> None:
     from planlayici.degerlendirme.__main__ import ortam_bilgisi
-    from planlayici.llm.istemci import istemci_olustur
+    from planlayici.llm.istemci import komut_istemcisi
 
     ap = argparse.ArgumentParser(prog="python -m planlayici.degerlendirme.uzlasma")
     ap.add_argument("--set", choices=list(SETLER), required=True)
@@ -157,7 +157,7 @@ def main() -> None:
     bolumler = {no: Bolum.yukle(yol) for no, yol in BOLUM_VERISI.items()}
 
     for no in range(1, args.tekrar + 1):
-        istemci = istemci_olustur()  # her tekrarda yeni: kullanım sayaçları koşu başına tutulur
+        istemci = komut_istemcisi()  # her tekrarda yeni: kullanım sayaçları koşu başına tutulur
         print(f"\n=== {args.set} · tekrar {no}/{args.tekrar} · {istemci.bilgi().get('model')}")
         kayitlar = []
         for s in senaryolar:
