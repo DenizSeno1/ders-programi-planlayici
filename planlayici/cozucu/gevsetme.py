@@ -77,7 +77,7 @@ def en_kucuk_gevsetme(
     """`i` sıradaki koşulun, `digerleri` aynen sağlanırken yeten en küçük gevşetmesi.
 
     `digerleri` verilmezse öbür zorunlu koşulların hepsidir (tercihler programı imkânsız kılmaz). Süre
-    kalite aşamasındaki gibi deterministik zamanla sınırlanır: sonuç makineden bağımsız tekrarlanır.
+    kalite aşamasındaki gibi deterministik zamanla sınırlanır: sonuç makinenin hızına bağlı değildir.
     """
     if digerleri is None:
         digerleri = [j for j, k in enumerate(kosullar) if j != i and k.zorunlu]

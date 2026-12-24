@@ -10,6 +10,8 @@ programdan yeniden hesaplanır; panel "ne değişti?" listesini de buradan alır
   saati_degisen_ders     en az bir saati başka gün ya da saate geçen ders
   dersligi_degisen_ders  saatleri aynı kalan, yalnızca dersliği değişen ders
   tasinan_saat           yeni programda artık ders olmayan eski (ders, gün, saat) dilimi
+  dersligi_degisen_saat  alışılmış dersliğinin dışındaki ders saati: yerinde kalan saat eski dersliğinde,
+                         taşınan saat dersin eskiden kullandığı dersliklerden birinde değil
 """
 
 from __future__ import annotations
@@ -40,9 +42,12 @@ def program_degisimi(bolum: Bolum, onceki: Program, yeni: Program) -> dict:
             hedef.setdefault(a.ders_id, set()).add(a)
 
     dersler = []
-    tasinan = 0
+    tasinan = baska_derslikte = 0
     for d in bolum.dersler:
         eski, simdi = eski_atamalar.get(d.id, set()), yeni_atamalar.get(d.id, set())
+        for a in simdi if eski else ():
+            yerindeki = {e.derslik_id for e in eski if (e.gun, e.saat) == (a.gun, a.saat)}
+            baska_derslikte += a.derslik_id not in (yerindeki or {e.derslik_id for e in eski})
         if eski <= simdi:  # hiçbir yerini bırakmadı
             continue
         eski_dilimler = {(a.gun, a.saat) for a in eski}
@@ -60,6 +65,7 @@ def program_degisimi(bolum: Bolum, onceki: Program, yeni: Program) -> dict:
         "saati_degisen_ders": sum(x["tur"] == "saat" for x in dersler),
         "dersligi_degisen_ders": sum(x["tur"] == "derslik" for x in dersler),
         "tasinan_saat": tasinan,
+        "dersligi_degisen_saat": baska_derslikte,
         "toplam_ders": len(bolum.dersler),
         "toplam_saat": sum(d.haftalik_saat for d in bolum.dersler),
         "dersler": dersler,

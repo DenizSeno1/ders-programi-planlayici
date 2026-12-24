@@ -35,8 +35,11 @@ def _yasak(hoca, gunler=None, saatler=None, **k) -> dict:
     return {"tip": "zaman_yasak", "hedef_turu": "hoca", "hedef_id": hoca, "gunler": gunler, "saatler": saatler, **k}
 
 
+SAYILAR = ("saati_degisen_ders", "dersligi_degisen_ders", "tasinan_saat", "dersligi_degisen_saat")
+
+
 def _sayilar(cozum) -> tuple:
-    return cozum.saati_degisen_ders, cozum.dersligi_degisen_ders, cozum.tasinan_saat
+    return tuple(getattr(cozum, a) for a in SAYILAR)
 
 
 def _denetle(bolum, kosullar, cozum, onceki) -> dict:
@@ -44,7 +47,7 @@ def _denetle(bolum, kosullar, cozum, onceki) -> dict:
     rapor = denetle(bolum, cozum.program, kosullar)
     assert rapor.gecerli and rapor.zorunlu_uyum_orani == 1
     d = program_degisimi(bolum, onceki, cozum.program)
-    assert _sayilar(cozum) == (d["saati_degisen_ders"], d["dersligi_degisen_ders"], d["tasinan_saat"])
+    assert _sayilar(cozum) == tuple(d[a] for a in SAYILAR)
     return d
 
 
@@ -53,7 +56,7 @@ def _denetle(bolum, kosullar, cozum, onceki) -> dict:
 
 def test_onceki_verilmezse_degisim_yok(bolum, ilk):
     c = coz(bolum, [])
-    assert _sayilar(c) == (None, None, None) and not c.degisim_kanitli and c.degisim_sure_sn == 0
+    assert _sayilar(c) == (None,) * 4 and not c.degisim_kanitli and c.degisim_sure_sn == 0
 
 
 @pytest.mark.parametrize("kalite", [False, True])
@@ -64,26 +67,26 @@ def test_yeni_kosulu_saglayan_program_aynen_kalir(bolum, ilk, kalite):
     kosullar = kosullari_ayristir([_yasak("H1", [bos])])
     c = coz(bolum, kosullar, kalite=kalite, onceki=ilk)
     assert set(c.program.atamalar) == set(ilk.atamalar)
-    assert _sayilar(c) == (0, 0, 0) and c.degisim_kanitli
+    assert _sayilar(c) == (0, 0, 0, 0) and c.degisim_kanitli
     assert c.kalite_cezasi == (program_kalitesi(bolum, ilk)["kalite_cezasi"] if kalite else None)
     assert c.kalite_sure_sn == 0  # değişmeyen programda kalite aşaması çalışmaz
 
 
 VAKALAR = {
-    # Son koşul sonradan gelir; sayı: saati değişen ders
-    "iki ders": (1, 2, [
+    # Son koşul sonradan gelir; sayılar SAYILAR'ın sırasıyla
+    "iki ders": (1, (2, 0, 2, 0), [
         _yasak("H3", ["Pazartesi", "Salı", "Çarşamba"]),
         {"tip": "gunluk_max_saat", "hedef_turu": "hoca", "hedef_id": "H4", "max_saat": 3},
         _yasak("H4", ["Salı"], [13, 14, 15, 16]),
         {"tip": "zaman_yasak", "hedef_turu": "grup", "hedef_id": "G3", "gunler": ["Pazartesi"], "saatler": [9, 10, 11, 12]},
     ]),
-    "üç ders": (1, 3, [
+    "üç ders": (1, (3, 0, 3, 0), [
         {"tip": "gunluk_max_saat", "hedef_turu": "hoca", "hedef_id": "H4", "max_saat": 3},
         _yasak("H2", ["Çarşamba"], [13, 14, 15, 16]),
         _yasak("H5", ["Pazartesi"]),
         {"tip": "zaman_yasak", "hedef_turu": "grup", "hedef_id": "G2", "gunler": ["Perşembe"]},
     ]),
-    "ikinci bölüm": (2, 2, [
+    "ikinci bölüm": (2, (2, 1, 3, 3), [
         {"tip": "ayni_gun_olmasin", "ders_idler": ["EEM105", "EEM405"]},
         _yasak("EH1", ["Perşembe"]),
         {"tip": "ders_derslik", "ders_id": "MAT111", "derslik_id": "Z10"},
@@ -92,32 +95,129 @@ VAKALAR = {
 }
 
 
-def _yalniz_bunlar_oynarsa(bolum, kosullar, onceki, serbest) -> int:
-    """Seçilen dersler dışındakilerin saatleri sabitken program var mı? (değişim aşamasını kullanmaz)"""
+# Vakaların önceki programları, ilk üç koşulla. Çözücüye kurdurulmaz: başka bir işletim sisteminde eşit
+# iyilikte başka bir program bulabiliyor, ondan en az değişiklik de başka çıkıyor.
+ONCEKILER = {
+    "iki ders": """
+        BMT101: Perşembe 12 D101, Cuma 9 AMFI, Cuma 11 D101
+        BMT103: Pazartesi 10 LAB1, Salı 14 LAB1
+        MAT101: Pazartesi 14 D101, Salı 10 D101, Çarşamba 12 D101, Çarşamba 13 D101
+        FIZ101: Salı 13 D101, Perşembe 14 AMFI, Cuma 16 D101
+        BMT105: Pazartesi 16 D101, Çarşamba 14 D101
+        BMT201: Perşembe 14 D101, Cuma 12 AMFI, Cuma 13 D101
+        BMT203: Pazartesi 11 LAB1, Pazartesi 14 LAB1
+        MAT201: Salı 9 AMFI, Çarşamba 10 D101, Cuma 15 AMFI
+        BMT205: Pazartesi 13 AMFI, Perşembe 10 D101, Cuma 9 D101
+        BMT207: Pazartesi 15 D101, Çarşamba 16 D101, Perşembe 16 D101
+        BMT301: Pazartesi 12 D101, Pazartesi 13 D101, Salı 9 D101, Cuma 15 D101
+        BMT303: Perşembe 11 D101, Cuma 12 D101, Cuma 14 D101
+        BMT305: Salı 10 LAB1, Çarşamba 10 LAB1
+        BMT307: Pazartesi 10 D101, Salı 12 D101, Cuma 10 D101
+    """,
+    "üç ders": """
+        BMT101: Çarşamba 11 D101, Çarşamba 13 D101, Cuma 9 D101
+        BMT103: Salı 10 LAB1, Çarşamba 12 LAB1
+        MAT101: Pazartesi 12 D101, Pazartesi 13 D101, Çarşamba 15 D101, Cuma 15 AMFI
+        FIZ101: Perşembe 15 D101, Cuma 12 AMFI, Cuma 16 AMFI
+        BMT105: Pazartesi 11 D101, Salı 9 AMFI
+        BMT201: Cuma 10 AMFI, Cuma 11 AMFI, Cuma 13 D101
+        BMT203: Çarşamba 10 LAB1, Perşembe 10 LAB1
+        MAT201: Salı 13 D101, Perşembe 14 D101, Cuma 16 D101
+        BMT205: Perşembe 13 D101, Cuma 12 D101, Cuma 15 D101
+        BMT207: Pazartesi 15 AMFI, Salı 9 D101, Çarşamba 16 D101
+        BMT301: Pazartesi 14 D101, Pazartesi 15 D101, Perşembe 9 D101, Cuma 11 D101
+        BMT303: Pazartesi 10 D101, Salı 12 D101, Cuma 10 D101
+        BMT305: Salı 11 LAB1, Salı 13 LAB1
+        BMT307: Salı 14 D101, Çarşamba 10 D101, Perşembe 10 D101
+    """,
+    "ikinci bölüm": """
+        EEM101: Pazartesi 13 Z10, Salı 15 Z10
+        MAT111: Pazartesi 14 Z10, Pazartesi 16 Z10, Salı 9 Z10, Çarşamba 13 Z10
+        FIZ111: Pazartesi 10 Z10, Salı 10 Z10, Çarşamba 11 Z10
+        EEM103: Çarşamba 9 Z10, Perşembe 12 Z10
+        EEM105: Pazartesi 11 ELAB, Pazartesi 15 ELAB
+        EEM201: Pazartesi 11 Z10, Çarşamba 15 Z10, Perşembe 11 Z10, Perşembe 13 Z10
+        EEM203: Salı 10 ELAB, Salı 13 ELAB
+        MAT211: Pazartesi 9 Z10, Cuma 11 Z10, Cuma 16 Z10
+        EEM205: Çarşamba 12 Z10, Perşembe 14 Z10, Cuma 9 Z10
+        EEM301: Salı 12 Z10, Salı 13 Z10, Çarşamba 14 Z11
+        EEM303: Pazartesi 9 ELAB, Pazartesi 16 ELAB
+        EEM305: Perşembe 9 Z11, Perşembe 10 Z10, Cuma 12 Z11
+        EEM307: Salı 16 Z10, Cuma 13 Z10, Cuma 14 Z10
+        EEM309: Çarşamba 10 Z10, Perşembe 16 Z10, Cuma 10 Z10
+        EEM401: Salı 11 Z10, Çarşamba 16 Z10, Perşembe 15 Z10
+        EEM403: Salı 14 Z10, Çarşamba 14 Z10, Cuma 15 Z10
+        EEM405: Perşembe 13 ELAB, Cuma 11 ELAB
+        EEM407: Pazartesi 12 Z10, Perşembe 9 Z10, Cuma 12 Z10
+    """,
+}
+
+
+def _oku(metin: str) -> Program:
+    """Satır başına bir ders: "BMT103: Pazartesi 10 LAB1, Salı 14 LAB1" """
+    satirlar = [s.strip().split(": ") for s in metin.strip().splitlines()]
+    return Program.model_validate({"atamalar": [
+        {"ders_id": ders, "gun": gun, "saat": int(saat), "derslik_id": derslik}
+        for ders, yerler in satirlar for gun, saat, derslik in (y.split() for y in yerler.split(", "))
+    ]})
+
+
+def _zorunlu_model(bolum, kosullar):
     k = _kur(bolum, kosullar, list(range(len(kosullar))))
     for e in k.e.values():
         k.model.add(e == 1)
-    for a in onceki.atamalar:
-        if a.ders_id not in serbest:
-            k.model.add(k.y[(a.ders_id, GUNLER.index(a.gun), a.saat)] == 1)
+    return k
+
+
+def _coz(k) -> int:
     solver = cp_model.CpSolver()
     solver.parameters.num_workers = 1
     return solver.solve(k.model)
+
+
+def _yalniz_bunlar_oynarsa(bolum, kosullar, onceki, serbest) -> int:
+    """Seçilen dersler dışındakilerin saatleri sabitken program var mı? (değişim aşamasını kullanmaz)"""
+    k = _zorunlu_model(bolum, kosullar)
+    for a in onceki.atamalar:
+        if a.ders_id not in serbest:
+            k.model.add(k.y[(a.ders_id, GUNLER.index(a.gun), a.saat)] == 1)
+    return _coz(k)
+
+
+def _derslik_saati_azalirsa(bolum, kosullar, onceki, sayilar) -> int:
+    """İlk üç sayı aşılmadan dersliği değişen saat bir eksik olabilir mi? (değişim aşamasını kullanmaz)"""
+    k = _zorunlu_model(bolum, kosullar)
+    yer = {(a.ders_id, GUNLER.index(a.gun), a.saat): a.derslik_id for a in onceki.atamalar}
+    derslikler = {d.id: {a.derslik_id for a in onceki.ders_atamalari(d.id)} for d in bolum.dersler}
+    saati, dersligi = ({d: k.model.new_bool_var("") for d in derslikler} for _ in range(2))
+    for dilim, r in yer.items():
+        k.model.add(k.y[dilim] == 1).only_enforce_if(~saati[dilim[0]])
+        k.model.add(k.x[(*dilim, r)] == 1).only_enforce_if(~saati[dilim[0]], ~dersligi[dilim[0]])
+    baska = [x for (*dilim, r), x in k.x.items() if r not in (yer.get(tuple(dilim)) or derslikler[dilim[0]])]
+    for toplam, sinir in zip(
+        (sum(saati.values()), sum(dersligi.values()), sum(1 - k.y[dilim] for dilim in yer), sum(baska)),
+        (*sayilar[:3], sayilar[3] - 1),
+    ):
+        k.model.add(toplam <= sinir)
+    return _coz(k)
 
 
 @pytest.mark.parametrize("ad", VAKALAR)
 def test_en_az_ders_degisir(ad):
     """Kanıt bağımsız sınanır: daha az dersi oynatan her seçim tek tek denenir, hiçbiri program vermez."""
     no, beklenen, liste = VAKALAR[ad]
-    b, kosullar = Bolum.yukle(VERI[no]), kosullari_ayristir(liste)
-    onceki = coz(b, kosullar[:-1]).program
+    b, kosullar, onceki = Bolum.yukle(VERI[no]), kosullari_ayristir(liste), _oku(ONCEKILER[ad])
+    rapor = denetle(b, onceki, kosullar)
+    assert rapor.gecerli and rapor.kosul_sonuclari == [True, True, True, False]
     c = coz(b, kosullar, onceki=onceki)
     d = _denetle(b, kosullar, c, onceki)
-    assert c.saati_degisen_ders == beklenen and c.degisim_kanitli
+    assert _sayilar(c) == beklenen and c.degisim_kanitli
     degisen = {x["ders_id"] for x in d["dersler"] if x["tur"] == "saat"}
     assert _yalniz_bunlar_oynarsa(b, kosullar, onceki, degisen) == cp_model.OPTIMAL
-    for az in combinations([x.id for x in b.dersler], beklenen - 1):
+    for az in combinations([x.id for x in b.dersler], beklenen[0] - 1):
         assert _yalniz_bunlar_oynarsa(b, kosullar, onceki, set(az)) == cp_model.INFEASIBLE, az
+    assert _derslik_saati_azalirsa(b, kosullar, onceki, beklenen) == cp_model.INFEASIBLE
+    assert _derslik_saati_azalirsa(b, kosullar, onceki, (*beklenen[:3], beklenen[3] + 1)) == cp_model.OPTIMAL
 
 
 def test_bastan_kurmaktan_az_degisir_ve_ayni_sonucu_verir(bolum, ilk):
@@ -154,7 +254,7 @@ def test_yalnizca_dersligi_degisen_ders(bolum, ilk):
     kosullar = kosullari_ayristir([{"tip": "ders_derslik", "ders_id": ders, "derslik_id": derslik}])
     c = coz(bolum, kosullar, kalite=True, onceki=ilk)
     d = _denetle(bolum, kosullar, c, ilk)
-    assert _sayilar(c) == (0, 1, 0) and [(x["ders_id"], x["tur"]) for x in d["dersler"]] == [(ders, "derslik")]
+    assert _sayilar(c) == (0, 1, 0, bolum.ders(ders).haftalik_saat) and [(x["ders_id"], x["tur"]) for x in d["dersler"]] == [(ders, "derslik")]
 
 
 def test_cozumsuzde_sonuc_ayni(bolum, ilk):
@@ -164,7 +264,7 @@ def test_cozumsuzde_sonuc_ayni(bolum, ilk):
     ])
     c, bastan = coz(bolum, kosullar, onceki=ilk), coz(bolum, kosullar)
     assert c.durum == bastan.durum == "cozumsuz" and c.celisen_kosullar == bastan.celisen_kosullar == [0, 1]
-    assert _sayilar(c) == (None, None, None)
+    assert _sayilar(c) == (None,) * 4
 
 
 def test_sure_yetmezse_ilk_program_kalir(bolum, ilk, monkeypatch):
@@ -177,7 +277,7 @@ def test_sure_yetmezse_ilk_program_kalir(bolum, ilk, monkeypatch):
 
 def test_bos_onceki_program(bolum):
     c = coz(bolum, [], kalite=True, onceki=Program(atamalar=[]))
-    assert c.durum == "cozuldu" and _sayilar(c) == (0, 0, 0)
+    assert c.durum == "cozuldu" and _sayilar(c) == (0, 0, 0, 0)
     assert denetle(bolum, c.program, []).gecerli
 
 
@@ -188,7 +288,7 @@ def test_bolum_verisi_degisirse(bolum, ilk):
     b = Bolum.model_validate(veri | {"dersler": [*veri["dersler"], yeni_ders]})
     c = coz(b, [], onceki=ilk)
     assert _denetle(b, [], c, ilk)["toplam_ders"] == 15
-    assert _sayilar(c) == (0, 0, 0) and set(ilk.atamalar) < set(c.program.atamalar)
+    assert _sayilar(c) == (0, 0, 0, 0) and set(ilk.atamalar) < set(c.program.atamalar)
 
     kapanan = "D102"
     onceki = coz(bolum, kosullari_ayristir([{"tip": "ders_derslik", "ders_id": "BMT303", "derslik_id": kapanan}])).program
@@ -202,15 +302,16 @@ def test_bolum_verisi_degisirse(bolum, ilk):
 
     azalan = [{**d, "haftalik_saat": 3} if d["id"] == "MAT101" else d for d in veri["dersler"]]
     b = Bolum.model_validate(veri | {"dersler": azalan})
-    c = coz(b, [], onceki=ilk)
-    d = _denetle(b, [], c, ilk)
-    assert _sayilar(c) == (1, 0, 1) and degisim_satirlari(b, d)[0].endswith("kalktı")
+    for tohum in range(3):  # arama başka yoldan gitse de kalan üç saatin dersliği değişmez
+        c = coz(b, [], onceki=ilk, tohum=tohum)
+        d = _denetle(b, [], c, ilk)
+        assert _sayilar(c) == (1, 0, 1, 0) and degisim_satirlari(b, d)[0].endswith("kalktı")
 
     # Bölümden kaldırılan dersin eski yeri değişim sayılmaz
     b = Bolum.model_validate(veri | {"dersler": [d for d in veri["dersler"] if d["id"] != "MAT101"]})
     c = coz(b, [], onceki=ilk)
     _denetle(b, [], c, ilk)
-    assert _sayilar(c) == (0, 0, 0)
+    assert _sayilar(c) == (0, 0, 0, 0)
 
 
 # --- Değişim sayımı ----------------------------------------------------------------------------------
@@ -235,7 +336,7 @@ def test_program_degisimi_ve_satirlari(bolum):
         ("MAT101", "Pazartesi", "AMFI", 9, 10, 11, 12), ("FIZ101", "Salı", "AMFI", 9),  # aynı; eskide yok
     )
     d = program_degisimi(bolum, onceki, yeni)
-    assert (d["saati_degisen_ders"], d["dersligi_degisen_ders"], d["tasinan_saat"]) == (2, 1, 5)
+    assert tuple(d[a] for a in SAYILAR) == (2, 1, 5, 6)  # BMT303 ve BMT307'nin üçer saati başka derslikte
     assert (d["toplam_ders"], d["toplam_saat"]) == (14, 40)
     assert [(x["ders_id"], x["tur"], x["tasinan_saat"]) for x in d["dersler"]] == [
         ("BMT301", "saat", 2), ("BMT303", "derslik", 0), ("BMT307", "saat", 3)]

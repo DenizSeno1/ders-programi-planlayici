@@ -72,7 +72,8 @@ def vaka_olc(bolum_no: int, sira: int, kosullar: list[Kosul]) -> dict:
         degisim = program_degisimi(bolum, onceki.program, c.program)
         rapor = denetle(bolum, c.program, kosullar)
         kayit[yol] = {
-            **{a: degisim[a] for a in ("saati_degisen_ders", "dersligi_degisen_ders", "tasinan_saat")},
+            **{a: degisim[a] for a in (
+                "saati_degisen_ders", "dersligi_degisen_ders", "tasinan_saat", "dersligi_degisen_saat")},
             "kalite_cezasi": program_kalitesi(bolum, c.program)["kalite_cezasi"],
             "tercih_cezasi": c.ceza,
             "gecerli": rapor.gecerli and rapor.zorunlu_uyum_orani == 1,
@@ -108,6 +109,7 @@ def _satir(bolum_no: int, ad: str, yol: str, kayitlar: list[dict]) -> str:
     return (
         f"| {bolum_no} | {ad} ({len(ks)}) | {yol} | {_ort(ders)} / {statistics.median(ders):g} / {max(ders)} "
         f"| {_ort([k['dersligi_degisen_ders'] for k in ks])} | {_ort([k['tasinan_saat'] for k in ks])} "
+        f"| {_ort([k['dersligi_degisen_saat'] for k in ks])} "
         f"| {_ort(kalite)} / {max(kalite)} | {sum(k['tercih_cezasi'] for k in ks)} | {_ort(sure)} / {max(sure):.1f} |"
     )
 
@@ -115,8 +117,9 @@ def _satir(bolum_no: int, ad: str, yol: str, kayitlar: list[dict]) -> str:
 def tablolar(sonuc: dict) -> str:
     satirlar = [
         "| Bölüm | Vakalar | Yol | Saati değişen ders (ort. / ortanca / en çok) | Yalnızca dersliği değişen (ort.) "
-        "| Taşınan saat (ort.) | Kalite cezası (ort. / en çok) | Tercih cezası (toplam) | Süre ort. / en çok (sn) |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Taşınan saat (ort.) | Dersliği değişen saat (ort.) | Kalite cezası (ort. / en çok) "
+        "| Tercih cezası (toplam) | Süre ort. / en çok (sn) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     notlar = []
     for bolum_no in dict.fromkeys(k["bolum"] for k in sonuc["kayitlar"]):
