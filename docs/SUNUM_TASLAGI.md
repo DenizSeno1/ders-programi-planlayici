@@ -39,15 +39,16 @@ alın.
 ### Panelle (önerilen)
 
 `python -m planlayici.panel` ([PANEL.md](PANEL.md)). Tek pencerede istek yazılır, ajanların adımları
-canlı görünür, program ve koşullar yan yana durur; koşullar canlı değiştirilebilir.
+canlı görünür, koşullar canlı değiştirilebilir. 1, 3 ve 4. adımlar başlangıç ekranındaki kartlardan tek
+tıkla başlar.
 
 | Adım | Panelde | Gösterilecek | Süre (gemma4:12b) |
 |---|---|---|---|
-| 0. Hazırlık | Model gemma4:12b, **Modeli ısıt** | Üst barda "LLM hazır" | ilk yükleme ~7 sn |
-| 1. İstek → program | Örnek isteklerden ikisini ekle, **LLM ile planla** | Canlı adımlar; koşullar tablosu (zorunlu / tercih, ✓); bir koşulun üstüne gelince programda ilgili dersler | 4–8 sn |
+| 0. Hazırlık | Model gemma4:12b, LLM göstergesinden **Modeli ısıt** | Üst barda "LLM hazır" | ilk yükleme ~7 sn |
+| 1. İstek → program | "Türkçe istekten programa" kartı | Canlı akış şeridi; koşullar tablosu (zorunlu / tercih, ✓); bir koşulun üstüne gelince panoda ilgili dersler; **Ajan kaydı**'nda bir istem ve ham cevabı | 4–8 sn |
 | 2. Simülasyon | Bir koşulu kapat ya da tercihe çevir | Program yeniden kurulur, ✓ / ✗ değişir | 0,4–2 sn |
-| 3. Çelişki | Senaryo S4, **LLM ile planla**; sonra ✓ bir öneride **Uygula** | "Çözüm yok", çelişen çift, uzlaştırıcının açıklaması; öneriler ✓ / ✗ rozetli; Uygula'ya basınca koşul değişir ve program çıkar | 9 sn; Uygula 0,7–1,8 sn |
-| 4. Kıyas | Senaryo S7, **sadece LLM ile kıyasla** açık, **LLM ile planla** | Zincirin programı geçerli; sadece LLM'in ihlalleri, çakışan hücreler kırmızı | 14 sn |
+| 3. Çelişki | "Birlikte sağlanamayan istekler" kartı (S4); sonra ✓ bir öneride **Uygula** | "Çözüm yok", çelişen çift, uzlaştırıcının açıklaması; öneriler ✓ / ✗ rozetli; Uygula'ya basınca koşul değişir ve program çıkar | 9 sn; Uygula 0,7–1,8 sn |
+| 4. Kıyas | "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü | Zincirin programı geçerli; sadece LLM'in ihlalleri, çakışan saatler kırmızı | 14 sn |
 | 5. Sonuçlar | **Deney sonuçları** sekmesi | 205/205 ve 0/141; modellerin yan yana sonuçları | anında |
 
 Süreler 8 Aralık 2026'da aynı makinede panelin API'siyle ölçüldü (PANEL.md, "Ölçülen süreler").
@@ -61,7 +62,8 @@ akış **Altın koşullarla çöz** ile modelsiz yürür.
   ve örnek istekler var ([KURULUM.md](KURULUM.md)).
 - 0. adım gerekmez. 2. adım zaten LLM istemez. 5. adım için sonuç zip'i açılmış olmalı; kurulum betiği
   İndirilenler'de bulursa açar.
-- Çözücü, çelişki tespiti ve önerilerin denenmesi o bilgisayarda canlı çalışır; adımlar anında biter.
+- Çözücü, çelişki tespiti ve önerilerin denenmesi o bilgisayarda canlı çalışır. LLM adımları kayıttaki
+  hızda oynar; beklemeden göstermek için Ayarlar'dan **Kayıttaki hızda oynat**'ı kapatın.
 - Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar. **İzleyiciye söyleyin:** cevaplar önceden
   aynı modelle kaydedildi; tablodaki süreler canlı ölçüldü.
 

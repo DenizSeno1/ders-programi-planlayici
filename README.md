@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum
+git switch ozellik/arayuz
 .\kurulum.cmd
 ```
 
@@ -57,7 +57,7 @@ git switch ozellik/kurulum
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum
+git switch ozellik/arayuz
 ./kurulum.sh
 ```
 
@@ -76,7 +76,7 @@ Kurulum bitince paneli açın: Windows'ta `.\baslat.cmd`, macOS / Linux'ta `./ba
 macOS'ta (zsh) `#` ile başlayan açıklamaları kopyalamayın ya da önce `setopt interactivecomments` yazın.
 
 ```bash
-# Etkileşimli panel (tarayıcıda): istek yaz, programı gör, koşullarla oyna, deney sonuçlarına bak
+# Etkileşimli panel (tarayıcıda): istek yaz, ajanları izle, programı gör, koşullarla oyna, deney sonuçlarına bak
 python -m planlayici.panel
 
 # LLM'siz deneme: koşullar doğrudan JSON'dan → çözücü → grupların haftalık tablosu

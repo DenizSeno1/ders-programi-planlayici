@@ -196,6 +196,7 @@ class OynatanIstemci(LLMIstemci):
         self.kayit = kayit
         self.model = model
         self.cagri_sayisi = 0
+        self.son_kayit_suresi: float | None = None  # son cevap kaydedilirken kaç sn sürmüştü
         self.kullanilan: set[str] = set()  # denetim için: hangi kayıtlar kullanıldı
         self.eksik: list[str] = []  # kayıtta bulunamayan isteklerin özeti
 
@@ -220,6 +221,7 @@ class OynatanIstemci(LLMIstemci):
                 "--kayittan olmadan açın (.env'de LLM_KAYIT=oynat satırı varsa silin)."
             )
         self.cagri_sayisi += 1
+        self.son_kayit_suresi = kayit.get("sure_sn")
         self.kullanilan.add(a)
         return kayit["cevap"]
 

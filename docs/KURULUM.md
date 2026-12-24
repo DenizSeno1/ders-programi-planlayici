@@ -26,7 +26,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum
+git switch ozellik/arayuz
 .\kurulum.cmd
 ```
 
@@ -38,7 +38,7 @@ is disabled"*) bu yolla sorun çıkarmaz.
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/kurulum
+git switch ozellik/arayuz
 ./kurulum.sh
 ```
 
@@ -51,13 +51,14 @@ Kurulum bitince paneli açın:
 | Windows | `.\baslat.cmd` (ya da çift tıklayın) |
 | macOS / Linux | `./baslat.sh` |
 
-Tarayıcıda panel açılır ([PANEL.md](PANEL.md)). Kapatmak için komut penceresinde Ctrl+C.
+Tarayıcıda panel açılır; başlangıç ekranındaki kartlardan birine tıklamak yeter ([PANEL.md](PANEL.md)).
+Kapatmak için komut penceresinde Ctrl+C.
 
 ### git'siz: zip ile (Windows)
 
 1. Zip'i indirin:
-   https://github.com/DenizSeno1/ders-programi-planlayici/archive/refs/heads/ozellik/kurulum.zip
-   (PR'lar birleşince `ozellik/kurulum.zip` yerine `main.zip`).
+   https://github.com/DenizSeno1/ders-programi-planlayici/archive/refs/heads/ozellik/arayuz.zip
+   (PR'lar birleşince `ozellik/arayuz.zip` yerine `main.zip`).
 2. Zip'e sağ tıklayın, **Özellikler**, **Engellemeyi Kaldır**. Atlarsanız Windows, betikleri açarken
    *"kişisel bilgisayarınızı korudu"* diyebilir; o zaman **Ek bilgi**, **Yine de çalıştır**.
 3. `C:\projeler`'e çıkarın. Zip'in içinden çalıştırmayın.

@@ -1,17 +1,20 @@
 # Etkileşimli panel
 
-Tarayıcıda çalışan, sistemi denemek ve sunmak için bir panel: Türkçe istekleri yazıp programı görmek,
-çıkan koşulları açıp kapatarak "ya şöyle olsaydı?" diye denemek, çelişkileri incelemek ve deney
-sonuçlarına bakmak. Bilgisayarınızda çalışır; ek kurulum istemez (yalnızca Python'un standart
-kütüphanesi ve projenin kendi kodu).
+Tarayıcıda çalışan, projenin tamamını deneyip görmek için bir panel: Türkçe istekleri yazıp programı
+kurdurmak, her ajana ne sorulduğunu ve ne cevap geldiğini izlemek, koşulları açıp kapatarak "ya şöyle
+olsaydı?" diye denemek, çelişkileri incelemek ve deney sonuçlarına örnek örnek bakmak. Bilgisayarınızda
+çalışır; ek kurulum istemez (yalnızca Python'un standart kütüphanesi ve projenin kendi kodu).
 
 ```powershell
 python -m planlayici.panel
 ```
 
 Kurulum betiğiyle kurduysanız `.\baslat.cmd` (macOS / Linux: `./baslat.sh`) aynı işi yapar; sanal
-ortamı etkinleştirmek gerekmez ve seçenekleri aynen geçirir. Komut tarayıcıda `http://127.0.0.1:8765` adresini açar. Komut penceresi açık kaldığı sürece panel
-çalışır; kapatmak için o pencerede **Ctrl+C**.
+ortamı etkinleştirmek gerekmez ve seçenekleri aynen geçirir. Komut tarayıcıda `http://127.0.0.1:8765`
+adresini açar. Komut penceresi açık kaldığı sürece panel çalışır; kapatmak için o pencerede **Ctrl+C**.
+
+**İlk kez açanlar:** başlangıç ekranındaki altı karttan birine tıklayın. Form kendiliğinden dolar,
+çalıştırma başlar ve sonuç aynı sayfada açılır.
 
 | Seçenek | Anlamı |
 |---|---|
@@ -33,9 +36,10 @@ ortamı etkinleştirmek gerekmez ve seçenekleri aynen geçirir. Komut tarayıc�
   (`none`) çalışır; qwen3.5'te açık bırakmak her adımı çok yavaşlatır.
 - Önerilen model **gemma4:12b**: Faz 4'te en doğru model ve demoda en hızlısı. `.env`'de
   `LLM_MODEL=gemma4:12b` yazarsanız panel onu seçili açar.
-- Üst bar, bellekteki modelin ne kadarının ekran kartında olduğunu ve bağlam penceresini de gösterir
-  (ör. "GPU %100, bağlam 8192"). Bağlam 8192'den kısaysa sarı uyarı çıkar: Ollama uzun istemi hata
-  vermeden kırpar ve sonuçlar bozulur ([YEREL_LLM.md](YEREL_LLM.md)).
+- Sağ üstteki **LLM göstergesi** modelin durumunu söyler; tıklayınca ayrıntısı açılır: bellekteki
+  modelin ne kadarı ekran kartında, bağlam penceresi kaç token (ör. "GPU %100, bağlam 8192"),
+  **Modeli ısıt** ve **Diğer modelleri boşalt**. Bağlam 8192'den kısaysa gösterge sararır: Ollama uzun
+  istemi hata vermeden kırpar ve sonuçlar bozulur ([YEREL_LLM.md](YEREL_LLM.md)).
 - **Ollama yoksa** panel, gerçek modelin kaydedilmiş cevaplarıyla da çalışabilir (aşağıda).
 - **Deney sonuçları** sekmesi `sonuclar/` klasöründeki JSON dosyalarını okur. Dosyalar repoya girmez:
   ekipte paylaşılan `sonuclar_yedek_2026-12-08.zip`'i açın (EKIP_REHBERI.md, bölüm 4).
@@ -52,8 +56,10 @@ kapalıyken yapıldı. Kayıtta S1–S8 ve ES1–ES6'nın istekleri ile paneldek
 da kayıtta.
 
 - Çözücü, doğrulama, çelişki tespiti ve önerilerin denenmesi her seferinde yeniden çalışır.
-- Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar; sonuç bandında "LLM (kayıttan)".
-- Adımlar anında biter; canlı süreler aşağıda, "Ölçülen süreler".
+- Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar; sonucun üstünde "LLM (kayıttan)".
+- Her cevap, kaydedilirken sürdüğü kadar bekletilir; akış canlıdaki gibi izlenir. Beklemek istemezseniz
+  Ayarlar'da **Kayıttaki hızda oynat**'ı kapatın, cevaplar anında gelir. Gösterilen LLM süreleri iki
+  durumda da kaydın yapıldığı bilgisayarınkidir (RTX 5070 Ti).
 - Kayıtta olmayan bir istek açık bir hatayla durur (*"Bu istek kayıtta yok"*); uydurma cevap yok.
 - Model belleğe yüklenmez: **Modeli ısıt** bu kipte kapalıdır.
 - Deney komutları kaydı hiç okumaz; raporun sayıları canlı modelle ölçüldü.
@@ -66,23 +72,51 @@ da kayıttan açılır. Kaydı yenilemek, kendi akışlarınızı kaydetmek ve k
 
 ### Planla
 
-Soldan bölüm, isteğe bağlı bir senaryo ve istekler seçilir. Üç kip var:
+**Başlangıç ekranı.** Altı kart, tek tıkla çalışan altı deneme:
+
+| Kart | Ne gösterir | LLM |
+|---|---|---|
+| Türkçe istekten programa | üç serbest cümle, koşullar, program | gerekir |
+| Birlikte sağlanamayan istekler | S4: çelişen çift, uzlaştırıcının önerileri, çözücünün denemesi | gerekir |
+| Zincir ile sadece LLM yan yana | S7: aynı model programı bir de tek başına yazar, ihlalleri sayılır | gerekir |
+| Başka bölüm, aynı sistem | ES4: Elektrik-Elektronik Mühendisliği | gerekir |
+| LLM'siz: yalnızca çözücü | S6'nın elle etiketlenmiş koşulları doğrudan çözücüye | gerekmez |
+| Koşullarla oynamak | boş program; koşulları formla siz eklersiniz | gerekmez |
+
+LLM kapalıysa senaryo kartları altın koşullarla çalışır; model gerektiren iki kart (ilk ve üçüncü)
+kapalı görünür. Kartların altında **son çalıştırmalar** durur (en çok 15; yalnızca bu tarayıcıda
+saklanır): tıklayınca sonuç yeniden hesaplanmadan açılır. Sayfa yenilenirse (F5) gösterilen sonuç ve
+süren iş kaldığı yerden gelir.
+
+**Form.** Soldan bölüm, isteğe bağlı bir senaryo ve istekler seçilir. Üç kip var:
 
 | Düğme | Ne yapar | LLM |
 |---|---|---|
-| **LLM ile planla** (Ctrl+Enter) | İstekler ayrıştırıcı ve doğrulayıcı ajanlarla koşula çevrilir, çözücü programı kurar; çözüm yoksa uzlaştırıcı açıklar ve önerir, çözücü her öneriyi dener. Her adım canlı görünür | gerekir |
-| **Altın koşullarla çöz** | Seçili senaryonun elle etiketlenmiş koşullarıyla çözer. Bir saniyenin altında | gerekmez |
-| **Koşulları elle kur** | Boş başlar; koşulları formla eklersiniz | gerekmez |
+| **LLM ile planla** (Ctrl+Enter) | İstekler ayrıştırıcı ve doğrulayıcı ajanlarla koşula çevrilir, çözücü programı kurar; çözüm yoksa uzlaştırıcı açıklar ve önerir, çözücü her öneriyi dener | gerekir |
+| **Altın koşullarla çöz** | Seçili senaryonun elle etiketlenmiş koşullarıyla çözer; 1–2 saniye sürer | gerekmez |
+| **Elle kur** | Boş başlar; koşulları formla eklersiniz | gerekmez |
 
-Ayarlar: **öz-kontrol** (doğrulayıcı her koşulu LLM'e yeniden sordurur; daha yavaş, deneylerdeki
-"öz-kontrol açık" ayarı), **kalite aşaması** (aynı derslik, toplu saatler; çoğunlukla +1–2 sn, bazı
-koşul birleşimlerinde 5–10 sn) ve **sadece LLM ile kıyasla** (aynı model programı bir de tek başına
-yazar).
+Çalışırken **LLM ile planla**'nın yerinde **Durdur** görünür: modelin o an yazdığı cevap biter, sonraki
+adımlar yapılmaz.
 
-Sonuç alanında:
+Ayarlar: **model**, **öz-kontrol** (doğrulayıcı her koşulu LLM'e yeniden sordurur; daha yavaş,
+deneylerdeki "öz-kontrol açık" ayarı), **kalite aşaması** (aynı derslik, toplu saatler; çoğunlukla
++1–2 sn, bazı koşul birleşimlerinde 5–10 sn) ve **sadece LLM ile kıyasla** (aynı model programı bir de
+tek başına yazar). Kayıttan oynatmada bir de **kayıttaki hızda oynat**.
 
-- **Durum bandı**: program bulundu mu, çözücü süresi, temel kurallar, kaç tercih sağlandı, kalite
-  cezası, hangi kipte üretildiği, LLM çağrısı ve süresi.
+**Akış şeridi.** Sonucun üstünde zincirin adımları: İstekler → Ayrıştırıcı → Doğrulayıcı → Çözücü →
+Uzlaştırıcı → Program. Çalışırken canlı ilerler, bitince her adımın çağrı sayısı ve süresi kalır. Adıma
+tıklayınca ilgili görünüm açılır.
+
+**Durum bandı.** Program bulundu mu, temel kurallar, kaç zorunlu koşul ve tercih sağlandı, kalite
+cezası. Sayıları çözücü değil, ondan bağımsız denetleyici verir. İstekler bir senaryonunkilerle birebir
+aynıysa LLM'in çıkardığı koşullar elle etiketlenmiş olanlarla karşılaştırılır ("Altın etiketle: birebir
+aynı"); farklı olanlar tabloda işaretlenir, eksikler altında yazar.
+
+Altında dört görünüm var:
+
+#### Sonuç
+
 - **Koşullar tablosu**: her koşulun Türkçe açıklaması, hangi istekten çıktığı (isteğin metni altta),
   zorunlu mu tercih mi, programda sağlanıp sağlanmadığı. **Simülasyon burada**:
   - kutucukla koşulu kapatıp açın,
@@ -105,15 +139,41 @@ Sonuç alanında:
   Tercihe çevirme önerisi çözse bile altında bir not çıkar: çelişkinin öbür koşulları yerinde
   kaldıkça bu koşul tercih olarak da sağlanamaz (programda "✗ sağlanmadı" görünür). Açıklama
   metninin doğruluğu ölçülmedi; önerilerin ölçümü: [UZLASMA_DENETIMI.md](UZLASMA_DENETIMI.md).
-- **Program**: sınıflara, hocalara ya da dersliklere göre haftalık tablo. Aynı dersin ardışık saatleri
-  tek blok görünür.
-- **Kıyas kartı**: sadece LLM'in programı, ihlal listesi ve tablosu. Çakışan hücreler kırmızı
-  çerçeveli; ⚠ işaretli sınıf, hoca ya da derslikte çakışma var ve ilk çakışma kendiliğinden açılır.
+- **Program**, sınıflara, hocalara ya da dersliklere göre üç düzende:
+  - **Pano**: bütün hafta tek bakışta. Kutunun üstüne gelince ayrıntısı, satır adına tıklayınca
+    haftalık tablosu açılır.
+  - **Haftalık tablo**: her sınıf, hoca ya da derslik için ayrı tablo; aynı dersin ardışık saatleri tek
+    blok.
+  - **Liste**: gün ve saat sırasıyla bütün dersler.
+- **CSV indir**: Türkçe Excel'de çift tıklayınca açılan tablo. **Yazdır**: seçili görünümün haftalık
+  tabloları; tarayıcının yazdırma penceresinden PDF olarak da kaydedilir.
 - **JSON**: etkin koşulların JSON'u (panoya da kopyalanır). Bir dosyaya kaydedip komut satırında
   aynı koşullarla çözebilirsiniz: `python -m planlayici --kosullar dosya.json --kalite` (ikinci bölüm
   için `--veri veriler/ikinci_bolum.json` ekleyin).
 - **Sayfayı indir**: o anki durumun `python -m planlayici.demo` çıktısıyla aynı biçimde tek sayfalık
   HTML'i. İnternetsiz açılır; sunumda yedek olarak kullanılabilir.
+
+#### Program analizi
+
+Kalite ölçütleri (derslik değişimi, parçalı gün, tek saatlik parça, sınıf boşluğu, en yoğun gün) ve dört
+yoğunluk tablosu: sınıfların günlük yükü, haftanın yoğunluğu, hocaların günlük yükü, dersliklerin
+doluluğu. Ölçütlerin anlamı: [PROGRAM_KALITESI.md](PROGRAM_KALITESI.md).
+
+#### Ajan kaydı
+
+Çalıştırmadaki her LLM çağrısı ve çözücü adımı, zaman çizelgesinde. Hangi istekten hangi koşulun çıktığı,
+doğrulayıcının neye itiraz ettiği ve kaçıncı denemede düzeldiği buradan görülür. Bir çağrıya tıklayınca
+**modele gönderilen istemin ve ham cevabın tamamı** açılır (sistem istemi ve JSON şeması katlanmış
+durur). Tam metinler panel açık kaldığı sürece ve son 30 iş için saklanır; özet, geçmişten açılan
+sonuçlarda da kalır.
+
+#### Kıyas
+
+Aynı isteklerin programını aynı model çözücüsüz, tek başına yazar. Yan yana: sonuç, yerleşen ders saati,
+temel kural ihlali, sağlanan koşul, çağrı sayısı ve süre. Altında sadece LLM'in programı ve ihlal
+listesi; ⚠ işaretli satırlarda aynı saate birden çok ders konmuştur. Ayarlardan baştan istenebilir ya
+da sonuç çıktıktan sonra **Kıyası şimdi çalıştır** ile. Tek bir çalıştırmadır, ölçüm değildir; ölçüm
+Deney sonuçları'nda.
 
 ### Bölüm verisi
 
@@ -122,14 +182,36 @@ ve derslikler. İstek yazarken hangi adların geçtiğine buradan bakılır.
 
 ### Deney sonuçları
 
-`sonuclar/` klasöründeki ölçümlerin özeti: zincirin, sadece LLM'in ve altın koşulların verdiği
-programların kaçının geçerli olduğu ve iki bölümde modellerin yan yana sonuçları (ölçüt seçilebilir).
-Sayılar `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi` ile aynı hesaptan
-ve aynı yuvarlamayla gelir; varsayılan etiket raporun kullandığı `faz3,faz4`.
+`sonuclar/` klasöründeki ölçümler, üç görünümde:
+
+- **Özet**: zincirin, sadece LLM'in ve altın koşulların verdiği programların kaçının geçerli olduğu ve
+  iki bölümde modellerin yan yana sonuçları (ölçüt seçilebilir). Sayılar
+  `python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi` ile aynı hesaptan ve
+  aynı yuvarlamayla gelir; varsayılan etiket raporun kullandığı `faz3,faz4`.
+- **Örnek örnek**: yorumlama setlerinde her istek için hangi modelin kaç koşuda doğru yaptığı. Satır
+  açılınca doğru cevap, modellerin yanlış cevapları ve hatanın türü görünür. Zorluğa göre ve "yalnızca
+  yanlış yapılanlar" diye süzülür.
+- **Senaryo senaryo**: S1–S8 ve ES1–ES6'da her yöntemin her koşudaki sonucu ve ihlalleri.
+
+İki ayrıntılı görünümde de **Planla sekmesinde dene** isteği forma koyar. Geliştirme seti de seçilebilir;
+istemler ona bakılarak düzeltildiği için oradaki oran başarı ölçüsü değildir. Test setindeki yanlışlara
+bakıp istem değiştirmeyin.
 
 ### Nasıl çalışır
 
 Zincirin adımları, koşul tipleri ve çelişki tespiti; sunumda izleyiciye göstermek için kısa anlatım.
+Yanında **Ajanlara ne söyleniyor?**: dört ajanın seçili bölüm için gerçekten kullanılan sistem istemi ve
+JSON şeması.
+
+### Sistem
+
+- **Kurulum denetimi**: `python -m planlayici.kontrol`'ün aynısı; bir şey çalışmıyorsa önce buraya
+  bakın. Bilgisayarın klasör yollarını gösterdiği için ağdan bağlananlara kapalıdır.
+- **Yerel modeller**: kurulu modeller, 8192 token bağlamla kapladıkları ekran kartı belleği, **Yükle** /
+  **Boşalt**.
+- **Başka bilgisayarda çalıştırmak**: kurulum yollarının özeti.
+
+Üst bardaki ay/güneş düğmesi temayı değiştirir (sistemle aynı, açık, koyu).
 
 ## Ölçülen süreler
 
@@ -150,9 +232,9 @@ tek başına yüklüyken, kalite aşaması açık:
 - S4 satırı öneri denetimi eklendikten sonra yeniden ölçüldü: uzlaştırıcı önerileri artık yapısal
   olarak da yazdığı için 2,1 sn'den 3,2 sn'ye çıktı; çözücünün önerileri denemesi 0,1 sn sürdü.
 - Model bellekte değilken ilk istek modeli yükler: bu makinede ilk istek 7 sn sürdü; yavaş diskte
-  yarım dakikayı bulabilir. Sunumdan önce **Modeli ısıt**'a basın.
-- İki model birden bellekteyse adımlar 3–4 kat yavaşlar. Panel bunu üst bardaki göstergede sarıyla
-  belirtir; **Diğer modelleri boşalt** seçili model dışındakileri bellekten çıkarır.
+  yarım dakikayı bulabilir. Sunumdan önce LLM göstergesindeki **Modeli ısıt**'a basın.
+- İki model birden bellekteyse adımlar 3–4 kat yavaşlar. Panel bunu göstergede sarıyla belirtir;
+  **Diğer modelleri boşalt** seçili model dışındakileri bellekten çıkarır.
 - LLM'siz çözüm: altın koşullarla 0,4–1,8 sn (kalite aşaması dahil). Elle değişiklikten sonraki
   yeniden çözüm koşullara göre değişir: S4'te Matematik I'in bloğu tercihe çevrilince 5,6 sn sürdü
   (kalite aşaması kapalıyken 0,1 sn); S1'de Ayşe Hoca'nın günlük sınırı tercihe çevrilince 1,1 sn.
@@ -166,20 +248,22 @@ tek başına yüklüyken, kalite aşaması açık:
 
 Ayrıntılı sunum planı [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)'de. Panelle önerilen akış:
 
-1. Hazırlık: `python -m planlayici.panel`, model gemma4:12b, **Modeli ısıt**; üst barda
-   "LLM hazır · gemma4:12b" görünmeli.
-2. **İstek → program**: örnek isteklerden ikisini ekleyip **LLM ile planla**. Adımlar canlı akar;
-   koşullar tablosunda zorunlu/tercih ve ✓ görünür, programda bir koşulun üstüne gelinince ilgili
-   dersler vurgulanır.
+1. Hazırlık: `python -m planlayici.panel`, model gemma4:12b, LLM göstergesinden **Modeli ısıt**; üst
+   barda "LLM hazır · gemma4:12b" görünmeli. Projeksiyonda açık tema daha okunaklıdır.
+2. **İstek → program**: "Türkçe istekten programa" kartı. Akış şeridi canlı ilerler; koşullar tablosunda
+   zorunlu/tercih ve ✓ görünür, bir koşulun üstüne gelince panoda ilgili dersler vurgulanır. **Ajan
+   kaydı**'nda bir çağrıyı açın: modele giden istem ve ham cevap.
 3. **Simülasyon**: bir koşulu kapatın ya da tercihe çevirin; program saniyeler içinde yeniden kurulur.
-4. **Çelişki**: senaryo S4, **LLM ile planla**. "Çözüm yok", çelişen çift, uzlaştırıcının açıklaması
-   ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir öneride **Uygula**: koşul değişir
-   ("uzlaşmayla değişti") ve program çıkar. İsterseniz çelişen koşullardan birini **Tercihe çevir**:
-   program yine çıkar ama tercih "✗ sağlanmadı" olur.
-5. **Kıyas**: senaryo S7, **sadece LLM ile kıyasla** açık, **LLM ile planla**. Zincirin programı
-   geçerli; aşağıda sadece LLM'in programı, ihlalleri ve çakışan hücreleri.
-6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları.
+4. **Çelişki**: "Birlikte sağlanamayan istekler" kartı (S4). "Çözüm yok", çelişen çift, uzlaştırıcının
+   açıklaması ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir öneride **Uygula**: koşul
+   değişir ("uzlaşmayla değişti") ve program çıkar. İsterseniz çelişen koşullardan birini **Tercihe
+   çevir**: program yine çıkar ama tercih "✗ sağlanmadı" olur.
+5. **Kıyas**: "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü. Zincirin programı
+   geçerli; sadece LLM'in programında ihlaller ve çakışan satırlar.
+6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları. Soru gelirse **Örnek
+   örnek**'ten gerçek bir yanlış gösterin.
 
+Bir şey ters giderse: önceki sonuçlar başlangıç ekranındaki **son çalıştırmalar**'dan tek tıkla açılır.
 LLM çalışmazsa aynı akış **Altın koşullarla çöz** ile model olmadan yürür (uzlaştırıcının yerine kural
 tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki gemma4:12b cevaplarıyla da yürür:
 `--kayittan` (yukarıda). Üst barda "Kayıttan oynatma" yazar; izleyiciye söyleyin. Sayfa yedekleri için
@@ -187,12 +271,15 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
 
 ## Güvenlik ve gizlilik
 
-- Panel varsayılan olarak yalnızca `127.0.0.1` adresinde dinler; başka bilgisayardan açılamaz. Başka bir adla gelen
-  istekler de reddedilir (tarayıcı üzerinden yerel sunuculara yapılan DNS rebinding saldırısına karşı).
+- Panel varsayılan olarak yalnızca `127.0.0.1` adresinde dinler; başka bilgisayardan açılamaz. Başka
+  bir adla gelen istekler de reddedilir (tarayıcı üzerinden yerel sunuculara yapılan DNS rebinding
+  saldırısına karşı).
 - İnternete bağlanmaz. LLM çağrıları yalnızca `.env`'deki LLM sunucusuna (varsayılan yerel Ollama)
   gider. Veriler kurgusaldır.
 - `--host 0.0.0.0` ağdaki başka cihazlara açar; panelde kimlik doğrulama olmadığı için yalnızca
   güvendiğiniz ağda kullanın ([KURULUM.md](KURULUM.md), "Aynı ağdaki başka bilgisayardan açmak").
+- Son çalıştırmalar, tema ve ayarlar yalnızca o tarayıcıda saklanır; liste **Listeyi temizle** ile silinir.
+  Panel hiçbir çalıştırmayı dosyaya yazmaz; yalnızca `--kaydet` kipinde kayıt dosyasına ekler.
 
 ## Sorun giderme
 
@@ -200,11 +287,12 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
 |---|---|
 | Tarayıcı açılmadı | Komut penceresindeki adresi (`http://127.0.0.1:8765`) tarayıcıya yapıştırın |
 | "portlarının hepsi dolu" | Başka bir panel açık olabilir; o pencereyi kapatın ya da `--port 9000` |
-| Üst barda "LLM kapalı" | Ollama açık mı (`ollama list`)? Sonra Yerel LLM kartında **Yenile**. LLM'siz kipler yine çalışır; Ollama'sız demo için `--kayittan` |
+| Üst barda "LLM kapalı" | Ollama açık mı (`ollama list`)? Sonra göstergeye tıklayıp **Yenile**. LLM'siz kipler yine çalışır; Ollama'sız demo için `--kayittan` |
 | Üst barda "bağlam penceresi kısa" | Ollama 8192'den kısa bağlamla çalışıyor. Windows: `setx OLLAMA_CONTEXT_LENGTH 8192`, Ollama'yı kapatıp açın, **Yenile** ([YEREL_LLM.md](YEREL_LLM.md)) |
 | "Bu istek kayıtta yok" | Kayıttan oynatma açık; istek kayıtta değil. Kayıtlı senaryolardan ya da örnek isteklerden birini seçin, ya da canlı modele dönün: `.\kurulum.cmd --canli` |
-| "Başka bir LLM işi sürüyor" | Aynı anda tek LLM işi çalışır (yerel model ikinciyi sırayla yapar); bitmesini bekleyin |
-| Adımlar çok yavaş | Üst bar sarıysa birden çok model bellekte: **Diğer modelleri boşalt**. `.env`'de `LLM_DUSUNME=none` olmalı |
+| "Başka bir LLM işi sürüyor" | Aynı anda tek LLM işi çalışır (yerel model ikinciyi sırayla yapar); bitmesini bekleyin ya da **Durdur** |
+| "istem ve cevapları artık sunucuda değil" | Panel yeniden başlatılmış ya da arada çok iş çalışmış; aynı isteği yeniden çalıştırın |
+| Adımlar çok yavaş | Gösterge sarıysa birden çok model bellekte: tıklayıp **Diğer modelleri boşalt**. **Sistem** sekmesinde "GPU %100" yazmıyorsa model karta sığmıyor; daha küçük model seçin. `.env`'de `LLM_DUSUNME=none` olmalı |
 | Deney sonuçları boş | `sonuclar/` boş: zip'i açın (EKIP_REHBERI.md, bölüm 4), sonra **Yenile** |
 | Sayfa eski görünüyor | Panel kodu güncellendiyse komut penceresinde Ctrl+C ile kapatıp yeniden başlatın, tarayıcıda F5 |
 | Komut penceresinde `[panel] ...` hatası | Beklenmeyen bir hata; mesajı ve ne yaptığınızı ekiple paylaşın |
@@ -215,25 +303,33 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
 |---|---|
 | `planlayici/panel/__main__.py` | Komut: portu açar, tarayıcıyı başlatır |
 | `planlayici/panel/sunucu.py` | HTTP sunucusu (standart kütüphane), uç noktalar |
-| `planlayici/panel/islemler.py` | HTTP'den bağımsız işlemler: çözüm, koşul doğrulama, LLM işleri, sonuç özeti |
-| `planlayici/panel/arayuz/` | `index.html`, `panel.css`, `panel.js` (kütüphanesiz) |
+| `planlayici/panel/islemler.py` | HTTP'den bağımsız işlemler: çözüm, koşul doğrulama, LLM işleri, altın kıyası, sonuç özeti |
+| `planlayici/panel/izleme.py` | LLM istemcisini saran izleyici: her çağrının ajanı, metni, süresi; durdurma |
+| `planlayici/panel/deneyler.py` | Deney sonuçlarının örnek ve senaryo dökümü |
+| `planlayici/panel/arayuz/` | Kütüphanesiz arayüz: `index.html`, `panel.css` ve altı betik: `panel.js` (form, işler, koşullar), `akis.js` (şerit, ajan kaydı), `program.js` (program, analiz, kıyas), `baslangic.js` (kartlar, geçmiş), `deney.js`, `sistem.js` |
 | `planlayici/llm/kayit.py` | Kayıttan oynatma ve kaydetme; demo akışlarının listesi (`python -m planlayici.llm.kayit`) |
-| `tests/test_panel.py` | İşlemler, arka plan işleri ve sunucu testleri (LLM yerine mock) |
+| `tests/test_panel.py` | İşlemler, arka plan işleri, deney dökümü ve sunucu testleri (LLM yerine mock) |
+| `tests/test_panel_izleme.py` | Çağrı kaydı, durdurma, kayıttaki hız, altın kıyası; arayüz dosyalarının tutarlılığı |
 | `tests/test_kayit.py` | Kaydetme / oynatma ve repodaki kaydın bütün demo akışlarını eksiksiz oynadığı |
 
 Panel zinciri yeniden yazmaz: `planlayici.boru_hatti`, çözücü, ajanlar, `planlayici.demo` ve
 `planlayici.degerlendirme.rapor` neyse onu çağırır. Bu yüzden paneldeki sonuçlar komut satırındakilerle
 aynıdır. Zincire yalnızca isteğe bağlı bir ilerleme bildirimi eklendi (`isteklerden_kosullar(...,
-ilerleme=...)`); varsayılan davranış değişmedi.
+ilerleme=...)`); varsayılan davranış değişmedi. Ajan kaydı da zincire dokunmaz: izleyici, LLM
+istemcisinin dışına sarılır, soruyu ve cevabı değiştirmeden not eder.
 
 Uç noktalar (`sunucu.py`'nin başında da yazılı):
 
 | Uç nokta | İş |
 |---|---|
-| `GET /api/durum`, `GET /api/llm` | LLM sunucusu, modeller, bellekteki modeller (GPU payı, bağlam), kayıttan oynatma; bölümler, örnek istekler |
+| `GET /api/durum`, `GET /api/llm` | LLM sunucusu, modeller, bellekteki modeller (GPU payı, bağlam), kayıttan oynatma; bölümler, örnek istekler, süren iş |
 | `GET /api/bolum/<no>`, `GET /api/senaryolar` | Bölüm verisi; S1–S8, ES1–ES6 |
 | `GET /api/sonuclar?etiket=faz3,faz4` | Deney sonuçlarının özeti |
+| `GET /api/deney?set=yorumlama&etiket=faz3,faz4` | Bir setin örnek ya da senaryo dökümü (`yorumlama`, `yorumlama2`, `gelistirme`, `senaryo`, `senaryo2`) |
+| `GET /api/istemler/<no>` | Ajanların o bölüm için kurulan istemleri ve şemaları |
+| `GET /api/kontrol` | Kurulum denetimi; yalnızca panelin çalıştığı bilgisayardan |
 | `POST /api/coz`, `POST /api/kosul` | LLM'siz çözüm; tek koşulun doğrulanması |
-| `POST /api/planla`, `/api/uzlas`, `/api/llm/isit` | LLM işleri: arka planda çalışır, `GET /api/is/<id>` ile izlenir |
+| `POST /api/planla`, `/api/uzlas`, `/api/kiyas`, `/api/llm/isit` | LLM işleri: arka planda çalışır, `GET /api/is/<id>` ile izlenir |
+| `GET /api/is/<id>/cagri/<no>`, `POST /api/is/<id>/durdur` | Bir LLM çağrısının tam metni; işi durdurma |
 | `POST /api/llm/bosalt` | Modeli Ollama'nın belleğinden çıkarır |
 | `POST /api/sayfa` | O anki durumu tek sayfalık HTML olarak verir |

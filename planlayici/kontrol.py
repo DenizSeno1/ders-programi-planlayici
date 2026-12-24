@@ -149,8 +149,9 @@ def cozucu() -> Bulgu:
         )
     if sonuc.durum != "cozuldu" or sonuc.program is None:
         return Bulgu("hata", "Çözücü örnek bölüm için program kuramadı", f"durum: {sonuc.durum}")
+    sure_metni = f"{max(sure, 0.1):.1f}".replace(".", ",")
     return Bulgu(
-        "tamam", f"Çözücü (OR-Tools CP-SAT): örnek bölümün programı {sure:.1f} sn'de kuruldu",
+        "tamam", f"Çözücü (OR-Tools CP-SAT): örnek bölümün programı {sure_metni} sn'de kuruldu",
         f"{len(sonuc.program.atamalar)} ders saati yerleşti",
     )
 
@@ -273,8 +274,8 @@ def demo_kaydi() -> Bulgu:
     )
 
 
-def sonuclar() -> Bulgu:
-    klasor = KOK / "sonuclar"
+def sonuclar(klasor: Path | None = None) -> Bulgu:
+    klasor = klasor or KOK / "sonuclar"
     n = len(list(klasor.glob("*.json"))) if klasor.is_dir() else 0
     if not n:
         return Bulgu(
@@ -297,7 +298,7 @@ def git_bilgisi() -> Bulgu | None:
     return Bulgu("bilgi", f"Kod: {dal} @ {kisa}")
 
 
-def denetle(llmsiz: bool = False, model_yukle: bool = False) -> list[Bulgu]:
+def denetle(llmsiz: bool = False, model_yukle: bool = False, sonuc_klasoru: Path | None = None) -> list[Bulgu]:
     bulgular = [python_surumu(), paketler()]
     bulgular.append(yol_uzunlugu())
     if bulgular[1].durum != "tamam":
@@ -307,7 +308,7 @@ def denetle(llmsiz: bool = False, model_yukle: bool = False) -> list[Bulgu]:
     bulgular.append(ayar)
     if a is not None and not llmsiz:
         bulgular.extend(llm(a, model_yukle))
-    bulgular += [demo_kaydi(), sonuclar(), git_bilgisi()]
+    bulgular += [demo_kaydi(), sonuclar(sonuc_klasoru), git_bilgisi()]
     return [b for b in bulgular if b]
 
 
