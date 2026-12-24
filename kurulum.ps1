@@ -49,13 +49,18 @@ function Exit-Kurulum([int]$Kod) {
     exit $Kod
 }
 
-# Kurulum soruları: Enter ve --sessiz "hayır" sayılır; "evet" denmeden hiçbir şey kurulmaz
+# Kurulum soruları: Enter ve --sessiz "hayır" sayılır; "evet" denmeden hiçbir şey kurulmaz. Başka bir
+# cevapta yeniden sorar: komutlar topluca yapıştırılınca sonraki satır soruya cevap olarak gelir
 function Read-Evet([string]$Soru) {
     if ($Sessiz) { return $false }
-    $cevap = Read-Host "$Soru [e/H]"
-    if ([string]::IsNullOrWhiteSpace($cevap)) { return $false }
-    $c = $cevap.Trim().ToLowerInvariant()
-    return ($c.StartsWith("e") -or $c.StartsWith("y"))
+    while ($true) {
+        $cevap = Read-Host "$Soru [e/H]"
+        if ([string]::IsNullOrWhiteSpace($cevap)) { return $false }
+        $c = $cevap.Trim().ToLowerInvariant()
+        if (@("e", "evet", "y", "yes") -contains $c) { return $true }
+        if (@("h", "hayır", "hayir", "n", "no") -contains $c) { return $false }
+        Write-Host "  `"$c`" anlaşılmadı: evet için e, hayır için h yazın."
+    }
 }
 
 # Python'un sürümü, türü (win-amd64 vb.) ve gerçek yolu; çalışmıyorsa (Microsoft Store kısayolu vb.) $null
