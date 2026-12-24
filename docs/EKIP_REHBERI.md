@@ -90,8 +90,8 @@ Betiğin yaptıkları:
 - Testlerde `204 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
 - `ozellik/kurulum`, PR'lar birleşene kadar her şeyin (panel, doğrulanmış öneriler ve kurulum dahil)
   bir arada olduğu dal.
-  - Önceden kurduysanız: `git fetch`, `git switch ozellik/kurulum`, sonra `.\kurulum.cmd`. Var olan
-    `.venv`'i ve `.env`'i korur, paketleri denenmiş sürümlere getirir.
+  - Önceden kurduysanız: `git fetch`, `git switch ozellik/kurulum`, `git pull`, sonra `.\kurulum.cmd`.
+    Var olan `.venv`'i ve `.env`'i korur, paketleri denenmiş sürümlere getirir.
   - PR'lar birleşince: `git switch main` ve `git pull`.
 - **Ollama'sız bilgisayarda** (ör. sunum bilgisayarı): `.\kurulum.cmd --kayittan`. Panel, demonun
   akışlarını gerçek modelin (gemma4:12b) kaydedilmiş cevaplarıyla gösterir. Canlı modele dönmek için:

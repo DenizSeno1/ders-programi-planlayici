@@ -61,7 +61,18 @@ Tarayıcıda panel açılır ([PANEL.md](PANEL.md)). Kapatmak için komut pencer
 3. `C:\projeler`'e çıkarın. Zip'in içinden çalıştırmayın.
 4. `kurulum.cmd`'ye, bitince `baslat.cmd`'ye çift tıklayın.
 
-Güncellemek için zip'i yeniden indirmek gerekir. Koda katkı verecekseniz git ile kurun.
+Koda katkı verecekseniz git ile kurun.
+
+### Güncellemek
+
+```powershell
+git pull
+.\kurulum.cmd        # macOS / Linux: ./kurulum.sh
+```
+
+`.venv`, `.env` ve `sonuclar/` korunur; paketler o sürümün denenmiş sürümlerine getirilir. Zip'le
+kurduysanız yeni zip'i ayrı bir klasöre çıkarıp yeniden kurun; `.env`'i ve `sonuclar/`'ı eskisinden
+kopyalayabilirsiniz (`.venv`'i kopyalamayın).
 
 ## Kurulum betiği ne yapar
 
