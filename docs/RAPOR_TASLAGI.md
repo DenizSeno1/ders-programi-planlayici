@@ -59,7 +59,7 @@ değil.
   4. Önceden kaydedilmiş protokollerle deneyler: zincir ile sadece LLM'in kıyası (Faz 3), ikinci
      bölüme genelleme ve dört yerel modelin kıyası (Faz 4), uzlaşma önerilerinin ölçümü.
   5. Açık kod: Windows, macOS ve Linux'ta tek komutla kurulum; tek komutla tekrarlanan deneyler;
-     198 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
+     206 test (GitHub Actions'ta üç işletim sisteminde); sunum için HTML demo ve etkileşimli panel.
 
 ## 2. İlgili çalışmalar
 
@@ -555,7 +555,7 @@ Gelecek çalışmalar:
 ### A. Tekrarlamak için
 
 ```bash
-pytest                                                                     # 198 test
+pytest                                                                     # 206 test
 python -m planlayici.degerlendirme.rapor --etiket faz3 --tekrarli          # Faz 3 tabloları
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --model-kiyasi # Faz 4 model kıyası
 python -m planlayici.degerlendirme.rapor --etiket faz3,faz4 --guven        # güven aralıkları (§5.7)
@@ -577,8 +577,8 @@ python -m planlayici.degerlendirme.uzlasma --set test --tekrar 3 --etiket uzlasm
 ```
 
 Kurulum tek komutla yapılır: Windows'ta `kurulum.cmd`, macOS / Linux'ta `./kurulum.sh`. Betik
-Python 3.12–3.14'ü bulur, sanal ortamı ve `.env`'i kurar, Ollama'yı ve bağlam penceresini denetler,
-testleri çalıştırır. `python -m planlayici.kontrol` kurulumu sonradan denetler. Testler, kurulum
+Python 3.12–3.14'ü bulur, sanal ortamı ve `.env`'i kurar, denenmiş paket sürümlerini yükler
+(`kisitlar.txt`), Ollama'yı ve bağlam penceresini denetler, testleri çalıştırır. `python -m planlayici.kontrol` kurulumu sonradan denetler. Testler, kurulum
 denetimi ve kurulum betikleri her PR'da GitHub Actions'ta Windows, macOS ve Linux'ta, Python 3.12, 3.13
 ve 3.14 ile çalışır ([KURULUM.md](KURULUM.md)).
 

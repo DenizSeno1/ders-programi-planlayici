@@ -55,7 +55,7 @@ Model bellekte değilse ilk istek modeli yükler; sunumdan hemen önce **Modeli 
 akış **Altın koşullarla çöz** ile modelsiz yürür.
 
 **Sunum bilgisayarında Ollama yoksa** ya da model yavaşsa: `kurulum.cmd --kayittan` ile kurup
-`baslat.cmd` ile açın.
+`baslat.cmd` ile açın. Proje zaten kuruluysa `baslat.cmd --kayittan` yeter.
 
 - LLM'li adımlar (1, 3, 4) gemma4:12b'nin kaydedilmiş cevaplarıyla yürür. Kayıtta S1–S8, ES1–ES6
   ve örnek istekler var ([KURULUM.md](KURULUM.md)).

@@ -106,6 +106,9 @@ ayrıştırıcı ajanın **gerçek istemiyle** test setinde olmayan örnek bir i
 olmadığını yazdırır. Mock moddaysanız bunu söyler. Bağlantı/model hatalarında ne yapılacağını
 Türkçe olarak gösterir.
 
+Öteki komutlar da (zincir, demo, deneyler) sunucuyu baştan dener: Ollama kapalıysa ya da model kurulu
+değilse nedenini yazıp durur. Deney komutu böylece her örneği hatalı sayan bir sonuç dosyası yazmaz.
+
 Kurulumun bütününü (Python, paketler, `.env`, Ollama, model, bağlam penceresi) tek komutla
 denetlemek için: `python -m planlayici.kontrol --model-yukle`.
 

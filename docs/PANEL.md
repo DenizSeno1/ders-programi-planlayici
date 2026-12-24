@@ -20,6 +20,7 @@ ortamı etkinleştirmek gerekmez ve seçenekleri aynen geçirir. Komut tarayıc�
 | `--sonuclar KLASOR` | Deney sonuçlarının okunacağı klasör. Varsayılan `sonuclar/` |
 | `--kayittan` | Ollama'sız: LLM'in cevapları kayıttan gelir (aşağıda, "Kayıttan oynatma") |
 | `--kaydet` | Canlı modelin her cevabını kayda da yazar; kendi demonuzu kayıttan oynatmak için |
+| `--host 0.0.0.0` | Aynı ağdaki başka bilgisayarlar da tarayıcıdan açabilir; verilecek adresi yazar. Parola yok (aşağıda, "Güvenlik ve gizlilik") |
 
 ## Ne gerekir
 
@@ -186,12 +187,12 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
 
 ## Güvenlik ve gizlilik
 
-- Panel yalnızca `127.0.0.1` adresinde dinler; başka bilgisayardan açılamaz. Başka bir adla gelen
+- Panel varsayılan olarak yalnızca `127.0.0.1` adresinde dinler; başka bilgisayardan açılamaz. Başka bir adla gelen
   istekler de reddedilir (tarayıcı üzerinden yerel sunuculara yapılan DNS rebinding saldırısına karşı).
 - İnternete bağlanmaz. LLM çağrıları yalnızca `.env`'deki LLM sunucusuna (varsayılan yerel Ollama)
   gider. Veriler kurgusaldır.
 - `--host 0.0.0.0` ağdaki başka cihazlara açar; panelde kimlik doğrulama olmadığı için yalnızca
-  güvendiğiniz ağda kullanın.
+  güvendiğiniz ağda kullanın ([KURULUM.md](KURULUM.md), "Aynı ağdaki başka bilgisayardan açmak").
 
 ## Sorun giderme
 
@@ -201,7 +202,7 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
 | "portlarının hepsi dolu" | Başka bir panel açık olabilir; o pencereyi kapatın ya da `--port 9000` |
 | Üst barda "LLM kapalı" | Ollama açık mı (`ollama list`)? Sonra Yerel LLM kartında **Yenile**. LLM'siz kipler yine çalışır; Ollama'sız demo için `--kayittan` |
 | Üst barda "bağlam penceresi kısa" | Ollama 8192'den kısa bağlamla çalışıyor. Windows: `setx OLLAMA_CONTEXT_LENGTH 8192`, Ollama'yı kapatıp açın, **Yenile** ([YEREL_LLM.md](YEREL_LLM.md)) |
-| "Bu istek kayıtta yok" | Kayıttan oynatma açık; istek kayıtta değil. Kayıtlı senaryolardan ya da örnek isteklerden birini seçin, ya da canlı modelle açın: `--kayittan`'sız, `.env`'de `LLM_KAYIT` boş |
+| "Bu istek kayıtta yok" | Kayıttan oynatma açık; istek kayıtta değil. Kayıtlı senaryolardan ya da örnek isteklerden birini seçin, ya da canlı modele dönün: `.\kurulum.cmd --canli` |
 | "Başka bir LLM işi sürüyor" | Aynı anda tek LLM işi çalışır (yerel model ikinciyi sırayla yapar); bitmesini bekleyin |
 | Adımlar çok yavaş | Üst bar sarıysa birden çok model bellekte: **Diğer modelleri boşalt**. `.env`'de `LLM_DUSUNME=none` olmalı |
 | Deney sonuçları boş | `sonuclar/` boş: zip'i açın (EKIP_REHBERI.md, bölüm 4), sonra **Yenile** |

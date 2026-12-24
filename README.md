@@ -48,6 +48,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
+git switch ozellik/kurulum    # PR'lar birleşene kadar
 .\kurulum.cmd                 # Ollama'sız bilgisayarda: .\kurulum.cmd --kayittan
 .\baslat.cmd                  # paneli açar
 ```
@@ -57,6 +58,7 @@ cd ders-programi-planlayici
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
+git switch ozellik/kurulum    # PR'lar birleşene kadar
 ./kurulum.sh                  # Ollama'sız bilgisayarda: ./kurulum.sh --kayittan
 ./baslat.sh                   # paneli açar
 ```
@@ -64,17 +66,9 @@ cd ders-programi-planlayici
 - LLM'siz kipler model kurulmadan çalışır. Ollama'sız bir bilgisayarda (ör. sunum) panel, gerçek
   modelin kaydedilmiş cevaplarıyla demonun bütün akışını gösterir: `--kayittan`.
 - Kurulumu sonradan denetlemek için: `python -m planlayici.kontrol`.
-- Ayrıntılar, seçenekler, elle kurulum ve sorun giderme: [docs/KURULUM.md](docs/KURULUM.md).
+- git'siz (zip ile), elle ya da internetsiz kurulum, aynı ağdaki başka bilgisayardan açmak, seçenekler ve
+  sorun giderme: [docs/KURULUM.md](docs/KURULUM.md).
 - Yerel LLM: [docs/YEREL_LLM.md](docs/YEREL_LLM.md).
-
-Elle kurmak isterseniz:
-
-```bash
-python -m venv .venv                     # Windows'ta birden çok Python varsa: py -3.14 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt   # Windows: .venv\Scripts\python.exe -m pip ...
-cp .env.example .env                     # Windows: Copy-Item .env.example .env
-.venv/bin/python -m pytest -q
-```
 
 ## Kullanım
 
@@ -186,6 +180,7 @@ planlayici/            # ana Python paketi
   kontrol.py           # kurulum denetimi (python -m planlayici.kontrol)
   kurulum.py           # kurulum betiklerinin ortak adımları
 kurulum.cmd, .ps1, .sh # tek komutla kurulum (Windows / macOS, Linux)
+kisitlar.txt           # denenmiş paket sürümleri (requirements.txt okur)
 baslat.cmd, baslat.sh  # paneli açar
 .github/workflows/     # CI: üç işletim sistemi x Python 3.12–3.14'te testler ve kurulum betiği
 veriler/               # bölüm verileri (dersler, hocalar, derslikler ...): örnek + ikinci bölüm
@@ -213,5 +208,5 @@ docs/                  # rehber dokümanlar
 - [docs/BELIRSIZLIK.md](docs/BELIRSIZLIK.md): güven aralıkları (Wilson) ve kıyas testleri (McNemar)
 - [docs/ETIKET_KONTROLU.md](docs/ETIKET_KONTROLU.md): araçla yazılan setlerin etiket kontrol formu, Y33/EY18 kararı
 - [docs/EKIP_REHBERI.md](docs/EKIP_REHBERI.md): kurulum, çalıştırma, deneme ve teslime kadar kalan işler
-- [docs/KURULUM.md](docs/KURULUM.md): başka bilgisayarda kurulum, kayıttan oynatma (Ollama'sız demo), denetim, CI
+- [docs/KURULUM.md](docs/KURULUM.md): başka bilgisayarda kurulum (git, zip, elle, internetsiz), kayıttan oynatma (Ollama'sız demo), denetim, CI
 - [docs/KATKI.md](docs/KATKI.md): branch, commit ve PR düzeni

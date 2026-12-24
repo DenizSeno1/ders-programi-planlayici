@@ -26,7 +26,7 @@ gerekenler burada. Ayrıntılı belgelere bağlantı veriliyor; önce bu belgeyi
   [BELIRSIZLIK.md](BELIRSIZLIK.md)
 - Tek komutla kurulum (Windows, macOS, Linux), kurulum denetimi, Ollama'sız demo için kayıttan
   oynatma ve GitHub'da otomatik testler (CI). [KURULUM.md](KURULUM.md)
-- 198 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
+- 206 test var; hepsi geçiyor. Bir işletim sistemine özgü olanlar öbürlerinde atlanıyor (Windows'ta 2,
   macOS ve Linux'ta 1).
 
 **Kalanlar.** Kod tarafında bekleyen iş yok; kalanlar insan işi:
@@ -58,7 +58,7 @@ Ayrıntılar, seçenekler ve kurulum sorunları: [KURULUM.md](KURULUM.md).
 | Python | 3.12, 3.13 ya da 3.14 | 3.15 desteklenmiyor: OR-Tools'un paketi yok. Ölçümler 3.14.10 ile yapıldı. Kurulum betiği uygun sürümü bulur; Windows'ta yoksa winget'le kurmayı önerir |
 | Ollama | 0.40 ya da üstü | Yalnızca canlı LLM için. Ölçümler 0.40.21 ile yapıldı. Ollama'sız bilgisayarda panel demosu kayıttan oynar (2.2) |
 | Disk | ~1 GB; modellerle 9–21 GB | gemma4:12b 8,0 GB, qwen3.5:9b 6,6 GB, qwen3.5:4b 3,3 GB, qwen3.5:2b 2,7 GB |
-| Ekran kartı | isteğe bağlı | Ölçümler RTX 5070 Ti 16 GB ile yapıldı. Daha küçük kartta ya da yalnız işlemciyle de çalışır ama yavaşlar; süreler rapordakinden farklı çıkar |
+| Ekran kartı | isteğe bağlı | gemma4:12b ekran kartında 8,8 GB ister. Daha küçük kartta ya da yalnız işlemciyle de çalışır ama yavaşlar: RTX 5070 Ti'de 7 sn süren üç istek, güçlü bir masaüstü işlemcide 81 sn sürdü ([KURULUM.md](KURULUM.md)) |
 
 Repoyu kısa bir klasöre indirin (ör. `C:\projeler`). Yol çok uzunsa ortools kurulurken *"DLL load
 failed ... Dosya adı veya uzantısı çok uzun"* hatası çıkar.
@@ -79,29 +79,31 @@ git switch ozellik/kurulum
 Betiğin yaptıkları:
 
 - Python 3.12–3.14'ü bulur, `.venv`'i kurar ve paketleri yükler.
-- `.env` yoksa oluşturur: gemma4:12b, düşünme kapalı.
+- `.env` yoksa oluşturur: gemma4:12b, düşünme kapalı. Ollama yoksa panelin kayıttaki cevaplarla
+  açılmasını önerir.
 - Sonuç zip'ini (Bölüm 4) İndirilenler'de ya da Masaüstü'nde bulursa açmayı sorar.
 - Ollama'yı, modeli ve bağlam penceresini denetler.
 - Testleri ve kurulum denetimini çalıştırır.
 
 İndirmeden ya da sistem ayarını değiştirmeden önce sorar. Sonunda paneli açın: `.\baslat.cmd`.
 
-- Testlerde `196 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
+- Testlerde `204 passed, 2 skipped` yazmalı. Atlanan testler yalnızca macOS / Linux'ta anlamlı olanlar.
 - `ozellik/kurulum`, PR'lar birleşene kadar her şeyin (panel, doğrulanmış öneriler ve kurulum dahil)
   bir arada olduğu dal.
   - Önceden kurduysanız: `git fetch`, `git switch ozellik/kurulum`, sonra `.\kurulum.cmd`. Var olan
-    `.venv`'i ve `.env`'i korur.
+    `.venv`'i ve `.env`'i korur, paketleri denenmiş sürümlere getirir.
   - PR'lar birleşince: `git switch main` ve `git pull`.
 - **Ollama'sız bilgisayarda** (ör. sunum bilgisayarı): `.\kurulum.cmd --kayittan`. Panel, demonun
-  akışlarını gerçek modelin (gemma4:12b) kaydedilmiş cevaplarıyla gösterir. Ayrıntı:
-  [KURULUM.md](KURULUM.md), "Kayıttan oynatma".
+  akışlarını gerçek modelin (gemma4:12b) kaydedilmiş cevaplarıyla gösterir. Canlı modele dönmek için:
+  `.\kurulum.cmd --canli`. Ayrıntı: [KURULUM.md](KURULUM.md), "Kayıttan oynatma".
+- git'siz (zip ile), elle ya da internetsiz kurulum ve paneli aynı ağdaki başka bilgisayardan açmak:
+  [KURULUM.md](KURULUM.md).
 - Aşağıdaki `python ...` komutları sanal ortamın Python'uyla çalışır. Ortamı etkinleştirin
   (`.\.venv\Scripts\Activate.ps1`) ya da `python` yerine `.\.venv\Scripts\python.exe` yazın.
   `Activate.ps1` *"running scripts is disabled on this system"* hatası verirse ikincisi.
 - Türkçe karakterler bozuk görünürse ya da `UnicodeEncodeError` çıkarsa oturumda bir kez
   `$env:PYTHONUTF8 = "1"` yazın. Betikler bunu kendileri yapar.
 - Kurulumu sonradan denetlemek için: `python -m planlayici.kontrol`.
-- Elle kurmak isterseniz: README, "Kurulum".
 
 ### 2.3 LLM'siz deneme
 
@@ -276,7 +278,7 @@ git pull
 python -m pytest -q
 ```
 
-`196 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#14 ve #11) main'le birleştirilerek önceden denendi:
+`204 passed, 2 skipped` görmelisiniz. Yığının tamamı (#4–#14 ve #11) main'le birleştirilerek önceden denendi:
 çakışma çıkmadı ve testler geçti.
 
 #14 otomatik testleri (CI) ekliyor. O PR'da ve birleşince main'e her gönderimde GitHub Actions
@@ -429,8 +431,8 @@ Prova listesi (sunumun yapılacağı bilgisayarda):
       8 / 10 / 18 sn).
 - [ ] Panelde S4, **LLM ile planla**: öneriler ✓ / ✗ rozetli çıkmalı; ✓ birinde **Uygula** programı
       kurmalı (Samet'in bilgisayarında 8,7 sn, Uygula 0,7 sn).
-- [ ] Sunum bilgisayarında Ollama yoksa ya da yavaşsa yedek: `.\kurulum.cmd --kayittan`, sonra
-      `.\baslat.cmd`. Demonun bütün akışı kayıttaki gemma4:12b cevaplarıyla çalışır; üst barda
+- [ ] Sunum bilgisayarında Ollama yoksa ya da yavaşsa yedek: `.\baslat.cmd --kayittan` (hiçbir ayarı
+      değiştirmez; bilgisayar kurulu değilse önce `.\kurulum.cmd --kayittan`). Demonun bütün akışı kayıttaki gemma4:12b cevaplarıyla çalışır; üst barda
       "Kayıttan oynatma · LLM çağrılmıyor" yazar. İzleyiciye cevapların bu bilgisayarda üretilmediğini
       söyleyin. Kayıtta olmayan bir istek yazılırsa panel bunu açıkça söyler
       ([KURULUM.md](KURULUM.md), "Kayıttan oynatma").
@@ -453,7 +455,7 @@ Kurulum sorunlarının ayrıntısı [KURULUM.md](KURULUM.md)'de. Önce `python -
 | `python -m planlayici.llm.dene` bağlanamıyor | Ollama açık mı? `ollama list` çalışmalı. `.env`'de `LLM_SAGLAYICI=openai_uyumlu` ve `LLM_BASE_URL=http://localhost:11434/v1` olmalı |
 | Model bulunamadı | `ollama list`'teki adı `LLM_MODEL`'e aynen yazın |
 | Skorlar beklenmedik derecede düşük, cevaplar kesik; panelde "bağlam penceresi kısa" | Bağlam 4K'da kalmış: `setx OLLAMA_CONTEXT_LENGTH 8192`, sonra Ollama'yı yeniden başlatın. `python -m planlayici.kontrol --model-yukle` ile ölçün |
-| Panelde "Bu istek kayıtta yok" | Kayıttan oynatma açık (`--kayittan` ya da `.env`'de `LLM_KAYIT=oynat`). Senaryolardan ya da örnek isteklerden birini seçin, ya da canlı modelle açın (KURULUM.md) |
+| Panelde "Bu istek kayıtta yok" | Kayıttan oynatma açık (`--kayittan` ya da `.env`'de `LLM_KAYIT=oynat`). Senaryolardan ya da örnek isteklerden birini seçin, ya da canlı modele dönün: `.\kurulum.cmd --canli` |
 | Çok yavaş | `LLM_DUSUNME=none` mı? `ollama ps`'te birden çok model ya da işlemci payı var mı? Daha küçük model ya da `--llm-kontrol-yok` |
 | `.env`'deki model kullanılmıyor | Aynı adda ortam değişkeni `.env`'i ezer: `Get-ChildItem Env:LLM_*` ile bakın, `Remove-Item Env:LLM_MODEL` ile bu pencereden kaldırın |
 | Tablolar rapordakinden farklı | `sonuclar/`'da aynı koşu etiketli başka dosyalar var mı? Yalnızca zip'teki dosyalarla deneyin |
@@ -466,7 +468,7 @@ Kurulum sorunlarının ayrıntısı [KURULUM.md](KURULUM.md)'de. Önce `python -
 | Belge | İçerik |
 |---|---|
 | [README.md](../README.md) | Tanıtım, kurulum, bütün komutlar |
-| [KURULUM.md](KURULUM.md) | Başka bilgisayarda kurulum, kayıttan oynatma (Ollama'sız demo), denetim, CI |
+| [KURULUM.md](KURULUM.md) | Başka bilgisayarda kurulum (git, zip, elle, internetsiz), kayıttan oynatma (Ollama'sız demo), denetim, CI |
 | [MIMARI.md](MIMARI.md) | Bileşenler ve veri akışı |
 | [KOSUL_SEMASI.md](KOSUL_SEMASI.md) | 7 koşul tipi, JSON biçimi, yazım uzlaşımları |
 | [YEREL_LLM.md](YEREL_LLM.md) | Ollama, `.env`, denenen modeller |
