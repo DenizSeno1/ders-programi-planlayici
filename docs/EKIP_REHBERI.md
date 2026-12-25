@@ -424,7 +424,7 @@ kaynak belge yazılı.
 ## 8. Sunum ve demo provası
 
 Slaytlar, konuşma notları, demo akışı ve ölçülen süreler: [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md).
-Slayt destesi hazır (22 slayt, konuşma notlarıyla); bağlantıyı Samet paylaşır.
+Slayt destesi hazır (23 slayt, konuşma notlarıyla); bağlantıyı Samet paylaşır.
 Demo panelle yapılır ([PANEL.md](PANEL.md), "Demo akışı"); `python -m planlayici.demo` sayfaları yedek.
 
 Prova listesi (sunumun yapılacağı bilgisayarda):

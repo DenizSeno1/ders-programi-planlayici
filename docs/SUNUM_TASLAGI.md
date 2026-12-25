@@ -5,7 +5,7 @@ o belge değişirse burası da güncellenir. Hedef süre ~20 dakika: 16 slayt, i
 yedek slaytlar sonda. **[EKİP]**: slayt şablonu, kimin hangi bölümü anlatacağı.
 
 Bu tablodan bir slayt destesi hazırlandı (claude.ai'de; bağlantıyı Samet paylaşır): 16 slayt, bir
-kapanış slaytı ("Sorular?") ve 5 yedek slayt. Her slaytın konuşma notu var. Sayılar aşağıdaki
+kapanış slaytı ("Sorular?") ve 6 yedek slayt. Her slaytın konuşma notu var. Sayılar aşağıdaki
 tablolardan; deste değişirse bu tabloyla birlikte güncelleyin. Dersin şablonu isteniyorsa içerik
 oradan aktarılabilir.
 
@@ -19,17 +19,17 @@ oradan aktarılabilir.
 | 4 | Fikir: işbölümü | Mimari şeması (RAPOR_TASLAGI Şekil 1): LLM dili koşula çevirir, CP-SAT programı kurar, çözüm yoksa çelişki + açıklama | "LLM'in iyi olduğu iş ile çözücünün iyi olduğu iş" |
 | 5 | Koşul şeması | 7 tip tablosu; zorunlu / tercih (ağırlık); bir istek ve JSON karşılığı | Şema LLM ile çözücü arasındaki tek sözleşme |
 | 6 | Ajanlar | Ayrıştırıcı → doğrulayıcı (şema, referans, LLM öz-kontrolü; 3 deneme) → uzlaştırıcı | Framework yok, düz Python; yerel model (Ollama) |
-| 7 | Çözücü ve çelişki | `x[ders, gün, saat, derslik]`; zorunlular kesin, tercihler ceza; silme yöntemiyle en küçük çelişki kümesi | Çelişkiyi LLM değil çözücü buluyor: kesin |
+| 7 | Çözücü ve çelişki | `x[ders, gün, saat, derslik]`; zorunlular kesin, tercihler ceza; hazır program varsa tercihler bozulmadan en az dersin saati değişir; silme yöntemiyle en küçük çelişki kümesi | Çelişkiyi LLM değil çözücü buluyor: kesin. Onu gideren en küçük değişikliği de. Aynı girdiye aynı program yalnızca aynı bilgisayarda |
 | 8 | Deney düzeni | İki kurgusal bölüm; geliştirme / test setleri (40 + 40), 8 + 6 senaryo; ölçütler; önceden kayıt, 3 tekrar | İstemler yalnızca geliştirme setinde ayarlandı |
 | 9 | Yorumlama doğruluğu | Test setinde tam eşleşme 0.95 (38/40); istem v0 → v2: 36 → 38; kalan hatalar ("3'ten sonra" → 14–16) | Kanonik ölçüt katı; anlamsal ölçütle fark yalnızca 1 koşuda |
 | 10 | Zincir ve sadece LLM | Faz 3 tablosu / grafiği: tam uyumlu program 0.75–1.00 ve 0.00; çözülemezde program uydurma 0.00 ve 0.50; süre | Sadece LLM'in 18 programının hiçbiri geçerli değil |
-| 11 | Çelişki ve açıklama | S4: "Matematik I 4 saatlik tek blok" + "1. sınıf günde en çok 3 saat"; uzlaştırıcının açıklaması ve çözücüyle sınanmış önerileri (✓ / ✗). Uzlaşma ölçümü (7 çözülemez senaryo): koşulu değiştirerek çözen bir öneri gemma4:12b koşuların 0,71'inde, qwen3.5:9b 0,81'inde; çözmeyen 15 değiştirme önerisi ✗ ile ayıklandı | Öneriler ölçüldü, açıklama metni ölçülmedi; S1'de eksik açıklama örneği dürüstçe gösterilebilir. 7 senaryoyla aralıklar geniş (gemma4:12b 0,36–0,92) |
+| 11 | Çelişki ve açıklama | S4: "Matematik I 4 saatlik tek blok" + "1. sınıf günde en çok 3 saat"; çözücünün bulduğu en küçük gevşetmeler (günlük sınır 3 yerine 4 saat; 2 saatlik bloklar); uzlaştırıcının açıklaması ve çözücüyle sınanmış önerileri (✓ / ✗). Uzlaşma ölçümü (7 çözülemez senaryo): koşulu değiştirerek çözen bir öneri gemma4:12b koşuların 0,71'inde, qwen3.5:9b 0,81'inde; çözmeyen 15 değiştirme önerisi ✗ ile ayıklandı. Çözücü gevşetmeyi aynı senaryolarda çelişen 15 koşulun 15'i, geliştirme senaryolarında 13'ün 10'u için buldu | Öneriler ölçüldü, açıklama metni ölçülmedi; S1'de eksik açıklama örneği dürüstçe gösterilebilir. 7 senaryoyla aralıklar geniş (gemma4:12b 0,36–0,92). Gevşetme LLM ölçümünden sonra eklendi ve tanımı gereği çözer; LLM'le yarış diye sunulmamalı ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)) |
 | 12 | Genelleme | qwen3.5:9b ikinci bölümde: yorumlama 0,95 → 0,55; düşüşün çoğu kimlik kırpma (EH7 yerine H7; geri bildirime rağmen üç denemede de). Senaryolarda tam uyum 1,00 kaldı: atılan koşullar ya ilgisizdi ya şans eseri sağlandı | Önceden yazılan 4 beklentiden 2'si tuttu, 2'si kısmen. Kimlik analizi ölçümden sonra yapıldı; öyle söylenmeli |
 | 13 | Model kıyası | Yorumlama (bölüm 1 / 2): 2b 0,42 / 0,25; 4b 0,90 / 0,90; 9b 0,95 / 0,55; gemma4:12b 0,97 / 0,95. Zincirin 205 programı geçerli, sadece LLM'in 141 programının hiçbiri değil. 2b ile zincir çelişkileri kaçırıyor | "Bu istemlerle": istemler 9b ile ayarlandı. Boyut tek başına açıklamıyor; öz-kontrolün etkisi modele bağlı |
 | 14 | Canlı demo | Aşağıdaki akış | 5 dk |
-| 15 | Sınırlılıklar | Küçük setler (bir senaryo = 0,25–0,33; 4 senaryoda 4/4 bile %95 aralıkla 0,51–1,00); etiketler bağımsız değil; kurgusal ve küçük veri; istemler ilk bölüme bağımlı (kimlik kırpma); tek denemeli kıyas; açıklama metni ölçülmedi (öneriler ölçüldü) | Kısa ve açık söylemek güven verir. Zincirin üstünlüğü her kıyasta aynı yönde ama tek tek anlamlı değil |
-| 16 | Sonuç ve gelecek | Geçerli program = doğru yorumlama; LLM önerir, çözücü doğrular (uzlaşma önerileri de); gerçek veri, yeni koşul tipleri, kimlik eşlemesini kodla yapmak, açıklamaların insan değerlendirmesi | Destenin 16. slaytında "en küçük gevşetmeyi çözücüye aratmak" da gelecek iş olarak yazıyor; artık yapıldı ([YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md)) |
-| Yedek | Program kalitesi; öz-kontrolün bedeli; anlamsal ölçüt; atılan koşul analizi; belirsizlik (Wilson aralıkları, McNemar); tekrarlanabilirlik | Sorulara göre | |
+| 15 | Sınırlılıklar | Küçük setler (bir senaryo = 0,25–0,33; 4 senaryoda 4/4 bile %95 aralıkla 0,51–1,00); etiketler bağımsız değil; kurgusal ve küçük veri, gerçek istek sıraları denenmedi; istemler ilk bölüme bağımlı (kimlik kırpma); tek denemeli kıyas; açıklama metni ölçülmedi (öneriler ölçüldü) | Kısa ve açık söylemek güven verir. Zincirin üstünlüğü her kıyasta aynı yönde ama tek tek anlamlı değil |
+| 16 | Sonuç ve gelecek | Geçerli program = doğru yorumlama; LLM önerir, çözücü doğrular (uzlaşma önerileri de); yeni istek gelince program en az dersi değiştirerek güncellenir. Gelecek: gerçek veri ve kullanıcılar, yeni koşul tipleri, kimlik eşlemesini kodla yapmak, açıklamaların ve önerilerin kabul edilebilirliğinin insan değerlendirmesi, program güncellemeyi gerçek istek sıralarıyla denemek | |
+| Yedek | Program kalitesi; hazır programı güncellemek (bir örnek ve 80 vakalık ölçüm); öz-kontrolün bedeli; anlamsal ölçüt; atılan koşul analizi; belirsizlik (Wilson aralıkları, McNemar); tekrarlanabilirlik | Sorulara göre | |
 
 Slayt 10 için grafik: RAPOR_TASLAGI Şekil 2 (Mermaid). Slayt şablonuna aktarırken sayıları tablodan
 alın.
