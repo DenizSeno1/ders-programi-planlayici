@@ -24,7 +24,9 @@ from pathlib import Path
 
 from planlayici.alan import GUNLER, SAATLER, Bolum, Program
 from planlayici.cozucu import coz
+from planlayici.cozucu_onerileri import cozucu_onerileri, oneri_cumlesi
 from planlayici.degerlendirme.denetleyici import denetle
+from planlayici.girdi import bolum_oku, kosullari_oku
 from planlayici.kosullar import (
     AyniGunOlmasin,
     BosGun,
@@ -216,9 +218,11 @@ def sayfa(
     uzlasma=None,
     kiyas=None,
     uzlasma_notu: str = "",
+    gevsetmeler=None,
 ) -> str:
     """Demo sayfasının HTML'i. `uzlasma`: uzlaştırıcının önerisi (yalnızca çözüm yoksa);
-    `kiyas`: sadece LLM sonucu (SadeceLLMSonucu) ya da None."""
+    `kiyas`: sadece LLM sonucu (SadeceLLMSonucu) ya da None; `gevsetmeler`: çelişen koşullar için
+    çözücünün önerileri (planlayici/cozucu_onerileri.py)."""
     renkler = {d.id: _renk(i, len(bolum.dersler)) for i, d in enumerate(bolum.dersler)}
     parcalar = [
         "<!DOCTYPE html><html lang='tr'><head><meta charset='utf-8'>",
@@ -265,6 +269,15 @@ def sayfa(
                 + ", ".join(f"#{i}" for i in sorted(celisen))
                 + ". Bu küme en küçüktür: herhangi biri kaldırılırsa kalanlar birlikte sağlanabilir.</p>"
             )
+        if gevsetmeler:
+            parcalar += [
+                "<h2>En küçük gevşetmeler</h2>",
+                "<p class='alt'>Çözücü buldu (LLM değil): her koşul için, öbürleri aynen kalırken çelişkiyi "
+                "gideren en küçük değişiklik. Birini uygulamak yeter.</p>",
+                "<ul>",
+                *(f"<li>#{o.kosul}: {escape(oneri_cumlesi(o))}</li>" for o in gevsetmeler),
+                "</ul>",
+            ]
         if uzlasma is not None:
             degisiklikler = getattr(uzlasma, "degisiklikler", None) or []
             denendi = [d for d in degisiklikler if d.durum in ("cozuyor", "cozmuyor", "belirsiz")]
@@ -316,11 +329,13 @@ def sayfa(
 
 def senaryo_bul(kimlik: str) -> tuple[dict, Path]:
     """Senaryo setlerinde kimliği arar; (senaryo, bölüm verisi) döner."""
+    olanlar = []
     for set_yolu, veri in SENARYO_SETLERI:
         for s in json.loads(set_yolu.read_text(encoding="utf-8")):
-            if s["id"] == kimlik:
+            if s["id"] == kimlik.upper():
                 return s, veri
-    raise KeyError(f"Senaryo bulunamadı: {kimlik}")
+            olanlar.append(s["id"])
+    raise KeyError(f"Senaryo bulunamadı: {kimlik} (olanlar: {', '.join(olanlar)})")
 
 
 def main(argv: list[str] | None = None) -> Path:
@@ -339,7 +354,10 @@ def main(argv: list[str] | None = None) -> Path:
 
     istekler, veri, altin = list(args.istekler), args.veri, None
     if args.senaryo:
-        senaryo, senaryo_verisi = senaryo_bul(args.senaryo)
+        try:
+            senaryo, senaryo_verisi = senaryo_bul(args.senaryo)
+        except KeyError as e:
+            ap.error(e.args[0])
         istekler = istekler or senaryo["istekler"]
         veri = veri or senaryo_verisi
         altin = kosullari_ayristir(senaryo["beklenen_kosullar"])
@@ -347,7 +365,7 @@ def main(argv: list[str] | None = None) -> Path:
         ap.error("--altin yalnızca --senaryo ile kullanılır")
     if not (istekler or args.kosullar):
         ap.error("istek, --senaryo ya da --kosullar verin")
-    bolum = Bolum.yukle(veri or VARSAYILAN_VERI)
+    bolum = bolum_oku(veri or VARSAYILAN_VERI)
     kalite = not args.kalite_yok
 
     istemci = None
@@ -355,7 +373,7 @@ def main(argv: list[str] | None = None) -> Path:
     uzlasma, uzlasma_notu = None, ""
     if args.kosullar or args.altin:
         if args.kosullar:
-            kosullar = kosullari_ayristir(Path(args.kosullar).read_text(encoding="utf-8"))
+            kosullar = kosullari_oku(args.kosullar, bolum)
             kip = f"LLM'siz: koşullar {Path(args.kosullar).name} dosyasından"
             if not istekler:
                 istekler = [k.kaynak_metin for k in kosullar if k.kaynak_metin]
@@ -390,6 +408,10 @@ def main(argv: list[str] | None = None) -> Path:
         kip = f"LLM: {bilgi.get('model') or bilgi.get('saglayici')}"
     kip += f" · kalite aşaması {'açık' if kalite else 'kapalı'}"
 
+    gevsetmeler = None
+    if cozum.durum == "cozumsuz":
+        gevsetmeler = cozucu_onerileri(bolum, kosullar, cozum.celisen_kosullar)
+
     kiyas = None
     if args.kiyas:
         from planlayici.llm.istemci import komut_istemcisi
@@ -399,7 +421,8 @@ def main(argv: list[str] | None = None) -> Path:
 
     yol = Path(args.cikti)
     yol.parent.mkdir(parents=True, exist_ok=True)
-    yol.write_text(sayfa(bolum, istekler, kosullar, cozum, kip, uyarilar, uzlasma, kiyas, uzlasma_notu), encoding="utf-8")
+    html = sayfa(bolum, istekler, kosullar, cozum, kip, uyarilar, uzlasma, kiyas, uzlasma_notu, gevsetmeler)
+    yol.write_text(html, encoding="utf-8")
     print(f"Durum: {cozum.durum} · {len(kosullar)} koşul · sayfa: {yol}")
     if args.ac:
         webbrowser.open(yol.resolve().as_uri())

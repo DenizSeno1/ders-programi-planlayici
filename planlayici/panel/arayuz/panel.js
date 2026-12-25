@@ -174,13 +174,19 @@ const D = {
   istekler: [],
   kip: "",
   duzenlendi: false,   // sonuç geldikten sonra koşullar elle değişti mi
+  eklenen: 0,          // programa sonradan eklenen istek sayısı
+  sonProgram: null,    // son kurulan programın atamaları; sonraki çözüm bunu korur (araya çelişki girse de)
+  oncekiProgram: null, // gösterilen sonuç hangi programın üstüne kuruldu
+  degisim: null,       // ona göre neler yer değiştirdi (planlayici/degerlendirme/degisim.py)
   kullanim: null,
   izler: [],           // bu sonucu üreten işlerin adımları ve LLM çağrıları (akis.js)
   // --- görünüm
+  gevsetme: null,      // {imza, oneriler, hata}: çelişen koşulların en küçük gevşetmeleri
   cozumGuncel: false,
   cozSayaci: 0,
   cozHatasi: null,
   cozuluyor: false,    // gösterilecek sonuç yokken LLM'siz çözüm sürüyor
+  uzunCozum: false,    // yeniden çözüm 3 saniyeyi geçti: bant nedenini yazar
   altSekme: "sonuc",
   duzen: "pano",
   gorunum: "grup",
@@ -270,12 +276,16 @@ function olaylariBagla() {
   $("#senaryo").addEventListener("change", senaryoSecildi);
   $("#istekler").addEventListener("input", () => { ayarKaydet(); senaryoyuEsle(); });
   $("#istekler").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); planla(); }
+    if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    if ($("#ekle-dugme").hidden) planla(); else istekleriProgramaEkle();
   });
   $("#model").addEventListener("change", () => { ayarKaydet(); llmGoster(D.llm); });
   for (const id of ["#oz-kontrol", "#kiyas", "#kayit-hizi"]) $(id).addEventListener("change", ayarKaydet);
-  $("#kalite").addEventListener("change", () => { ayarKaydet(); if (D.cozum && !D.mesgul) cozYeniden(); });
+  // Eldeki program korunsaydı kalite aşamasının düzelteceği bir şey kalmazdı: baştan kurulur
+  $("#kalite").addEventListener("change", () => { ayarKaydet(); if (D.cozum && !D.mesgul) cozYeniden({ bastan: true }); });
   $("#planla-dugme").addEventListener("click", planla);
+  $("#ekle-dugme").addEventListener("click", istekleriProgramaEkle);
   $("#durdur-dugme").addEventListener("click", durdur);
   $("#altin-dugme").addEventListener("click", altinCoz);
   $("#elle-dugme").addEventListener("click", elleKur);
@@ -372,6 +382,7 @@ function senaryoyuEsle() {
   const s = D.senaryolar.find((x) => x.bolum === D.bolumNo && x.istekler.join("\n") === metin);
   $("#senaryo").value = s ? s.id : "";
   senaryoBilgisi();
+  ekleDugmesi();
 }
 
 function senaryoBilgisi() {
@@ -408,12 +419,12 @@ function orneklerGoster() {
 
 const ornekIstekler = (no) => ((D.durum && D.durum.ornek_istekler) || {})[no] || [];
 
-function istekEkle(metin) {
+function istekEkle(metin, odak = true) {
   const t = $("#istekler");
   t.value = (t.value.trim() ? t.value.trimEnd() + "\n" : "") + metin;
   ayarKaydet();
   senaryoyuEsle();
-  t.focus();
+  if (odak) t.focus();
 }
 
 function ayarOzeti() {
@@ -545,6 +556,7 @@ function llmDegisti() {
   not.hidden = hazir;
   not.textContent = hazir ? "" : "LLM kapalı: bir senaryoyu altın koşullarıyla çözebilir ya da koşulları elle kurabilirsiniz.";
   ayarOzeti();
+  ekleDugmesi();
   demolariCiz();
   modelleriGoster();
 }
@@ -581,6 +593,7 @@ async function digerleriniBosalt() {
 // yerden izlenir (baslangic.js, kaldiginYerdenDevam)
 const IS_TURLERI = {
   planla: { ad: "Planlama", bitti: (is) => planlaBitti(is) },
+  ekle: { ad: "İstek ekleme", bitti: (is) => ekleBitti(is) },
   uzlas: { ad: "Çelişkinin açıklanması", bitti: (is) => uzlasBitti(is) },
   kiyas: { ad: "Kıyas", bitti: (is) => kiyasBitti(is) },
   isit: { ad: "Model yükleme", bitti: (is) => isitBitti(is) },
@@ -597,7 +610,8 @@ function mesgulYap(mesgul) {
   for (const b of $$("#bolum-secimi button")) b.disabled = mesgul;
   senaryoBilgisi();
   llmGoster(D.llm);
-  if (D.cozum) kosulTablosu();
+  if (D.cozum) { kosulTablosu(); degisimKutusu(); }
+  if (D.cozumGuncel) celiskiKarti();
 }
 
 // Sonucun başı görünmüyorsa oraya kaydırır: tek sütunda sonuç formun altındadır, geniş ekranda sayfa önceki
@@ -616,12 +630,12 @@ async function isBaslat(yol, govde) {
   D.canli = { tur, girdi: govde, durum: "calisiyor", adimlar: [], cagrilar: [], gecen_sn: 0 };
   mesgulYap(true);
   isGoster();
-  if (tur === "planla") sonucaKaydir(); // öbür işler sonucun içinden başlar, yer değişmesin
+  if (tur === "planla" || tur === "ekle") sonucaKaydir(); // öbür işler sonucun içinden başlar, yer değişmesin
   let isId;
   try {
     isId = (await api(yol, govde)).is;
   } catch (e) {
-    isKapandi({ ...D.canli, durum: "hata", hata: e.message });
+    await isKapandi({ ...D.canli, durum: "hata", hata: e.message });
     return;
   }
   await isIzle(isId);
@@ -634,10 +648,10 @@ async function isIzle(isId) {
     try {
       is = await api(`/api/is/${isId}`);
     } catch (e) {
-      isKapandi({ ...(D.canli || { tur: "planla", adimlar: [], cagrilar: [] }), durum: "hata", hata: e.message });
+      await isKapandi({ ...(D.canli || { tur: "planla", adimlar: [], cagrilar: [] }), durum: "hata", hata: e.message });
       return;
     }
-    if (is.durum !== "calisiyor") { isKapandi(is); return; }
+    if (is.durum !== "calisiyor") { await isKapandi(is); return; }
     D.canli = is;
     isGoster();
     await bekle(400);
@@ -658,13 +672,13 @@ function isGoster() {
   if (is.tur === "uzlas") $("#uzlas-dugme").textContent = `Uzlaştırıcı çalışıyor… ${sn(is.gecen_sn)}`;
 }
 
-function isKapandi(is) {
+async function isKapandi(is) {
   D.canli = null;
   $("#uzlas-dugme").textContent = "LLM'e açıklat";
   mesgulYap(false);
   const tanim = IS_TURLERI[is.tur] || { ad: "İş" };
   if (is.durum === "bitti") {
-    try { tanim.bitti(is); } catch (e) { console.error(e); bildir(`Sonuç gösterilemedi: ${e.message}`, "kotu"); }
+    try { await tanim.bitti(is); } catch (e) { console.error(e); bildir(`Sonuç gösterilemedi: ${e.message}`, "kotu"); }
     return;
   }
   const durduruldu = is.durum === "durduruldu";
@@ -703,7 +717,7 @@ function planla() {
   const istekler = istekListesi();
   if (!istekler.length) { bildir("Önce en az bir istek yazın.", "kotu"); $("#istekler").focus(); return; }
   sonucuTemizle();
-  isBaslat("/api/planla", {
+  return isBaslat("/api/planla", {
     bolum: D.bolumNo, istekler, model: $("#model").value,
     llm_kontrol: $("#oz-kontrol").checked, kalite: $("#kalite").checked, kiyas: $("#kiyas").checked,
     kayit_hizinda: $("#kayit-hizi").checked,
@@ -734,6 +748,78 @@ function planlaBitti(is) {
   llmYenile();
 }
 
+// ------------------------------------------------------------------ kurulmuş programa istek eklemek
+
+// Sonuç ekrandayken istek kutusuna eklenmiş satırlar. Eski isteklerden biri silinmiş ya da değişmişse bu bir
+// ekleme değildir (onun koşulları hâlâ tabloda): boş döner.
+function yeniIstekler() {
+  if (!D.cozum) return [];
+  const kalan = istekListesi();
+  for (const istek of D.istekler) {
+    const i = kalan.indexOf(istek);
+    if (i < 0) return [];
+    kalan.splice(i, 1);
+  }
+  return kalan;
+}
+
+function ekleDugmesi() {
+  const n = yeniIstekler().length;
+  const d = $("#ekle-dugme");
+  d.hidden = !n || D.mesgul || !llmHazir();
+  d.textContent = n > 1 ? `Yeni ${n} isteği programa ekle` : "Yeni isteği programa ekle";
+  $("#ekle-not").hidden = d.hidden;
+  const p = $("#planla-dugme");
+  p.classList.toggle("birincil", d.hidden);
+  p.title = d.hidden ? "Ctrl+Enter" : "Bütün istekler yeniden okunur, program sıfırdan kurulur";
+  p.textContent = d.hidden ? "LLM ile planla" : "LLM ile baştan planla";
+}
+
+// LLM yalnızca yeni istekleri okur; çıkan koşullar eldekilere eklenir, program korunarak yeniden çözülür
+function istekleriProgramaEkle() {
+  const istekler = yeniIstekler();
+  if (D.mesgul || !istekler.length || !llmHazir()) return;
+  return isBaslat("/api/ekle", {
+    bolum: D.bolumNo, istekler, model: $("#model").value, llm_kontrol: $("#oz-kontrol").checked,
+    kayit_hizinda: $("#kayit-hizi").checked,
+  });
+}
+
+async function ekleBitti(is) {
+  const s = is.sonuc;
+  const g = is.girdi;
+  const yeni = yeniIstekler();
+  if (g.bolum !== D.bolumNo || !g.istekler.every((x) => yeni.includes(x))) {
+    // İş başka sekmede başlamış, sayfa o sürerken açılmış: bu sonuca eklenmez
+    gorunumuAyarla();
+    seridiCiz();
+    ajanKaydi();
+    return;
+  }
+  const kayittan = Boolean(s.llm && s.llm.kayit === "oynat");
+  const onceki = D.istekler.length;
+  for (const k of D.kosullar) k.etikette = null; // istekler artık senaryonunkiler değil
+  D.altin = null;
+  D.kiyas = null;
+  D.kosullar.push(...s.kosullar.map((k) => ({
+    ...k, istek_no: k.istek_no == null ? null : onceki + k.istek_no, etkin: true, kaynak: "llm", etikette: null,
+  })));
+  D.istekler = [...D.istekler, ...s.istekler];
+  D.eklenen += s.istekler.length;
+  D.uyarilar = [...D.uyarilar, ...(s.uyarilar || [])];
+  D.istekBilgileri = [...D.istekBilgileri, ...(s.istek_bilgileri || [])];
+  const k = D.kullanim || {};
+  D.kullanim = {
+    ...k, kayittan: k.kayittan || kayittan, sure: (k.sure || 0) + s.sure_sn,
+    cagri_sayisi: (k.cagri_sayisi || 0) + ((s.kullanim && s.kullanim.cagri_sayisi) || 0),
+  };
+  D.izler.push(izOzeti(is, kayittan));
+  if (!s.kosullar.length) bildir("LLM yeni istekten koşul çıkarmadı; program aynı kaldı.", "kotu", 7000);
+  ekleDugmesi();
+  await cozYeniden();
+  if (D.cozumGuncel) gecmiseEkle({ bolum: g.bolum, istekler: D.istekler, model: g.model, llm_kontrol: g.llm_kontrol });
+}
+
 async function altinCoz() {
   const s = senaryo();
   if (!s || D.mesgul) return;
@@ -756,13 +842,16 @@ async function elleKur() {
 }
 
 function kipMetni() {
-  return D.kip + (D.duzenlendi && !D.kip.includes("elle kurulan") ? " · koşullar elle değiştirildi" : "");
+  return D.kip + (D.eklenen ? ` · sonradan ${D.eklenen} istek eklendi` : "")
+    + (D.duzenlendi && !D.kip.includes("elle kurulan") ? " · koşullar elle değiştirildi" : "");
 }
 
-function cozumuAl(cozum, gonderilen) {
+function cozumuAl(cozum, gonderilen, degisim = null) {
   D.cozum = cozum;
   D.gonderilen = gonderilen;
+  D.degisim = degisim;
   D.cozumGuncel = true;
+  if (cozum.atamalar) D.sonProgram = cozum.atamalar;
 }
 
 let cozZamanlayici = null;
@@ -784,22 +873,36 @@ function degisti() {
   cozZamanlayici = setTimeout(cozYeniden, 300);
 }
 
-async function cozYeniden() {
+// Eldeki program en az değişiklikle güncellenir; `bastan` ise sıfırdan kurulur. `temel` verilirse eldeki
+// yerine o program esas alınır (aynı koşullarda "koru" ile "baştan kur" arasında gidip gelmek için).
+async function cozYeniden({ bastan = false, temel = null } = {}) {
   clearTimeout(cozZamanlayici);
   const sira = ++D.cozSayaci;
   const gonderilen = etkinSiralar();
+  const onceki = temel || D.sonProgram;
   D.cozumGuncel = false;
   D.cozHatasi = null;
+  D.uzunCozum = false;
   if (D.cozum) { durumBandi(); kosulTablosu(); } else { D.cozuluyor = true; gorunumuAyarla(); }
   seridiCiz();
+  // Kalite cezası 0'a inemiyorsa çözücü, daha iyisi olmadığını kanıtlamak için süre sınırına kadar arar
+  const uzunsa = setTimeout(() => {
+    if (sira !== D.cozSayaci || D.cozumGuncel || !D.cozum) return;
+    D.uzunCozum = $("#kalite").checked;
+    durumBandi();
+  }, 3000);
   let sonuc;
   try {
     sonuc = await api("/api/coz", {
       bolum: D.bolumNo,
       kosullar: gonderilen.map((i) => D.kosullar[i].kosul),
       kalite: $("#kalite").checked,
+      onceki,
+      koru: !bastan,
     });
+    clearTimeout(uzunsa);
   } catch (e) {
+    clearTimeout(uzunsa);
     if (sira !== D.cozSayaci) return;
     D.cozuluyor = false;
     D.cozHatasi = e.message;
@@ -813,7 +916,8 @@ async function cozYeniden() {
   sonuc.kosullar.forEach((k, j) => Object.assign(D.kosullar[gonderilen[j]], {
     kosul: k.kosul, aciklama: k.aciklama, ilgili_dersler: k.ilgili_dersler,
   }));
-  cozumuAl(sonuc.cozum, gonderilen);
+  cozumuAl(sonuc.cozum, gonderilen, sonuc.degisim);
+  D.oncekiProgram = onceki;
   const llmAciklamasiGecerli = D.uzlasma && D.uzlasma.kaynak === "llm" && D.uzlasmaImzasi === imza();
   if (!llmAciklamasiGecerli) D.uzlasma = sonuc.uzlasma;
   hepsiniGoster();
@@ -829,11 +933,13 @@ function sonucuTemizle() {
     kosullar: [], gonderilen: [], cozum: null, cozumGuncel: false, cozHatasi: null, cozuluyor: false, uzlasma: null, uzlasmaImzasi: null,
     kiyas: null, kiyasGorunum: null, kiyasSecili: null, altin: null, uyarilar: [], istekBilgileri: [], istekler: [],
     kip: "", duzenlendi: false, kullanim: null, izler: [], yarimIs: null, vurguKosul: null, altSekme: "sonuc", secili: "hepsi",
+    eklenen: 0, sonProgram: null, oncekiProgram: null, degisim: null, gevsetme: null,
   });
   D.cozSayaci++;
   formuKapat();
   $("#is-hata").hidden = true;
   $("#json-gorunum").hidden = true;
+  ekleDugmesi();
   altSekmeAc("sonuc");
 }
 
@@ -852,6 +958,7 @@ function hepsiniGoster() {
   analizSekmesi();
   ajanKaydi();
   kiyasSekmesi();
+  ekleDugmesi();
   if (!$("#json-gorunum").hidden) jsonGuncelle();
   sonucuSakla();
 }
@@ -868,7 +975,9 @@ function durumBandi() {
   if (!D.cozumGuncel) {
     parcalar.push(D.cozHatasi
       ? el("span", { class: "cozuluyor hata", role: "alert" }, `Yeniden çözülemedi: ${D.cozHatasi}`)
-      : el("span", { class: "cozuluyor", role: "status", title: "Kalite aşaması açıkken birkaç saniye sürebilir" }, "Yeniden çözülüyor…"));
+      : el("span", { class: "cozuluyor", role: "status" }, D.uzunCozum
+        ? "Yeniden çözülüyor… Kalite aşaması daha iyi bir program arıyor; 20 saniyeyi bulabilir."
+        : "Yeniden çözülüyor…"));
   }
   if (c.durum === "cozuldu") {
     const sonuc = c.kosul_sonuclari || []; // denetleyicinin saydığı; tablodaki sütunla aynı
@@ -884,6 +993,10 @@ function durumBandi() {
     if (c.kalite) {
       parcalar.push(olcu("Kalite cezası", String(c.kalite.kalite_cezasi),
         `Derslik değişimi ${c.kalite.derslik_degisimi}, parçalı gün ${c.kalite.parcali_gun}, tek saatlik parça ${c.kalite.tek_saatlik_parca}. Düşük iyi.`));
+    }
+    if (D.degisim) {
+      parcalar.push(olcu("Yeri değişen", `${D.degisim.dersler.length}/${D.degisim.toplam_ders} ders`,
+        `Bir önceki programa göre; toplam ${D.degisim.tasinan_saat} ders saati taşındı.`));
     }
   } else {
     parcalar.push(el("span", { class: "baslik" }, el("span", { class: "simge", "aria-hidden": "true" }, "✕"),
@@ -931,7 +1044,7 @@ function kosulTablosu() {
         : el("span", { class: "saglanmadi" }, "✗ sağlanmadı");
     } else durum = celisen.has(i) ? el("span", { class: "saglanmadi" }, "çelişiyor") : el("span", { class: "bekliyor" }, "–");
     const kaynak = (k.kaynak === "llm" ? (k.istek_no != null ? `istek ${k.istek_no + 1}` : "LLM")
-      : k.kaynak === "altin" ? "altın etiket" : "elle") + (k.uzlasmayla ? " · uzlaşmayla değişti" : "");
+      : k.kaynak === "altin" ? "altın etiket" : "elle") + (k.uzlasmayla ? " · uzlaşmayla değişti" : "") + (k.gevsetildi ? " · gevşetildi" : "");
     const tur = k.kosul.zorunlu ? "zorunlu" : `tercih · ${k.kosul.agirlik}`;
     const tr = el("tr", { class: `${k.etkin ? "" : "kapali"} ${celisen.has(i) ? "celisen" : ""}`.trim() || null },
       el("td", {}, el("input", {
@@ -991,7 +1104,13 @@ function celiskiKarti() {
       eylemler.push(el("div", { class: "celiski-satiri" },
         el("span", { class: "metin" }, el("b", {}, `#${i} `), k.aciklama || k.kosul.tip),
         el("button", { type: "button", class: "dugme kucuk", disabled: D.mesgul, onclick: () => turDegistir(i) }, "Tercihe çevir"),
-        el("button", { type: "button", class: "dugme kucuk", disabled: D.mesgul, onclick: () => kosulAcKapa(i) }, "Kapat")));
+        el("button", { type: "button", class: "dugme kucuk", disabled: D.mesgul, onclick: () => kosulAcKapa(i) }, "Kapat"),
+        gevsetmeSatiri(j)));
+    }
+    gevsetmeleriAl();
+    if (gevsetmeler().some((o) => o.durum === "cozuyor")) {
+      eylemler.push(el("p", { class: "ikincil-metin kucuk aciklama" },
+        "Gevşetmeleri LLM değil çözücü buldu: birini uygulamak bu çelişkiyi giderir, öbür koşullar aynen kalır. Hangisinin kabul edilebilir olduğuna siz karar verirsiniz."));
     }
   }
   doldur($("#celiski-eylemler"), eylemler);
@@ -1012,6 +1131,46 @@ function celiskiKarti() {
   ] : null);
   $("#uzlas-dugme").hidden = !llmHazir() || c.temel_kurallar_cozumsuz || Boolean(u && u.kaynak === "llm");
   $("#uzlas-dugme").disabled = D.mesgul;
+}
+
+// ------------------------------------------------------------------ en küçük gevşetme (planlayici/cozucu_onerileri.py)
+
+const gevsetmeGuncel = () => Boolean(D.gevsetme && D.gevsetme.imza === imza());
+const gevsetmeler = () => (gevsetmeGuncel() && D.gevsetme.oneriler) || [];
+
+// Çözücü arar (LLM'siz, saniyenin altında); çelişki beklemeden gösterilir, satırlar cevap gelince dolar
+async function gevsetmeleriAl() {
+  if (gevsetmeGuncel()) return;
+  const bu = { imza: imza(), oneriler: null, hata: null };
+  D.gevsetme = bu;
+  try {
+    bu.oneriler = (await api("/api/gevset", {
+      bolum: D.bolumNo, kosullar: D.gonderilen.map((i) => D.kosullar[i].kosul), celisen: D.cozum.celisen_kosullar,
+    })).oneriler;
+  } catch (e) { bu.hata = e.message; }
+  if (D.gevsetme === bu && D.cozumGuncel) celiskiKarti(); // bu arada koşullar değişmediyse
+}
+
+function gevsetmeSatiri(j) {
+  if (gevsetmeGuncel() && D.gevsetme.hata) return el("div", { class: "gevsetme" }, `En küçük gevşetme bulunamadı: ${D.gevsetme.hata}`);
+  const o = gevsetmeler().find((x) => x.kosul === j);
+  if (!o) return el("div", { class: "gevsetme", role: "status" }, "En küçük gevşetme aranıyor…");
+  if (!o.yeni_kosul) return el("div", { class: "gevsetme" }, o.metin);
+  return el("div", { class: "gevsetme" },
+    el("span", { class: "metin" }, el("b", {}, o.kanitli ? "En küçük gevşetme: " : "Yeten bir gevşetme: "), `${o.metin}.`,
+      o.durum === "kismi" ? " Bu çelişkiyi giderir; ama koşullarda başka bir çelişki daha var." : null),
+    el("button", {
+      type: "button", class: "dugme kucuk birincil", disabled: D.mesgul, title: `Koşul şöyle olur: ${o.yeni_kosul.aciklama}`,
+      onclick: () => gevset(o),
+    }, "Uygula"));
+}
+
+function gevset(o) {
+  const k = D.kosullar[D.gonderilen[o.kosul]];
+  if (!k) return;
+  Object.assign(k, o.yeni_kosul, { gevsetildi: true });
+  bildir(`Koşul gevşetildi: ${o.metin}`, "iyi");
+  degisti();
 }
 
 // Uzlaştırıcının bir önerisi ve çözücünün denemesinin sonucu (planlayici/oneri_denetimi.py)
@@ -1282,6 +1441,7 @@ async function sayfaIndir() {
       bolum: D.bolumNo,
       istekler: D.istekler,
       kosullar: etkinSiralar().map((i) => D.kosullar[i].kosul),
+      atamalar: D.cozum.atamalar, // ekrandaki programın aynısı yazılsın
       kalite: $("#kalite").checked,
       kip: kipMetni(),
       uyarilar: D.uyarilar,

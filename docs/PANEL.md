@@ -2,8 +2,9 @@
 
 Tarayıcıda çalışan, projenin tamamını deneyip görmek için bir panel: Türkçe istekleri yazıp programı
 kurdurmak, her ajana ne sorulduğunu ve ne cevap geldiğini izlemek, koşulları açıp kapatarak "ya şöyle
-olsaydı?" diye denemek, çelişkileri incelemek ve deney sonuçlarına örnek örnek bakmak. Bilgisayarınızda
-çalışır; ek kurulum istemez (yalnızca Python'un standart kütüphanesi ve projenin kendi kodu).
+olsaydı?" diye denemek, hazır programa sonradan istek eklemek, çelişkileri incelemek ve deney
+sonuçlarına örnek örnek bakmak. Bilgisayarınızda çalışır; ek kurulum istemez (yalnızca Python'un standart
+kütüphanesi ve projenin kendi kodu).
 
 ```powershell
 python -m planlayici.panel
@@ -13,7 +14,7 @@ Kurulum betiğiyle kurduysanız `.\baslat.cmd` (macOS / Linux: `./baslat.sh`) ay
 ortamı etkinleştirmek gerekmez ve seçenekleri aynen geçirir. Komut tarayıcıda `http://127.0.0.1:8765`
 adresini açar. Komut penceresi açık kaldığı sürece panel çalışır; kapatmak için o pencerede **Ctrl+C**.
 
-**İlk kez açanlar:** başlangıç ekranındaki altı karttan birine tıklayın. Form kendiliğinden dolar,
+**İlk kez açanlar:** başlangıç ekranındaki yedi karttan birine tıklayın. Form kendiliğinden dolar,
 çalıştırma başlar ve sonuç aynı sayfada açılır.
 
 | Seçenek | Anlamı |
@@ -53,7 +54,8 @@ python -m planlayici.panel --kayittan
 LLM'e gidecek her soru `veriler/demo_kaydi.json`'dan cevaplanır. Bu kayıt gemma4:12b ile, düşünme
 kapalıyken yapıldı. Kayıtta S1–S8 ve ES1–ES6'nın istekleri ile paneldeki üç örnek istek var.
 Öz-kontrol ve kıyas her bileşimde oynar. Çelişkili senaryolarda altın koşullarla **LLM'e açıklat**
-da kayıtta.
+da kayıtta. Hazır programa aynı bölümün kayıttaki herhangi bir isteği eklenebilir: her istek LLM'e
+ayrı gittiği için cevabı aynıdır.
 
 - Çözücü, doğrulama, çelişki tespiti ve önerilerin denenmesi her seferinde yeniden çalışır.
 - Üst barda "Kayıttan oynatma · LLM çağrılmıyor" yazar; sonucun üstünde "LLM (kayıttan)".
@@ -72,18 +74,19 @@ da kayıttan açılır. Kaydı yenilemek, kendi akışlarınızı kaydetmek ve k
 
 ### Planla
 
-**Başlangıç ekranı.** Altı kart, tek tıkla çalışan altı deneme:
+**Başlangıç ekranı.** Yedi kart, tek tıkla çalışan yedi deneme:
 
 | Kart | Ne gösterir | LLM |
 |---|---|---|
 | Türkçe istekten programa | üç serbest cümle, koşullar, program | gerekir |
-| Birlikte sağlanamayan istekler | S4: çelişen çift, uzlaştırıcının önerileri, çözücünün denemesi | gerekir |
+| Program hazır, yeni istek geldi | aynı üç cümleyle program kurulur, sonra dördüncü istek eklenir; hangi derslerin yer değiştirdiği | gerekir |
+| Birlikte sağlanamayan istekler | S4: çelişen çift, çözücünün bulduğu en küçük gevşetmeler, uzlaştırıcının önerileri ve denemesi | gerekir |
 | Zincir ile sadece LLM yan yana | S7: aynı model programı bir de tek başına yazar, ihlalleri sayılır | gerekir |
 | Başka bölüm, aynı sistem | ES4: Elektrik-Elektronik Mühendisliği | gerekir |
 | LLM'siz: yalnızca çözücü | S6'nın elle etiketlenmiş koşulları doğrudan çözücüye | gerekmez |
 | Koşullarla oynamak | boş program; koşulları formla siz eklersiniz | gerekmez |
 
-LLM kapalıysa senaryo kartları altın koşullarla çalışır; model gerektiren iki kart (ilk ve üçüncü)
+LLM kapalıysa senaryo kartları altın koşullarla çalışır; model gerektiren üç kart (ilk ikisi ve kıyas)
 kapalı görünür. Kartların altında **son çalıştırmalar** durur (en çok 15; yalnızca bu tarayıcıda
 saklanır): tıklayınca sonuç yeniden hesaplanmadan açılır. Sayfa yenilenirse (F5) gösterilen sonuç ve
 süren iş kaldığı yerden gelir.
@@ -99,17 +102,25 @@ süren iş kaldığı yerden gelir.
 Çalışırken **LLM ile planla**'nın yerinde **Durdur** görünür: modelin o an yazdığı cevap biter, sonraki
 adımlar yapılmaz.
 
+**Hazır programa istek eklemek.** Program kurulduktan sonra istek kutusuna yeni bir satır yazın: ana
+düğme **Yeni isteği programa ekle** olur (Ctrl+Enter). LLM yalnızca yeni isteği okur; çıkan koşul
+eldekilere eklenir ve program, olabildiğince az ders yer değiştirerek güncellenir. Eski satırları siler
+ya da değiştirirseniz düğme **LLM ile planla**'ya döner: o zaman bütün istekler yeniden okunur, program
+sıfırdan kurulur.
+
 Ayarlar: **model**, **öz-kontrol** (doğrulayıcı her koşulu LLM'e yeniden sordurur; daha yavaş,
 deneylerdeki "öz-kontrol açık" ayarı), **kalite aşaması** (aynı derslik, toplu saatler; çoğunlukla
-+1–2 sn, bazı koşul birleşimlerinde 5–10 sn) ve **sadece LLM ile kıyasla** (aynı model programı bir de
-tek başına yazar). Kayıttan oynatmada bir de **kayıttaki hızda oynat**.
++1–2 sn, bazı koşul birleşimlerinde 5–10 sn; açıp kapatmak programı baştan kurar) ve **sadece LLM ile
+kıyasla** (aynı model programı bir de tek başına yazar). Kayıttan oynatmada bir de **kayıttaki hızda
+oynat**.
 
 **Akış şeridi.** Sonucun üstünde zincirin adımları: İstekler → Ayrıştırıcı → Doğrulayıcı → Çözücü →
 Uzlaştırıcı → Program. Çalışırken canlı ilerler, bitince her adımın çağrı sayısı ve süresi kalır. Adıma
 tıklayınca ilgili görünüm açılır.
 
 **Durum bandı.** Program bulundu mu, temel kurallar, kaç zorunlu koşul ve tercih sağlandı, kalite
-cezası. Sayıları çözücü değil, ondan bağımsız denetleyici verir. İstekler bir senaryonunkilerle birebir
+cezası, önceki programa göre kaç dersin yeri değişti. Sayıları çözücü değil, ondan bağımsız denetleyici
+verir. İstekler bir senaryonunkilerle birebir
 aynıysa LLM'in çıkardığı koşullar elle etiketlenmiş olanlarla karşılaştırılır ("Altın etiketle: birebir
 aynı"); farklı olanlar tabloda işaretlenir, eksikler altında yazar.
 
@@ -123,12 +134,19 @@ Altında dört görünüm var:
   - türe tıklayarak zorunluyu tercihe (ya da tersine) çevirin,
   - × ile silin, **+ Koşul ekle** ile yeni koşul ekleyin (form koşulu yazarken Türkçe önizler).
 
-  Program her değişiklikte yeniden kurulur; sürerken bantta "Yeniden çözülüyor…" görünür. Bir satırın
-  üstüne gelince programda o koşulun dersleri ve gün/saatleri vurgulanır (yasak saatler taralı).
+  Program her değişiklikte güncellenir; sürerken bantta "Yeniden çözülüyor…" görünür. Baştan kurulmaz:
+  yeni koşullara uyan programlardan ekrandakine en yakını gelir. Bir satırın üstüne gelince programda o
+  koşulun dersleri ve gün/saatleri vurgulanır (yasak saatler taralı).
+- **Ne değişti?** kutusu (bir değişiklikten sonra, programın üstünde): kaç ders yer değiştirdi, hangisi
+  nereden nereye geçti, daha azıyla olur muydu. Panoda, tabloda ve listede o dersler işaretlidir; eski
+  yerleri üstlerine gelince yazar. **Baştan kur** önceki programa bakmadan sıfırdan çözer, **Öncekini
+  koru** geri getirir. Nasıl çalıştığı ve ölçümü: [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md).
 - **Çelişki kartı** (çözüm yoksa): birlikte sağlanamayan en küçük koşul kümesi, her biri için
-  "Tercihe çevir" ve "Kapat" düğmeleri, uzlaştırıcının açıklaması ve önerileri. LLM'siz kipte kural
-  tabanlı açıklama görünür; **LLM'e açıklat** uzlaştırıcı ajanı çalıştırır. Çözücü her öneriyi
-  koşullara uygulayıp dener ve yanına sonucu yazar:
+  "Tercihe çevir" ve "Kapat" düğmeleri, uzlaştırıcının açıklaması ve önerileri. Her koşulun altında
+  çözücünün bulduğu **en küçük gevşetme** ve **Uygula** düğmesi durur (ör. "Günlük sınır 3 yerine 4 saat
+  olsun"): LLM'siz, saniyenin altında. Çelişki sonradan eklenen bir istekten çıktıysa, giderilince
+  program çelişkiden önceki programa göre güncellenir. LLM'siz kipte kural tabanlı açıklama görünür;
+  **LLM'e açıklat** uzlaştırıcı ajanı çalıştırır. Çözücü her öneriyi koşullara uygulayıp dener ve yanına sonucu yazar:
   - **✓ Çözüyor**: bu değişiklikle program kuruluyor. Yanındaki **Uygula** değişikliği koşullar
     tablosuna işler ve programı kurar; koşulun kaynağında "uzlaşmayla değişti" yazar.
   - **✗ Çözmüyor**: değişiklik geçerli ama zorunlu koşullar yine birlikte sağlanamıyor.
@@ -150,8 +168,8 @@ Altında dört görünüm var:
 - **JSON**: etkin koşulların JSON'u (panoya da kopyalanır). Bir dosyaya kaydedip komut satırında
   aynı koşullarla çözebilirsiniz: `python -m planlayici --kosullar dosya.json --kalite` (ikinci bölüm
   için `--veri veriler/ikinci_bolum.json` ekleyin).
-- **Sayfayı indir**: o anki durumun `python -m planlayici.demo` çıktısıyla aynı biçimde tek sayfalık
-  HTML'i. İnternetsiz açılır; sunumda yedek olarak kullanılabilir.
+- **Sayfayı indir**: ekrandaki koşulların ve programın `python -m planlayici.demo` çıktısıyla aynı
+  biçimde tek sayfalık HTML'i. İnternetsiz açılır; sunumda yedek olarak kullanılabilir.
 
 #### Program analizi
 
@@ -229,6 +247,12 @@ tek başına yüklüyken, kalite aşaması açık:
 
 - Bunlar demo denemeleri, ölçüm değil. Altısında da çıkan koşullar altın etiketlerle aynıydı; doğruluk
   ölçümleri [ANA_DENEY.md](ANA_DENEY.md) ve [GENELLEME.md](GENELLEME.md)'de.
+- Hazır programa istek eklemek (25 Aralık 2026, öz-kontrol açık, beş istek): LLM istek başına 1,5–1,7 sn,
+  çözücü 0,3–0,4 sn; çelişkide en küçük gevşetmeler 0,2 sn.
+- En küçük gevşetmeyi uygulamak: 12 çelişkili senaryodaki 25 gevşetmenin 24'ünde 0,5–2,1 sn. Biri 10,6 sn:
+  S4'te Matematik I'in 2 saatlik bloklara dönmesi. Orada kalite cezası 0'a inemiyor (en iyisi 2) ve çözücü
+  daha iyisi olmadığını kanıtlamak için süre sınırına kadar arıyor. S4'ün öbür gevşetmesi (günlük sınır 4
+  saat) 0,9 sn.
 - S4 satırı öneri denetimi eklendikten sonra yeniden ölçüldü: uzlaştırıcı önerileri artık yapısal
   olarak da yazdığı için 2,1 sn'den 3,2 sn'ye çıktı; çözücünün önerileri denemesi 0,1 sn sürdü.
 - Model bellekte değilken ilk istek modeli yükler: bu makinede ilk istek 7 sn sürdü; yavaş diskte
@@ -253,11 +277,14 @@ Ayrıntılı sunum planı [SUNUM_TASLAGI.md](SUNUM_TASLAGI.md)'de. Panelle öner
 2. **İstek → program**: "Türkçe istekten programa" kartı. Akış şeridi canlı ilerler; koşullar tablosunda
    zorunlu/tercih ve ✓ görünür, bir koşulun üstüne gelince panoda ilgili dersler vurgulanır. **Ajan
    kaydı**'nda bir çağrıyı açın: modele giden istem ve ham cevap.
-3. **Simülasyon**: bir koşulu kapatın ya da tercihe çevirin; program saniyeler içinde yeniden kurulur.
-4. **Çelişki**: "Birlikte sağlanamayan istekler" kartı (S4). "Çözüm yok", çelişen çift, uzlaştırıcının
-   açıklaması ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir öneride **Uygula**: koşul
-   değişir ("uzlaşmayla değişti") ve program çıkar. İsterseniz çelişen koşullardan birini **Tercihe
-   çevir**: program yine çıkar ama tercih "✗ sağlanmadı" olur.
+3. **Yeni istek**: "Program hazır, yeni istek geldi" kartı. Üç istekle kurulan programa dördüncüsü
+   eklenir; 14 dersten birkaçı yer değiştirir, kutu hangilerinin nereye geçtiğini yazar. **Baştan kur**'a
+   basıp farkı gösterin, sonra **Öncekini koru**. İsterseniz bir koşulu kapatarak devam edin.
+4. **Çelişki**: "Birlikte sağlanamayan istekler" kartı (S4). "Çözüm yok", çelişen çift, çözücünün bulduğu
+   en küçük gevşetmeler, uzlaştırıcının açıklaması ve çözücünün denediği öneriler (✓ / ✗ / geçersiz). ✓ bir
+   öneride ya da "Günlük sınır 3 yerine 4 saat olsun" gevşetmesinde **Uygula**: koşul değişir ve program ~1
+   sn'de çıkar (öbür gevşetme ~10 sn sürer, bkz. Ölçülen süreler). İsterseniz çelişen koşullardan birini
+   **Tercihe çevir**: program yine çıkar ama tercih "✗ sağlanmadı" olur.
 5. **Kıyas**: "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü. Zincirin programı
    geçerli; sadece LLM'in programında ihlaller ve çakışan satırlar.
 6. **Deney sonuçları** sekmesi: 205/205 ve 0/141; modellerin yan yana sonuçları. Soru gelirse **Örnek
@@ -309,7 +336,7 @@ tabanlı açıklama). Ollama'sız bir bilgisayarda 2–5. adımlar kayıttaki ge
 | `planlayici/panel/arayuz/` | Kütüphanesiz arayüz: `index.html`, `panel.css` ve altı betik: `panel.js` (form, işler, koşullar), `akis.js` (şerit, ajan kaydı), `program.js` (program, analiz, kıyas), `baslangic.js` (kartlar, geçmiş), `deney.js`, `sistem.js` |
 | `planlayici/llm/kayit.py` | Kayıttan oynatma ve kaydetme; demo akışlarının listesi (`python -m planlayici.llm.kayit`) |
 | `tests/test_panel.py` | İşlemler, arka plan işleri, deney dökümü ve sunucu testleri (LLM yerine mock) |
-| `tests/test_panel_izleme.py` | Çağrı kaydı, durdurma, kayıttaki hız, altın kıyası; arayüz dosyalarının tutarlılığı |
+| `tests/test_panel_izleme.py` | Çağrı kaydı, durdurma, kayıttaki hız, altın kıyası, kayıttan istek ekleme; arayüz dosyalarının tutarlılığı |
 | `tests/test_kayit.py` | Kaydetme / oynatma ve repodaki kaydın bütün demo akışlarını eksiksiz oynadığı |
 
 Panel zinciri yeniden yazmaz: `planlayici.boru_hatti`, çözücü, ajanlar, `planlayici.demo` ve
@@ -328,8 +355,9 @@ Uç noktalar (`sunucu.py`'nin başında da yazılı):
 | `GET /api/deney?set=yorumlama&etiket=faz3,faz4` | Bir setin örnek ya da senaryo dökümü (`yorumlama`, `yorumlama2`, `gelistirme`, `senaryo`, `senaryo2`) |
 | `GET /api/istemler/<no>` | Ajanların o bölüm için kurulan istemleri ve şemaları |
 | `GET /api/kontrol` | Kurulum denetimi; yalnızca panelin çalıştığı bilgisayardan |
-| `POST /api/coz`, `POST /api/kosul` | LLM'siz çözüm; tek koşulun doğrulanması |
-| `POST /api/planla`, `/api/uzlas`, `/api/kiyas`, `/api/llm/isit` | LLM işleri: arka planda çalışır, `GET /api/is/<id>` ile izlenir |
+| `POST /api/coz`, `POST /api/kosul` | LLM'siz çözüm (`onceki` verilirse o program korunur, `koru: false` ile yalnızca kıyaslanır); tek koşulun doğrulanması |
+| `POST /api/gevset` | Çelişen koşulların en küçük gevşetmeleri (LLM'siz) |
+| `POST /api/planla`, `/api/ekle`, `/api/uzlas`, `/api/kiyas`, `/api/llm/isit` | LLM işleri: arka planda çalışır, `GET /api/is/<id>` ile izlenir |
 | `GET /api/is/<id>/cagri/<no>`, `POST /api/is/<id>/durdur` | Bir LLM çağrısının tam metni; işi durdurma |
 | `POST /api/llm/bosalt` | Modeli Ollama'nın belleğinden çıkarır |
 | `POST /api/sayfa` | O anki durumu tek sayfalık HTML olarak verir |

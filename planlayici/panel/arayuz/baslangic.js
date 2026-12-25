@@ -3,16 +3,21 @@
    süren iş kaldığı yerden gelir. Kayıtlar yalnızca bu tarayıcıda tutulur. */
 
 // `senaryo` ya da `ornek` (bölümün örnek istekleri) çalıştırılır. LLM kapalıysa senaryolar altın koşullarla açılır
-// (`llmsiz`: o zamanki açıklama); örnek istekler ve kıyas LLM'siz olmaz, kartları kapanır.
+// (`llmsiz`: o zamanki açıklama); örnek istekler ve kıyas LLM'siz olmaz, kartları kapanır. `sonra`: program
+// kurulunca ona eklenecek istek, [senaryo, sıra] (senaryoların bütün istekleri demo kaydında var).
 const DEMOLAR = [
   {
     ad: "Türkçe istekten programa", ornek: 1,
     aciklama: "Serbest yazılmış üç cümle koşula çevrilir, çözücü programı kurar. Zorunlu ile “mümkünse” ayrılır.",
   },
   {
+    ad: "Program hazır, yeni istek geldi", ornek: 1, sonra: ["S1", 0],
+    aciklama: "Önce üç istekle program kurulur, sonra bir istek daha gelir. Program baştan kurulmaz; olabildiğince az ders yer değiştirir.",
+  },
+  {
     ad: "Birlikte sağlanamayan istekler", senaryo: "S4",
-    aciklama: "Çözücü çelişen çifti bulur, uzlaştırıcı ajan açıklar ve öneri yazar, çözücü her öneriyi dener.",
-    llmsiz: "Çözücü çelişen çifti bulur; birini tercihe çevirince ya da kapatınca program kurulur.",
+    aciklama: "Çözücü çelişen çifti ve yeten en küçük gevşetmeyi bulur; uzlaştırıcı ajan açıklar ve öneri yazar, çözücü her öneriyi dener.",
+    llmsiz: "Çözücü çelişen çifti ve her koşul için programı kurduran en küçük gevşetmeyi bulur.",
   },
   {
     ad: "Zincir ile sadece LLM yan yana", senaryo: "S7", kiyas: true,
@@ -29,7 +34,7 @@ const DEMOLAR = [
   },
   {
     ad: "Koşullarla oynamak", elle: true,
-    aciklama: "Boş programla başlayın; koşulları formdan ekleyip kapatın, program her değişiklikte yeniden kurulsun.",
+    aciklama: "Boş programla başlayın; koşulları formdan ekleyip kapatın, program her değişiklikte güncellensin.",
   },
 ];
 
@@ -60,6 +65,7 @@ function demolariCiz() {
   doldur($("#demolar"), DEMOLAR.map((d) => {
     const s = d.senaryo && D.senaryolar.find((x) => x.id === d.senaryo);
     const istekler = s ? s.istekler : d.ornek ? ornekIstekler(d.ornek) : [];
+    const sonra = sonrakiIstek(d);
     const llmIster = Boolean(d.ornek || d.kiyas);
     const llmsiz = d.elle || d.altin || (!hazir && !llmIster);
     return el("button", {
@@ -70,23 +76,37 @@ function demolariCiz() {
         el("b", {}, d.ad),
         el("span", { class: `rozet ${llmsiz ? "notr" : "tercih"}` }, llmsiz ? "LLM'siz" : d.kiyas ? "LLM + kıyas" : "LLM")),
       el("span", { class: "demo-aciklama" }, (!hazir && d.llmsiz) || d.aciklama),
-      istekler.length ? el("span", { class: "demo-istekler" }, istekler.map((i) => el("span", {}, i))) : null,
+      sonra ? el("span", { class: "demo-istekler" }, el("span", {}, `sonra: ${sonra}`))
+        : istekler.length ? el("span", { class: "demo-istekler" }, istekler.map((i) => el("span", {}, i))) : null,
       s ? el("span", { class: "demo-alt" }, `${s.id} · ${s.cozulebilir ? "çözülebilir" : "çelişkili"} · ${bolumAdi(bolum(s.bolum))}`)
-        : d.ornek ? el("span", { class: "demo-alt" }, `${istekler.length} istek · ${bolumAdi(bolum(d.ornek))}`)
+        : d.ornek ? el("span", { class: "demo-alt" }, `${istekler.length}${sonra ? " + 1" : ""} istek · ${bolumAdi(bolum(d.ornek))}`)
           : el("span", { class: "demo-alt" }, bolumAdi(bolum())));
   }));
 }
 
-function demoCalistir(d) {
+function sonrakiIstek(d) {
+  const s = d.sonra && D.senaryolar.find((x) => x.id === d.sonra[0]);
+  return s ? s.istekler[d.sonra[1]] : null;
+}
+
+async function demoCalistir(d) {
   if (D.mesgul) return;
   if (d.elle) { elleKur(); return; }
   const s = d.senaryo && D.senaryolar.find((x) => x.id === d.senaryo);
   const kiyas = $("#kiyas").checked;
   formuDoldur({ bolum: s ? s.bolum : d.ornek, istekler: s ? s.istekler : ornekIstekler(d.ornek), kiyas: Boolean(d.kiyas) });
-  if (d.altin || !llmHazir()) altinCoz();
-  else planla();
+  const calisma = d.altin || !llmHazir() ? altinCoz() : planla();
   $("#kiyas").checked = kiyas; // karta özgü kıyas ayarı sonraki çalıştırmalara kalmasın
   ayarKaydet();
+  const sonra = sonrakiIstek(d);
+  if (!sonra) return;
+  await calisma;
+  if (!D.cozum || D.cozum.durum !== "cozuldu") return; // durduruldu ya da hata verdi
+  const [sayac, metin] = [D.cozSayaci, $("#istekler").value];
+  await bekle(1500); // ilk program bir an görünsün
+  if (D.mesgul || D.cozSayaci !== sayac || $("#istekler").value !== metin) return; // bu arada kullanıcı araya girdi
+  istekEkle(sonra, false);
+  istekleriProgramaEkle();
 }
 
 // ==================================================================== son çalıştırmalar
@@ -96,7 +116,7 @@ const SON_ANAHTARI = "planlayici-son";
 const EN_COK_CALISMA = 15;
 // Bir sonucu yeniden göstermeye yeten alanlar
 const SAKLANAN = ["bolumNo", "kosullar", "gonderilen", "cozum", "uzlasma", "uzlasmaImzasi", "kiyas", "altin", "uyarilar",
-  "istekBilgileri", "istekler", "kip", "duzenlendi", "kullanim", "izler"];
+  "istekBilgileri", "istekler", "kip", "duzenlendi", "kullanim", "izler", "eklenen", "sonProgram", "oncekiProgram", "degisim"];
 
 function gecmisOku() {
   try {
@@ -147,6 +167,7 @@ function sonucuYukle(s) {
   // Kopyası alınır: sonuçta yapılan değişiklik listedeki kaydı değiştirmesin
   const kopya = JSON.parse(JSON.stringify(s));
   for (const a of SAKLANAN) if (kopya[a] !== undefined) D[a] = kopya[a];
+  D.sonProgram = D.sonProgram || D.cozum.atamalar; // panelin önceki sürümünden kalan kayıtta yok
   D.cozumGuncel = true;
   hepsiniGoster();
 }

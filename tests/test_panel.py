@@ -14,6 +14,8 @@ import pytest
 
 from planlayici.alan import Bolum
 from planlayici.boru_hatti import isteklerden_kosullar
+from planlayici.cozucu import coz
+from planlayici.kosullar import kosullari_ayristir
 from planlayici.llm.istemci import MockIstemci, yerel_adres, yerel_agda_mi
 from planlayici.panel import deneyler, islemler
 from planlayici.panel.sunucu import PanelSunucusu
@@ -71,6 +73,50 @@ def test_coz_celiskili_senaryo_kural_tabanli_aciklama():
     assert c["durum"] == "cozumsuz" and c["atamalar"] is None
     assert c["celisen_kosullar"] == [0, 1] and not c["temel_kurallar_cozumsuz"]
     assert sonuc["uzlasma"]["kaynak"] == "kural" and sonuc["uzlasma"]["oneriler"]
+
+
+def test_coz_onceki_programi_korur_ya_da_bastan_kurar():
+    kosullar = _senaryo("S7")["beklenen_kosullar"]
+    onceki = islemler.coz_yukle(1, kosullar)
+    assert onceki["degisim"] is None  # önceki program verilmedi
+    atamalar = onceki["cozum"]["atamalar"]
+    dersler = {d["id"]: d for d in islemler.bolum_sozlugu(1)["dersler"]}
+    gun = next(a["gun"] for a in atamalar if dersler[a["ders_id"]]["hoca_id"] == "H3")
+    yeni = [*kosullar, _kosul(tip="zaman_yasak", hedef_turu="hoca", hedef_id="H3", gunler=[gun], saatler=None)]
+    korunan = islemler.coz_yukle(1, yeni, onceki=atamalar)
+    bastan = islemler.coz_yukle(1, yeni, onceki=atamalar, koru=False)
+    k, b = korunan["degisim"], bastan["degisim"]
+    assert korunan["cozum"]["gecerli"] and bastan["cozum"]["gecerli"]
+    assert (k["korundu"], k["kanitli"], b["korundu"], b["kanitli"]) == (True, True, False, False)
+    assert 1 <= k["saati_degisen_ders"] < b["saati_degisen_ders"] and k["toplam_ders"] == 14
+    assert {x["ders_id"] for x in k["dersler"]} <= set(dersler)
+    # Aynı koşullar, aynı program: hiçbir ders yer değiştirmez
+    ayni = islemler.coz_yukle(1, yeni, onceki=korunan["cozum"]["atamalar"])
+    assert ayni["cozum"]["atamalar"] == korunan["cozum"]["atamalar"] and ayni["degisim"]["dersler"] == []
+
+
+def test_onceki_program_okunamazsa():
+    with pytest.raises(islemler.PanelHatasi, match="Önceki program okunamadı"):
+        islemler.coz_yukle(1, [], onceki=[{"ders_id": "MAT101", "gun": "Pazar", "saat": 9, "derslik_id": "AMFI"}])
+    with pytest.raises(islemler.PanelHatasi, match="bu bölümün değil"):
+        islemler.coz_yukle(1, [], onceki=[{"ders_id": "EEM105", "gun": "Cuma", "saat": 9, "derslik_id": "Z10"}])
+
+
+def test_gevset_yukle():
+    kosullar = _senaryo("S4")["beklenen_kosullar"]
+    celisen = islemler.coz_yukle(1, kosullar, kalite=False)["cozum"]["celisen_kosullar"]
+    oneriler = islemler.gevset_yukle(1, kosullar, celisen)["oneriler"]
+    assert [o["kosul"] for o in oneriler] == celisen and all(o["durum"] == "cozuyor" for o in oneriler)
+    for o in oneriler:
+        # Arayüz yeni koşulu olduğu gibi tabloya koyar: açıklaması ve ilgili dersleri de gelir
+        assert o["yeni_kosul"]["aciklama"] and o["yeni_kosul"]["ilgili_dersler"]
+        yeni = [*kosullar]
+        yeni[o["kosul"]] = o["yeni_kosul"]["kosul"]
+        assert islemler.coz_yukle(1, yeni, kalite=False)["cozum"]["durum"] == "cozuldu"
+    tercih = [{**kosullar[0], "zorunlu": False}, *kosullar[1:]]
+    for liste, bozuk in ((kosullar, None), (kosullar, [99]), (kosullar, [True]), (kosullar, "01"), (tercih, [0])):
+        with pytest.raises(islemler.PanelHatasi, match="celisen"):
+            islemler.gevset_yukle(1, liste, bozuk)
 
 
 def test_kosul_dogrula_ve_hata_mesajlari():
@@ -264,6 +310,30 @@ def test_planla_isi_celiskide_llm_uzlastirici(monkeypatch):
     assert "✗ çözmüyor" in sayfa and "✓ çözüyor" in sayfa and "2 öneriden 1 tanesi" in sayfa
 
 
+def test_ekle_isi_yalnizca_yeni_istegi_okur(monkeypatch):
+    istemci = _mock([json.dumps({"kosullar": [CUMA_H1]})])
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: istemci)
+    is_ = islemler.Is("ekle")
+    s = islemler.ekle_isi(is_, 1, ["Ahmet Hoca cuma gelemiyor"], "mock-model", llm_kontrol=False)
+    assert istemci.cagri_sayisi == 1 and s["kullanim"]["cagri_sayisi"] == 1
+    assert [(k["istek_no"], k["kosul"]["hedef_id"]) for k in s["kosullar"]] == [(0, "H1")]
+    assert s["istek_bilgileri"][0]["kosul_sayisi"] == 1 and s["istekler"] == ["Ahmet Hoca cuma gelemiyor"]
+    # Programı bu iş kurmaz: arayüz koşulları elindekilere ekleyip coz_yukle'den ister
+    assert "cozum" not in s and [a["ad"] for a in is_.sozluk()["adimlar"]] == ["Yorumlama", "İstek 1/1"]
+
+
+def test_sayfa_ekrandaki_programi_verir(monkeypatch):
+    """Sayfayı indir: koşullardan yeniden kurulan başka bir program değil, ekranda görünen."""
+    gorulen = []
+    monkeypatch.setattr("planlayici.demo.sayfa", lambda *a, **k: gorulen.append(a[3].program) or "")
+    kosullar = _senaryo("S7")["beklenen_kosullar"]
+    ekrandaki = coz(Bolum.yukle(KOK / "veriler" / "ornek_bolum.json"), kosullari_ayristir(kosullar), tohum=7).program
+    govde = {"bolum": 1, "kosullar": kosullar, "kalite": True}
+    islemler.sayfa_html({**govde, "atamalar": ekrandaki.model_dump()["atamalar"]})
+    islemler.sayfa_html(govde)
+    assert set(gorulen[0].atamalar) == set(ekrandaki.atamalar) != set(gorulen[1].atamalar)
+
+
 def test_is_yoneticisi_hata_ve_mesgul():
     yonetici = islemler.IsYoneticisi()
     olay = threading.Event()
@@ -377,6 +447,33 @@ def test_sunucu_coz_ve_sayfa(sunucu):
     assert html.startswith("<!DOCTYPE html>") and "Deneme" in html and "BMT201" in html
 
 
+def test_sunucu_onceki_program_ve_gevsetme(sunucu):
+    kosullar = _senaryo("S7")["beklenen_kosullar"]
+    atamalar = _json(sunucu, "/api/coz", {"bolum": 1, "kosullar": kosullar[:-1]})[1]["cozum"]["atamalar"]
+    govde = {"bolum": 1, "kosullar": kosullar, "onceki": atamalar}
+    kod, d = _json(sunucu, "/api/coz", govde)
+    assert kod == 200 and d["degisim"]["korundu"] is True and d["degisim"]["kanitli"] is True
+    kod, d = _json(sunucu, "/api/coz", {**govde, "koru": False})
+    assert kod == 200 and d["degisim"]["korundu"] is False
+    kod, d = _json(sunucu, "/api/coz", {**govde, "onceki": [{"ders_id": "MAT101"}]})
+    assert kod == 400 and d["hata"].startswith("Önceki program okunamadı")
+
+    celiskili = _senaryo("S4")["beklenen_kosullar"]
+    kod, d = _json(sunucu, "/api/gevset", {"bolum": 1, "kosullar": celiskili, "celisen": [0, 1]})
+    assert kod == 200 and [o["durum"] for o in d["oneriler"]] == ["cozuyor", "cozuyor"]
+    assert _json(sunucu, "/api/gevset", {"bolum": 1, "kosullar": celiskili})[0] == 400  # celisen yok
+
+
+def test_sunucu_ekle_isi(sunucu, monkeypatch):
+    monkeypatch.setattr(islemler, "istemci_kur", lambda model: _mock([json.dumps({"kosullar": [CUMA_H1]})]))
+    assert _json(sunucu, "/api/ekle", {"bolum": 1, "istekler": [" "]})[0] == 400
+    kod, d = _json(sunucu, "/api/ekle", {"bolum": 1, "istekler": ["Ahmet Hoca cuma gelemiyor"], "llm_kontrol": False})
+    assert kod == 202
+    is_ = _is_bekle(sunucu, d["is"])
+    assert (is_["durum"], is_["tur"]) == ("bitti", "ekle"), is_
+    assert [k["kosul"]["hedef_id"] for k in is_["sonuc"]["kosullar"]] == ["H1"]
+
+
 def test_sunucu_planla_isi(sunucu, monkeypatch):
     olay = threading.Event()
 
@@ -445,7 +542,7 @@ def test_sunucu_kopan_baglanti_hata_dokmez(sunucu, monkeypatch, capsys):
     """Tarayıcı cevabı beklemeden bağlantıyı kapatırsa (F5) panel penceresine iz dökümü yazılmaz."""
     basladi, koptu = threading.Event(), threading.Event()
 
-    def yavas(*_):
+    def yavas(*_, **__):
         basladi.set()
         koptu.wait(10)
         return {"dolgu": "x" * 5_000_000}

@@ -3,6 +3,9 @@
 Bu belge ölçümün ayarlarını ve ölçütlerini **test koşusundan önce** sabitler (önceden kayıt).
 Sonuçlar ölçümden sonra en alta eklenir; yukarıdaki bölümler sonuçlara bakılarak değiştirilmez.
 
+(25 Aralık 2026 notu: panel artık LLM'in önerilerinin yanında çözücünün kendi bulduğu en küçük gevşetmeyi
+de gösteriyor. Bu ölçümden sonra eklendi, buradaki sayıları etkilemiyor: [YENIDEN_PLANLAMA.md](YENIDEN_PLANLAMA.md).)
+
 ## Soru
 
 Çözülemez isteklerde uzlaştırıcının (LLM) önerdiği değişiklikler çelişkiyi gerçekten gideriyor mu?

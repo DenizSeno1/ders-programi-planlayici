@@ -12,9 +12,11 @@ Arayüz dosyaları `arayuz/` klasöründe; veri JSON uç noktalarından gelir:
     GET  /api/is/<id>               arka plan işinin durumu, adımları ve LLM çağrıları
     GET  /api/is/<id>/cagri/<no>    bir LLM çağrısının tamamı: mesajlar, şema, ham cevap
     POST /api/is/<id>/durdur        işi durdur
-    POST /api/coz                   koşullarla LLM'siz çöz
+    POST /api/coz                   koşullarla LLM'siz çöz; önceki program verilirse onu koruyarak
+    POST /api/gevset                çelişen koşulların en küçük gevşetmeleri (LLM'siz)
     POST /api/kosul                 elle eklenen koşulu doğrula
     POST /api/planla                LLM ile planla (arka plan işi)
+    POST /api/ekle                  kurulmuş programa eklenecek istekleri LLM ile koşula çevir (arka plan işi)
     POST /api/uzlas                 çelişkiyi LLM'e açıklat (arka plan işi)
     POST /api/kiyas                 aynı isteklerin programını yalnızca LLM'e yazdır (arka plan işi)
     POST /api/llm/isit              modeli belleğe yükle (arka plan işi)
@@ -259,14 +261,25 @@ class Isleyici(BaseHTTPRequestHandler):
             return self._json(
                 HTTPStatus.OK,
                 islemler.coz_yukle(
-                    self._bolum_no(veri.get("bolum")), veri.get("kosullar", []), bool(veri.get("kalite", True))
+                    self._bolum_no(veri.get("bolum")),
+                    veri.get("kosullar", []),
+                    bool(veri.get("kalite", True)),
+                    onceki=veri.get("onceki"),
+                    koru=bool(veri.get("koru", True)),
+                ),
+            )
+        if yol == "/api/gevset":
+            return self._json(
+                HTTPStatus.OK,
+                islemler.gevset_yukle(
+                    self._bolum_no(veri.get("bolum")), veri.get("kosullar", []), veri.get("celisen")
                 ),
             )
         if yol == "/api/kosul":
             return self._json(
                 HTTPStatus.OK, islemler.kosul_dogrula(self._bolum_no(veri.get("bolum")), veri.get("kosul") or {})
             )
-        if yol in ("/api/planla", "/api/kiyas"):
+        if yol in ("/api/planla", "/api/ekle", "/api/kiyas"):
             istekler = [str(s).strip() for s in veri.get("istekler") or [] if str(s).strip()]
             if not istekler:
                 raise islemler.PanelHatasi("En az bir istek yazın.")
@@ -280,6 +293,15 @@ class Isleyici(BaseHTTPRequestHandler):
                     "kiyas",
                     lambda is_: islemler.kiyas_isi(
                         is_, bolum_no, istekler, veri.get("kosullar") or [], veri.get("model"),
+                        kayit_hizinda=bool(veri.get("kayit_hizinda", False)),
+                    ),
+                    veri,
+                )
+            if yol == "/api/ekle":
+                return self._is_baslat(
+                    "ekle",
+                    lambda is_: islemler.ekle_isi(
+                        is_, bolum_no, istekler, veri.get("model"), llm_kontrol=bool(veri.get("llm_kontrol", True)),
                         kayit_hizinda=bool(veri.get("kayit_hizinda", False)),
                     ),
                     veri,

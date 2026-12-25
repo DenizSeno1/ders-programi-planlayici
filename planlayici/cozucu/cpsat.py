@@ -14,6 +14,14 @@ Kalite cezasi uc parcadir, her biri 1 puan:
   - parcali gun: dersin ayni gundeki her ek blogu (9-10 ve 14-15 gibi)
   - tek saatlik parca: iki yani da bos olan tek ders saati
 Ayni olcutler cozucuden bagimsiz olarak planlayici/degerlendirme/kalite.py'de hesaplanir.
+
+Önceki programı koruma (onceki=program): koşullar değişince program baştan kurulmaz, elde olandan en
+az uzaklaşan program aranır. İlk çözümün durumu ve tercih cezası değişmez; onlardan sonra sırayla
+  1. saati değişen ders sayısı, 2. yalnızca dersliği değişen ders sayısı,
+  3. kalite cezası (kalite=True ise), 4. taşınan ders saati, 5. alışılmış dersliğinin dışındaki ders saati
+enazlanır. Birim saat değil derstir: haftada üç saatin biri de üçü de taşınsa dersi alanlara duyurulur;
+taşınacak dersin saatleri de bölünmeden toplu kalabilsin. Ayrıntı ve ölçüm: docs/YENIDEN_PLANLAMA.md.
+Aynı sayılar çözücüden bağımsız olarak planlayici/degerlendirme/degisim.py'de hesaplanır.
 """
 
 from __future__ import annotations
@@ -48,6 +56,13 @@ class CozumSonucu(BaseModel):
     # kalite=True ise donen programin kalite cezasi (bkz. modul aciklamasi), yoksa None
     kalite_cezasi: int | None = None
     kalite_sure_sn: float = 0.0
+    # onceki verildiyse dönen programın ona göre değişimi, yoksa None
+    saati_degisen_ders: int | None = None  # en az bir saati başka gün ya da saate geçen ders
+    dersligi_degisen_ders: int | None = None  # saatleri aynı kalan, yalnızca dersliği değişen ders
+    tasinan_saat: int | None = None
+    dersligi_degisen_saat: int | None = None  # alışılmış dersliğinin dışındaki ders saati (bkz. _alisilmis_mi)
+    degisim_kanitli: bool = False  # bundan az dersi değiştiren çözüm olmadığı kanıtlandı mı
+    degisim_sure_sn: float = 0.0
 
 
 class _Kurulum:
@@ -263,6 +278,119 @@ def _kalite_hesapla(program: Program) -> int:
     return ceza
 
 
+def _sabitlenmis_kurulum(
+    bolum: Bolum,
+    kosullar: list[Kosul],
+    zorunlular: list[int],
+    tercihler: list[int],
+    tercih_cezasi: int,
+    imkansizlar: list[int],
+) -> tuple[_Kurulum, cp_model.LinearExprT]:
+    """Sonraki aşamaların modeli: zorunlular sağlanır, tercih cezası ilk çözümünkini aşamaz."""
+    k = _kur(bolum, kosullar, list(range(len(kosullar))))
+    for i in zorunlular:
+        k.model.add(k.e[i] == 1)
+    for i in imkansizlar:
+        k.model.add(k.e[i] == 0)
+    tercih = sum(kosullar[i].agirlik * (1 - k.e[i]) for i in tercihler)
+    if tercihler:
+        k.model.add(tercih <= tercih_cezasi)
+    return k, tercih
+
+
+def _dilimler(program: Program) -> set[tuple[str, int, int, str]]:
+    """Programın atamaları, modelin x anahtarlarıyla: (ders, gün sırası, saat, derslik)."""
+    return {(a.ders_id, _GUN_IDX[a.gun], a.saat, a.derslik_id) for a in program.atamalar}
+
+
+def _alisilmis_mi(eski: set):
+    """(ders, gün, saat, derslik) alışılmış yerinde mi? None: ders eski programda yok.
+
+    Yerinde kalan saat için eski dersliği, taşınan saat için dersin eskiden kullandığı dersliklerden biri.
+    """
+    derslikler: dict = {}
+    for d, g, s, r in eski:
+        derslikler.setdefault((d, g, s), set()).add(r)
+        derslikler.setdefault(d, set()).add(r)
+
+    def alisilmis(a: tuple[str, int, int, str]) -> bool | None:
+        return a[3] in derslikler.get(a[:3], derslikler[a[0]]) if a[0] in derslikler else None
+
+    return alisilmis
+
+
+def _degisim_say(eski: set, yeni: set) -> tuple[int, int, int, int]:
+    """(saati değişen ders, yalnızca dersliği değişen ders, taşınan saat, alışılmış dersliğinin dışındaki
+    saat); eskide olmayan ders sayılmaz."""
+    yeni_dilimler = {a[:3] for a in yeni}
+    tasinan = {a[:3] for a in eski} - yeni_dilimler
+    saati = {d for d, _, _ in tasinan}
+    dersligi = {a[0] for a in eski - yeni} - saati
+    alisilmis = _alisilmis_mi(eski)
+    return len(saati), len(dersligi), len(tasinan), sum(alisilmis(a) is False for a in yeni)
+
+
+def _degisim_ifadeleri(
+    k: _Kurulum, bolum: Bolum, eski: set
+) -> tuple[cp_model.LinearExprT, cp_model.LinearExprT, int]:
+    """Önceki programa uzaklık: (ders puanı, saat puanı, saat puanının en büyük değeri).
+
+    Ders puanı = (ders sayısı + 1) * saati değişen ders + değişen ders: saati değişen ders her zaman
+    önce gelir, eşitlikte dersliği değişen ders sayısı enazlanır. Saat puanı da öyle: önce taşınan saat,
+    eşitlikte alışılmış dersliğinin dışındaki saat (saati değişen dersin dersliği boş yere değişmesin).
+    Yardımcı değişkenler yalnızca alttan sınırlanır; enazlandıkları için en iyi çözümde gerçek değere
+    eşittirler.
+    """
+    m = k.model
+    dilimler = sorted({a[:3] for a in eski if a[:3] in k.y})  # sıralı: model her çalıştırmada aynı kurulsun
+    dersler = sorted({d for d, _, _ in dilimler})
+    saati = {d: m.new_bool_var(f"saati_{d}") for d in dersler}
+    degisen = {d: m.new_bool_var(f"degisen_{d}") for d in dersler}
+    for d, g, s in dilimler:
+        m.add(saati[d] >= 1 - k.y[(d, g, s)])
+    for a in sorted(eski):
+        if a[0] in degisen:
+            m.add(degisen[a[0]] >= (1 - k.x[a] if a in k.x else 1))
+    ders_puani = sum((len(dersler) + 1) * saati[d] + degisen[d] for d in dersler)
+    alisilmis = _alisilmis_mi(eski)
+    disarida = sum(x for a, x in k.x.items() if alisilmis(a) is False)
+    disarida_ust = sum(d.haftalik_saat for d in bolum.dersler if d.id in degisen)
+    saat_puani = (disarida_ust + 1) * sum(1 - k.y[a] for a in dilimler) + disarida
+    return ders_puani, saat_puani, (disarida_ust + 1) * len(dilimler) + disarida_ust
+
+
+def _degisimi_azalt(
+    bolum: Bolum,
+    kosullar: list[Kosul],
+    zorunlular: list[int],
+    tercihler: list[int],
+    ilk: dict,
+    tercih_cezasi: int,
+    eski: set,
+    sinir: float,
+    tohum: int,
+    num_workers: int,
+    imkansizlar: list[int] = (),
+) -> tuple[_Kurulum, cp_model.CpSolver, int, bool] | None:
+    """Ara çözüm: tercih cezası <= ilk çözümünkü, amaç önceki programdan en az uzaklaşmak.
+
+    Dönenler: model, çözücü, ulaşılan ders puanı (kalite aşaması bunu aşamaz) ve en az olduğunun
+    kanıtlanıp kanıtlanmadığı. İlk çözüm ipucudur; süre kalite aşamasındaki gibi deterministiktir.
+    """
+    k = _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)[0]
+    puan, saat, saat_ust = _degisim_ifadeleri(k, bolum, eski)
+    k.model.minimize((saat_ust + 1) * puan + saat)
+    for anahtar, deger in ilk.items():
+        k.model.add_hint(k.x[anahtar], deger)
+    solver = cp_model.CpSolver()
+    _parametreler(solver, 4 * sinir, tohum, num_workers)
+    solver.parameters.max_deterministic_time = max(sinir, 0.1)
+    durum = solver.solve(k.model)
+    if durum not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return None
+    return k, solver, solver.value(puan), durum == cp_model.OPTIMAL
+
+
 def _kaliteyi_iyilestir(
     bolum: Bolum,
     kosullar: list[Kosul],
@@ -274,24 +402,26 @@ def _kaliteyi_iyilestir(
     tohum: int,
     num_workers: int,
     imkansizlar: list[int] = (),
+    eski: set | None = None,
+    degisim_puani: int = 0,
 ) -> tuple[_Kurulum, cp_model.CpSolver] | None:
     """Ikinci cozum: tercih cezasi <= ilk cozumunku, amac once tercih sonra kalite.
 
-    Ilk cozum ipucu olarak verilir. Sure deterministik zamanla sinirlanir (num_workers=1 ve sabit
-    tohumla sonuc makineden bagimsiz tekrarlanir); duvar saati siniri yalnizca emniyet icindir.
+    Ilk cozum ipucu olarak verilir. Sure deterministik zamanla sinirlanir: num_workers=1 ve sabit
+    tohumla sonuc makinenin hizina ve yukune bagli degildir (baska bir isletim sisteminde cozucu baska
+    bir program bulabilir). Duvar saati siniri yalnizca emniyet icindir.
     imkansizlar: zorunlularla birlikte hicbir programda saglanamayan tercihler (0'a sabitlenir).
-    Iyilestirme bulunamazsa None.
+    eski verilirse onceki programa gore degisim, degisim_puani'ni asamaz (bkz. _degisim_ifadeleri);
+    kalite cezasi esitse saat puani dusuk olan program secilir. Iyilestirme bulunamazsa None.
     """
-    k = _kur(bolum, kosullar, list(range(len(kosullar))))
-    for i in zorunlular:
-        k.model.add(k.e[i] == 1)
-    for i in imkansizlar:
-        k.model.add(k.e[i] == 0)
-    tercih = sum(kosullar[i].agirlik * (1 - k.e[i]) for i in tercihler)
-    if tercihler:
-        k.model.add(tercih <= tercih_cezasi)
+    k, tercih = _sabitlenmis_kurulum(bolum, kosullar, zorunlular, tercihler, tercih_cezasi, imkansizlar)
     kalite, ust = _kalite_cezasi(k, bolum)
-    k.model.minimize((ust + 1) * tercih + kalite)
+    amac = (ust + 1) * tercih + kalite
+    if eski is not None:
+        puan, saat, saat_ust = _degisim_ifadeleri(k, bolum, eski)
+        k.model.add(puan <= degisim_puani)
+        amac = (saat_ust + 1) * amac + saat
+    k.model.minimize(amac)
     for anahtar, deger in ilk.items():
         k.model.add_hint(k.x[anahtar], deger)
     solver = cp_model.CpSolver()
@@ -400,10 +530,12 @@ def coz(
     kalite: bool = False,
     kalite_siniri_sn: float = 15.0,
     zorunlu_ipucu: bool = False,
+    onceki: Program | None = None,
+    degisim_siniri_sn: float = 10.0,
 ) -> CozumSonucu:
     """Temel kurallar + zorunlu kosullar altinda programi cozer; tercihlerin cezasini enazlar.
 
-    num_workers=1 ve sabit tohumla sonuc tekrarlanabilir. kalite=True ise cozum bulunduktan sonra
+    num_workers=1 ve sabit tohumla sonuc ayni bilgisayarda tekrarlanabilir. kalite=True ise cozum bulunduktan sonra
     program kalitesi en cok kalite_siniri_sn (deterministik zaman) boyunca iyilestirilir; cozumsuz
     durumda kalite asamasi calismaz, sonuc ayni kalir.
 
@@ -414,6 +546,10 @@ def coz(
     Celiskinin parcasi olan bir kosul tercihe cevrildiginde tek is parcacikli arama o tercihi
     saglamaya ugrasirken 30 sn'yi doldurabiliyordu. Panel bunu kullanir; deneyler varsayilanla
     (False) eski sonuclarini aynen uretir.
+
+    onceki verilirse program ondan en az uzaklaşacak biçimde seçilir (modül açıklaması): en çok
+    degisim_siniri_sn (deterministik zaman) süren bir ara aşama eklenir, kalite aşaması bulunan değişimi
+    aşamaz. Çözüm yoksa sonuç aynıdır. Verilmezse (deneyler) hiçbir şey değişmez.
     """
     baslangic = time.monotonic()
 
@@ -461,14 +597,35 @@ def coz(
         program = _program(k, solver)
         saglanmayan = [i for i in tercihler if not solver.value(k.e[i])]
         ceza = sum(kosullar[i].agirlik for i in saglanmayan)
+        ilk = {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
+        eski, degisim_puani, kanitli, degisim_sure = None, 0, False, 0.0
+        if onceki is not None:
+            # Bölümden silinmiş bir dersin eski yeri değişim sayılmaz
+            dersler = {d.id for d in bolum.dersler}
+            eski = onceki_dilimler = {a for a in _dilimler(onceki) if a[0] in dersler}
+            degisim_baslangic = time.monotonic()
+            yakin = _degisimi_azalt(
+                bolum, kosullar, zorunlular, tercihler, ilk, ceza, eski, degisim_siniri_sn, tohum,
+                num_workers, imkansizlar,
+            )
+            if yakin is None:  # süre yetmedi: ilk program kalır, kalite aşaması serbesttir
+                eski = None
+            else:
+                k2, solver2, degisim_puani, kanitli = yakin
+                program = _program(k2, solver2)
+                saglanmayan = [i for i in tercihler if not solver2.value(k2.e[i])]
+                ceza = sum(kosullar[i].agirlik for i in saglanmayan)
+                ilk = {anahtar: int(solver2.value(x)) for anahtar, x in k2.x.items()}
+            degisim_sure = time.monotonic() - degisim_baslangic
         kalite_cezasi, kalite_sure = None, 0.0
         if kalite:
             kalite_cezasi = _kalite_hesapla(program)
-            ilk = {anahtar: int(solver.value(x)) for anahtar, x in k.x.items()}
+        # Önceki program olduğu gibi kalabildiyse kalite aşamasının değiştirebileceği bir şey yoktur
+        if kalite and (eski is None or _dilimler(program) != eski):
             kalite_baslangic = time.monotonic()
             iyi = _kaliteyi_iyilestir(
                 bolum, kosullar, zorunlular, tercihler, ilk, ceza, kalite_siniri_sn, tohum, num_workers,
-                imkansizlar,
+                imkansizlar, eski, degisim_puani,
             )
             kalite_sure = time.monotonic() - kalite_baslangic
             if iyi is not None:
@@ -477,10 +634,14 @@ def coz(
                 saglanmayan2 = [i for i in tercihler if not solver2.value(k2.e[i])]
                 ceza2 = sum(kosullar[i].agirlik for i in saglanmayan2)
                 kalite2 = _kalite_hesapla(program2)
+                saat, saat2 = (_degisim_say(eski, _dilimler(p))[2:] if eski else () for p in (program, program2))
                 # Amac gercek cezanin ust siniri oldugu icin yeni program gercekte daha kotu
                 # olabilir; o zaman ilk program kalir.
-                if (ceza2, kalite2) <= (ceza, kalite_cezasi):
+                if (ceza2, kalite2, *saat2) <= (ceza, kalite_cezasi, *saat):
                     program, saglanmayan, ceza, kalite_cezasi = program2, saglanmayan2, ceza2, kalite2
+        saati = dersligi = tasinan = derslik_saati = None
+        if onceki is not None:
+            saati, dersligi, tasinan, derslik_saati = _degisim_say(onceki_dilimler, _dilimler(program))
         return CozumSonucu(
             durum="cozuldu",
             program=program,
@@ -489,6 +650,12 @@ def coz(
             sure_sn=gecen(),
             kalite_cezasi=kalite_cezasi,
             kalite_sure_sn=kalite_sure,
+            saati_degisen_ders=saati,
+            dersligi_degisen_ders=dersligi,
+            tasinan_saat=tasinan,
+            dersligi_degisen_saat=derslik_saati,
+            degisim_kanitli=kanitli,
+            degisim_sure_sn=degisim_sure,
         )
 
     if durum != cp_model.INFEASIBLE:

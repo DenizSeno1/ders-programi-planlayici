@@ -3,7 +3,10 @@
     python -m planlayici "Ahmet Hoca cuma gelemiyor" "2. sınıflar mümkünse sabah olsun"
     python -m planlayici --kosullar ornek_kosullar.json     # LLM'siz: koşullar doğrudan JSON
     python -m planlayici --kalite "..."                     # program kalitesini de iyileştir
+    python -m planlayici --kosullar k.json --kaydet p.json  # programı dosyaya yaz
+    python -m planlayici --kosullar yeni.json --onceki p.json  # p.json'daki programı en az değiştirerek güncelle
 
+Çözüm yoksa çelişen her koşul için çözücünün bulduğu en küçük gevşetme de yazılır.
 LLM ayarı .env'den okunur (bkz. docs/YEREL_LLM.md). Mock modda LLM boş koşul döndürür.
 """
 
@@ -15,7 +18,9 @@ from pathlib import Path
 
 from planlayici.alan import Bolum
 from planlayici.cozucu import coz
-from planlayici.kosullar import kosullari_ayristir
+from planlayici.cozucu_onerileri import cozucu_onerileri, oneri_cumlesi
+from planlayici.degerlendirme.degisim import degisim_satirlari, program_degisimi
+from planlayici.girdi import bolum_oku, kosullari_oku, program_oku
 
 
 def _yazdir_program(bolum: Bolum, program) -> None:
@@ -36,15 +41,21 @@ def main() -> None:
         help="çözümden sonra program kalitesini iyileştir (aynı derslik, toplu saatler; bkz. docs/PROGRAM_KALITESI.md)",
     )
     ap.add_argument("--kalite-siniri", type=float, default=15.0, help="kalite aşamasının süre sınırı (sn)")
+    ap.add_argument("--kaydet", metavar="DOSYA", help="bulunan programı JSON olarak yaz")
+    ap.add_argument(
+        "--onceki", metavar="DOSYA",
+        help="--kaydet ile yazılmış program: ondan en az uzaklaşan program aranır (bkz. docs/YENIDEN_PLANLAMA.md)",
+    )
     args = ap.parse_args()
 
-    bolum = Bolum.yukle(args.veri)
+    bolum = bolum_oku(args.veri)
+    onceki = program_oku(args.onceki, bolum) if args.onceki else None
 
     if args.kosullar:
-        kosullar = kosullari_ayristir(Path(args.kosullar).read_text(encoding="utf-8"))
+        kosullar = kosullari_oku(args.kosullar, bolum)
         cozum = coz(
             bolum, kosullar, zaman_siniri_sn=args.zaman_siniri, kalite=args.kalite,
-            kalite_siniri_sn=args.kalite_siniri,
+            kalite_siniri_sn=args.kalite_siniri, onceki=onceki,
         )
         uzlasma, uyarilar = None, []
     else:
@@ -60,6 +71,7 @@ def main() -> None:
                 zaman_siniri_sn=args.zaman_siniri,
                 kalite=args.kalite,
                 kalite_siniri_sn=args.kalite_siniri,
+                onceki=onceki,
             )
         except LLMBaglantiHatasi as e:
             raise SystemExit(f"HATA: {e}") from None
@@ -79,11 +91,24 @@ def main() -> None:
         if cozum.saglanmayan_tercihler:
             print(f"Sağlanamayan tercihler: {cozum.saglanmayan_tercihler} (ceza {cozum.ceza})")
         _yazdir_program(bolum, cozum.program)
+        if onceki is not None:
+            degisim = program_degisimi(bolum, onceki, cozum.program)
+            n = len(degisim["dersler"])
+            print(f"\nÖnceki programa göre {n}/{degisim['toplam_ders']} dersin yeri değişti" + (":" if n else "."))
+            for s in degisim_satirlari(bolum, degisim):
+                print(f"  - {s}")
+        if args.kaydet:
+            Path(args.kaydet).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.kaydet).write_text(cozum.program.model_dump_json(indent=1) + "\n", encoding="utf-8")
+            print(f"\nProgram yazıldı: {args.kaydet}")
     elif cozum.durum == "cozumsuz":
         if cozum.temel_kurallar_cozumsuz:
             print("Koşullar olmadan da çözüm yok: bölüm verisini (kapasite, saatler) kontrol edin.")
         else:
             print(f"Çelişen koşullar: {cozum.celisen_kosullar}")
+            print("En küçük gevşetmeler (çözücü buldu; birini uygulamak bu çelişkiyi giderir):")
+            for o in cozucu_onerileri(bolum, kosullar, cozum.celisen_kosullar):
+                print(f"  [{o.kosul}] {oneri_cumlesi(o)}")
         if uzlasma is not None:
             print(f"\n{uzlasma.aciklama}")
             for o in uzlasma.oneriler:

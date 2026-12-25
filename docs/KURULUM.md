@@ -26,7 +26,7 @@ New-Item -ItemType Directory -Force C:\projeler | Out-Null
 cd C:\projeler
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz
+git switch ozellik/yeniden-planlama
 .\kurulum.cmd
 ```
 
@@ -38,7 +38,7 @@ is disabled"*) bu yolla sorun çıkarmaz.
 ```bash
 git clone https://github.com/DenizSeno1/ders-programi-planlayici.git
 cd ders-programi-planlayici
-git switch ozellik/arayuz
+git switch ozellik/yeniden-planlama
 ./kurulum.sh
 ```
 
@@ -57,8 +57,8 @@ Kapatmak için komut penceresinde Ctrl+C.
 ### git'siz: zip ile (Windows)
 
 1. Zip'i indirin:
-   https://github.com/DenizSeno1/ders-programi-planlayici/archive/refs/heads/ozellik/arayuz.zip
-   (PR'lar birleşince `ozellik/arayuz.zip` yerine `main.zip`).
+   https://github.com/DenizSeno1/ders-programi-planlayici/archive/refs/heads/ozellik/yeniden-planlama.zip
+   (PR'lar birleşince `ozellik/yeniden-planlama.zip` yerine `main.zip`).
 2. Zip'e sağ tıklayın, **Özellikler**, **Engellemeyi Kaldır**. Atlarsanız Windows, betikleri açarken
    *"kişisel bilgisayarınızı korudu"* diyebilir; o zaman **Ek bilgi**, **Yine de çalıştır**.
 3. `C:\projeler`'e çıkarın. Zip'in içinden çalıştırmayın.
