@@ -2,7 +2,7 @@
 
 **Çalışma başlığı:** Türkçe isteklerden ders programı: LLM ajanları ve kısıt programlama
 
-**Ders:** Yapay Zekaya Giriş · **Dönem:** [EKİP] · **Danışman:** [EKİP]
+**Ders:** Yapay Zekaya Giriş · **Dönem:** 2026-2027 Güz · **Danışman:** [EKİP]
 
 **Ekip** (soyadına göre): Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol
 
@@ -10,7 +10,7 @@ Bu taslak repodaki belgelerden derlendi. Sayılar ilgili belgelerin tablolarınd
 bölümde kaynağı gösterildi; sayı değişirse önce o belge düzeltilir. Ekip metni kendi cümleleriyle
 yeniden yazmalı. **[EKİP]** işaretli yerler ekibin kararını ya da bilgisini ister.
 
-- [EKİP] Dönem ve danışman (yukarıda)
+- [EKİP] Danışman (yukarıda)
 - [EKİP] Raporun biçimi (sayfa sınırı, şablon, dil)
 - [EKİP] Kaynakça APA 7 biçiminde (Ek B). Künyeler 8 ve 25 Aralık 2026'da yayıncı sayfası, DOI, bildiri
   kitabı ya da arXiv kaydından tek tek kontrol edildi; kontrolü ve biçim çevirisini bir yapay zekâ

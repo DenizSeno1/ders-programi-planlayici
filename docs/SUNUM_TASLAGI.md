@@ -13,7 +13,7 @@ oradan aktarılabilir.
 
 | # | Başlık | İçerik | Not |
 |---|---|---|---|
-| 1 | Türkçe isteklerden ders programı | Başlık; Yapay Zekaya Giriş; Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol | Dönem ve danışman [EKİP] |
+| 1 | Türkçe isteklerden ders programı | Başlık; Yapay Zekaya Giriş; Göktuğ Gezer, Furkan İşeri, Samet Karaca, Deniz Şenol; 2026-2027 Güz | Danışman [EKİP] |
 | 2 | Problem | 5 gün × 8 saat; dersler, hocalar, derslikler, sınıflar. Temel kurallar + Türkçe istekler: "Ahmet Hoca cuma günleri gelemiyor", "2. sınıfların dersleri mümkünse sabah olsun" | "mümkünse" tercih, "gelemiyor" zorunlu: dilin inceliği programa yansıyor |
 | 3 | LLM tek başına yetmiyor | S7: aynı model programı kendisi yazınca 40 saat yerine 65 atama, 53 temel kural ihlali; Ayşe Hoca aynı anda iki derste | Merak uyandıran açılış; ayrıntısı 10. slaytta. Sayılar Faz 3 ölçümünden; canlı demoda farklı çıkabilir (aşağıda) |
 | 4 | Fikir: işbölümü | Mimari şeması (RAPOR_TASLAGI Şekil 1): LLM dili koşula çevirir, CP-SAT programı kurar, çözüm yoksa çelişki + açıklama | "LLM'in iyi olduğu iş ile çözücünün iyi olduğu iş" |
@@ -51,7 +51,7 @@ tek tıkla başlar.
 | 4. Kıyas | "Zincir ile sadece LLM yan yana" kartı (S7), sonra **Kıyas** görünümü | Zincirin programı geçerli; sadece LLM'in ihlalleri, çakışan saatler kırmızı | 14 sn |
 | 5. Sonuçlar | **Deney sonuçları** sekmesi | 205/205 ve 0/141; modellerin yan yana sonuçları | anında |
 
-Süreler 8 Aralık 2026'da aynı makinede panelin API'siyle ölçüldü (PANEL.md, "Ölçülen süreler"); 2. adımınki
+Süreler 8 Aralık 2026'da masaüstü bilgisayarda (RTX 5070 Ti) panelin API'siyle ölçüldü (PANEL.md, "Ölçülen süreler"); 2. adımınki
 25 Aralık'taki denemeden hesaplandı. Vakit darsa 2. adım atlanabilir.
 Model bellekte değilse ilk istek modeli yükler; sunumdan hemen önce **Modeli ısıt**. LLM çalışmazsa aynı
 akış **Altın koşullarla çöz** ile modelsiz yürür.
